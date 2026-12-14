@@ -1,0 +1,48 @@
+# Naija Hustle — project notes
+
+A mobile-first 3D Nigerian life sim. One page (`index.html`, three.js r128) plus plain JS modules that it loads.
+Open `index.html` in a browser, or run any static file server in this folder.
+
+## Owner's standing rules (follow every session)
+- Do not purchase assets, subscribe to paid services, or consume paid generation credits (e.g. Tripo) without approval.
+- Do not publicly deploy without approval. Do not rebuild the game or change the engine (three.js) without approval.
+- Preserve controls, clock, Naira balances, job logic and existing saves. Never reset saved progress; migrate old saves safely.
+- Do not imitate The Sims (reference screenshots are layout guidance only; use our own visual style).
+- If "Go to Work" is missing or broken, report it separately; don't disguise it with a new button or animation.
+- Do not add a fake or nonfunctional stat; report missing systems honestly.
+- Do not claim an animation is complete unless it is visible in gameplay.
+- Work in the stages the owner sets, demonstrate each, and wait for approval before the next.
+- Every update is published to the preview artifact (the owner approved "Always publish the updates").
+  The main game artifact must not be updated without approval.
+
+## Where things stand (Dec 2026)
+- Fullscreen mobile HUD (hudx.js): profile, date/time + pause, cash, collapsible six-meter needs strip,
+  objectives, Map/Phone/Inventory/Camera nav. Character creation is fullscreen too.
+- Phase 2 — Personal needs: **Stage A done** (needs.js). Next is **Stage B** (physical eating, drinking,
+  sleep-duration choices, showering, toilet) — awaiting the owner's go-ahead.
+  Stage C (reactions/consequences), D (mood/smarts), E (balancing) follow. Phase 3 (levels, XP,
+  achievements) is NOT to be started; the "Lv." chip on the profile is only a placeholder.
+- Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
+  vendor/bargaining phases await approval (dormant `MK` code in transport.js).
+- Civic/political information (stage 8) needs verified sources; not started.
+
+## Key mechanics
+- Game clock: `G.t` in game minutes. `CLK` (top of the main script) = game minutes per real second;
+  currently 1 (1 game hour per real minute). Timed activities run at 4.5 × their ⏩ speed regardless.
+- Needs (needs.js, one engine, game time only, charged exactly once per clock change):
+  `G.fd` = Energy (nourishment, was "Food"), `G.en` = Sleep (was "Energy"), `G.th` = Thirst (new),
+  `G.hy` Hygiene, `G.mo` Mood, `G.sm` Smarts. Secondary: `G.hp` Health, `G.bl` Bladder, `G.st` Stress,
+  `G.rep`, `G.fam`. Rates and modifiers live in `NEEDS.CFG`
+  (per game hour awake: Energy 2.5, Hygiene 1.5, Thirst 3.5, Sleep 3, Bladder 2.1).
+  Sitting indoors or riding a vehicle rests Sleep (+3/h, cap 75). Activities that skip hours list their own
+  costs; `NEEDS.adjust` makes those the total, so nothing is charged twice.
+- Bag: `G.bag` — door reminder when leaving home without water; eat/drink from Inventory anywhere.
+- Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
+
+## Files (main ones)
+index.html (engine, world, interiors, UI, save) · needs.js · hudx.js (fullscreen HUD) · wardrobe.js ·
+transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
+(sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
+(traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·
+move.js (pathing, stuck recovery) · music.js · kit.js / kenney-data.js (props) · humans.glb (MakeHuman rigs).
+See ASSET_REGISTER.md and licenses/ for third-party assets.
