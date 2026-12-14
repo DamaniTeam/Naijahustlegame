@@ -44,7 +44,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · needs.js · lifestart.js (age, life stage, life goals) · hudx.js (fullscreen HUD) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · needs.js · lifestart.js (age, life stage, life goals) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·
