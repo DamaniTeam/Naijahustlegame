@@ -136,7 +136,10 @@ function NH_TIER(){try{const v=localStorage.getItem("nh_gfx");if(v)return v;cons
 const NH_T=NH_TIER();
 (function(){const t=document.getElementById("glb").textContent.trim();
  /* the character models are either embedded below (single-file build) or loaded from humans.glb next to this page */
- (t.startsWith("Z2xU")?Promise.resolve(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer):(NH_T==="low"?fetch("humans_lite.glb").then(r=>{if(!r.ok)throw 0;return r}).catch(()=>fetch("humans.glb")):fetch("humans.glb")).then(r=>{if(!r.ok)throw new Error("humans.glb not found");return r.arrayBuffer()}))
+ (t.startsWith("Z2xU")?Promise.resolve(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer):(function(){const f=NH_T==="low"?"humans_lite":"humans";
+  /* .glb next to the page (GitHub, Replit); else the same model packed in a .js file (hosts that can't serve .glb) */
+  const packed=()=>new Promise((ok,no)=>{const sc=document.createElement("script");sc.src=f+"_glb.js";sc.onload=()=>{const t=window.NH_GLB;window.NH_GLB=null;t?ok(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer):no(new Error("people file empty"))};sc.onerror=()=>no(new Error(f+".glb not found"));document.head.appendChild(sc)});
+  return fetch(f+".glb").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>packed())})())
  .then(buf=>new THREE.GLTFLoader().parse(buf,"",g=>{HUMANS={};g.scene.children.slice().forEach(c=>{HUMANS[c.name]=c});const s=document.createElement("script");s.textContent=document.getElementById("main").textContent;document.body.appendChild(s)},
  e=>{document.getElementById("sel").innerHTML="<h3>Could not load the characters</h3><p>"+e+"</p>"}))
  .catch(e=>{document.getElementById("sel").innerHTML="<h3>Could not load the characters</h3><p>"+e+"</p>"})})();
