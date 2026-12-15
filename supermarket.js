@@ -257,15 +257,16 @@ function build(){seed=7;ENV=null;envMap();const C=catalogue(),IN=Inst(),dens=Q()
  I.prodMeshes=buildInst(sc,C,IN);I.prodCount=Object.values(IN.L).reduce((s,l)=>s+l.length,0);
  /* interaction spots (same shopping as before) */
  const need=f=>()=>{if(!SM.carry&&!bkCount())return noBasket(f);return f()};
- I.spot("Rice & grains","🍚",-3.5,-1.3,need(shelf(["grain"],"🍚 Aisle 1 · Rice & grains","Rice, ofada, garri, semo, poundo, elubo, beans, pap, custard, oats and noodles.")),.95);
- I.spot("Pantry","🫗",-.5,-1.3,need(shelf(["pantry"],"🫗 Aisle 2 · Pantry","Oils, egusi, crayfish, iru, stockfish, tomato paste, seasoning, bread, milk, Milo and sugar.")),.95);
+ I.spot("Rice & grains","🍚",-3.5,-1.3,need(shelf(["grain"],"🍚 Aisle 1 · Rice & grains","Bagged rice, semo, poundo, spaghetti, custard, oats and noodles. (Garri, beans, ofada and elubo are at the market.)")),.95);
+ I.spot("Pantry","🫗",-.5,-1.3,need(shelf(["pantry"],"🫗 Aisle 2 · Pantry","Vegetable oil, tomato paste, seasoning, curry, bread, butter, milk, Milo and sugar. (Egusi, crayfish, iru and stockfish are at the market.)")),.95);
  I.spot("Drinks fridge","🥤",-4.6,-4.65,need(shelf(["drink"],"🥤 Chilled drinks","Malt, zobo, juice and pure water.")),1);
+ I.spot("Toiletries & skincare","🧴",-6.95,-1.4,need(shelf(["toilet"],"🧴 Toiletries & skincare","Shower gel, soap, shampoo, toothpaste, deodorant, perfume, sanitary pads, face cleanser, moisturiser and body lotion.")),1);
  I.spot("Gifts","🎁",2.0,-1.3,need(shelf(["gift"],"🎁 Gifts & snacks","Chocolate, perfume and hampers for the people you love.")),.95);
- I.spot("Freezers","🧊",3.6,-3.88,need(shelf(["cold"],"🧊 Frozen & chilled","Chicken, turkey, goat meat, beef, ponmo, fish, smoked fish and eggs.")),1);
- I.spot("Fresh produce","🍅",4.6,-1.75,need(shelf(["fresh","fruit"],"🍅 Fresh produce","Vegetables, leaves and fruits: tatashe, ata rodo, ugu, efo, okra, garden eggs, oranges, pineapple, agbalumo and more. Tomatoes, onions, plantain and yam.")),1);
+ I.spot("Freezers","🧊",3.6,-3.88,need(shelf(["cold"],"🧊 Frozen & chilled","Frozen chicken, turkey, beef, frozen fish and eggs.")),1);
+ I.spot("Fresh produce","🍅",4.6,-1.75,need(shelf(["fresh","fruit"],"🍅 Fresh produce","Carrots, cabbage, cucumber, Irish potatoes, bananas, pineapple and watermelon. (Peppers, leaves, yam and plantain are fresher at the market.)")),1);
  I.spot("Checkout","🧾",I.tills[0].lx,.75,()=>{const n=bkCount();if(!n)return{t:"🧾 Checkout",d:"Cashier: “Your basket empty o. Go pick something first.”",o:[]};const T=I.tills[0],w=T.q.length;return{t:"🧾 Checkout",d:"You have "+n+" item"+(n>1?"s":"")+" in your "+(SM.carry||"basket")+". "+(w?w+" "+(w>1?"people":"person")+" ahead of you.":"No queue right now."),o:[["🚶 Join the queue and pay","Put your things on the belt",()=>{cur=null;draw();return checkout()}]]}},.9);
  I.spot("Baskets","🧺",-2.4,D/2-1.9,basketMenu,.9);
- I.pickPts={"Rice & grains":{x:-4.5,y:.9,z:-1.3},"Pantry":{x:-1.5,y:.9,z:-1.3},"Drinks fridge":{x:-4.6,y:1.1,z:-5.4},"Gifts":{x:1.5,y:.9,z:-1.3},"Freezers":{x:3.6,y:.7,z:-5},"Fresh produce":{x:4.6,y:.8,z:-2.6}};
+ I.pickPts={"Rice & grains":{x:-4.5,y:.9,z:-1.3},"Pantry":{x:-1.5,y:.9,z:-1.3},"Toiletries & skincare":{x:-7.6,y:1,z:-1.4},"Drinks fridge":{x:-4.6,y:1.1,z:-5.4},"Gifts":{x:1.5,y:.9,z:-1.3},"Freezers":{x:3.6,y:.7,z:-5},"Fresh produce":{x:4.6,y:.8,z:-2.6}};
  bake(sc,[I.frontG,...doors.map(o=>o.d),...I.ceil,...I.npcs.map(n=>n.r.g)]);
  /* shoppers */
  I.cust=[];[{fem:1,skin:3,hair:5,out:5,col:3},{fem:0,skin:2,hair:1,out:3,col:5},{fem:1,skin:4,hair:12,out:1,col:4}].slice(0,Q()==="low"?1:Q()==="med"?2:3).forEach((l,i)=>I.cust.push(shopper(I,l,i)));

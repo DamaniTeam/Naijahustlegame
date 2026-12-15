@@ -13,7 +13,7 @@ const L=c=>new THREE.MeshLambertMaterial({color:c});
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* ground colour per city: coastal green, savannah, sahel sand, hills */
 const LAND={lagos:0x9fbf7a,ph:0x8fb873,abuja:0xb5b27d,kano:0xd6b98a,enugu:0x8fae6e,ibadan:0xb39e72};
-const ICON={market:"🛍️",bridge:"🌉",theatre:"🎭",square:"🏟️",park:"🌳",beach:"🏖️",stadium:"⚽",uni:"🎓",airport:"✈️",hospital:"🏥",hotel:"🏨",showroom:"🚘",carwash:"🧽",cafe:"☕",govt:"🏛️",industry:"🏭",rock:"⛰️",mosque:"🕌",church:"⛪",palace:"👑",dye:"🎨",museum:"🏺",wall:"🧱",mall:"🛒",tower:"🏢",hall:"🏛️",junction:"🛣️"};
+const ICON={market:"🛍️",bridge:"🌉",theatre:"🎭",square:"🏟️",park:"🌳",beach:"🏖️",stadium:"⚽",uni:"🎓",airport:"✈️",hospital:"🏥",bank:"🏦",hotel:"🏨",showroom:"🚘",carwash:"🧽",cafe:"☕",govt:"🏛️",industry:"🏭",rock:"⛰️",mosque:"🕌",church:"⛪",palace:"👑",dye:"🎨",museum:"🏺",wall:"🧱",mall:"🛒",tower:"🏢",hall:"🏛️",junction:"🛣️"};
 function css(){const s=document.createElement("style");s.textContent=
  "#cmap{position:fixed;inset:0;z-index:80;background:#9cc6e3;touch-action:none;overscroll-behavior:none;font-family:system-ui,sans-serif}#cmap canvas{position:absolute;inset:0;width:100%;height:100%}"+
  "#cmap .tb{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;z-index:3;pointer-events:none}"+
@@ -22,7 +22,7 @@ function css(){const s=document.createElement("style");s.textContent=
  "#cmap .lb{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}"+
  "#cmap .pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:rgba(255,255,255,.94);color:#2a1f38;border-radius:10px;padding:3px 7px 3px 5px;font:700 11px/1.15 system-ui;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);border:1.5px solid #fff}"+
  "#cmap .pin:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:rgba(255,255,255,.94);border-bottom:0}"+
- "#cmap .pin.mk{background:#e8c547;border-color:#fff7d1}#cmap .pin.mk:after{border-top-color:#e8c547}#cmap .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}#cmap .sg button{font:600 12px/1.2 system-ui;padding:8px 4px;border-radius:10px;background:#e6f4ec;color:#0b4d2c;border:0}#cmap .sg button:disabled{opacity:.45}#cmap .pin.st{background:#e6f4ec;color:#0b4d2c;border-color:#fff}#cmap .pin.st:after{border-top-color:#e6f4ec}#cmap .pin.me{background:#7e57c2;color:#fff;border-color:#e9ddff}#cmap .pin.me:after{border-top-color:#7e57c2}"+
+ "#cmap .pin.mk{background:#e8c547;border-color:#fff7d1}#cmap .pin.mk:after{border-top-color:#e8c547}#cmap .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}#cmap .sg button{font:600 12px/1.2 system-ui;padding:8px 4px;border-radius:10px;background:#e6f4ec;color:#0b4d2c;border:0}#cmap .sg button:disabled{opacity:.45}#cmap .pin.hosp{background:#d32f2f;color:#fff;border-color:#ffcdd2;font-size:13px!important}#cmap .pin.hosp:after{border-top-color:#d32f2f}#cmap .pin.st{background:#e6f4ec;color:#0b4d2c;border-color:#fff}#cmap .pin.st:after{border-top-color:#e6f4ec}#cmap .pin.me{background:#7e57c2;color:#fff;border-color:#e9ddff}#cmap .pin.me:after{border-top-color:#7e57c2}"+
  "#cmap .pin.sel{outline:3px solid #ff7a00}#cmap .ar{position:absolute;transform:translate(-50%,-50%);color:#fff;font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 8px rgba(0,0,0,.35);white-space:nowrap}"+
  "#cmap .cd{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4;background:rgba(36,26,54,.95);color:#fff3d6;border:1px solid rgba(232,197,71,.5);border-radius:16px;padding:12px 14px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}"+
  "#cmap .cd h4{margin:0 0 4px;font:800 16px system-ui}#cmap .cd p{margin:0 0 10px;font:500 13px/1.4 system-ui;opacity:.9}#cmap .cd .rw{display:flex;gap:8px;flex-wrap:wrap}"+
@@ -57,16 +57,18 @@ function build(){const rgk=G.rg||"lagos",P=MKTS.places();sc=new THREE.Scene();sc
  const TI=new THREE.InstancedMesh(new THREE.ConeGeometry(.45,1.3,6),L(rgk==="kano"?0x7c8f4a:0x3f7d3a),tr.length);tr.forEach(([x,z],i)=>{const s=rnd(.7,1.3);M4.compose(new THREE.Vector3(x,.65*s,z),Q.identity(),new THREE.Vector3(s,s,s));TI.setMatrixAt(i,M4)});sc.add(TI);
  /* landmarks */
  pins=[];P.p.forEach(p=>{/* each landmark is built around 0,0 in its own group, then placed and scaled down to fit the miniature */
-  const g=new THREE.Group(),sc0=sc;g.position.set(p[2],0,p[3]);if(p[1]!=="bridge")g.scale.setScalar(.6);sc0.add(g);
+  const g=new THREE.Group(),sc0=sc;g.position.set(p[2],0,p[3]);if(p[1]!=="bridge")g.scale.setScalar(.6*({hospital:1.6,hotel:1.3,showroom:1.4,carwash:1.5,cafe:1.5,bank:1.3}[p[1]]||1));sc0.add(g);
   const add2=(gg,m,x,y,z,ry)=>{const o=new THREE.Mesh(gg,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;g.add(o);return o},box2=(w,h,d,c,x,y,z,ry)=>add2(new THREE.BoxGeometry(w,h,d),c.isMaterial?c:L(c),x,y+h/2,z,ry);
   model(p[1],0,0,box2,add2,P,p[2],p[3]);pins.push({n:p[0],k:p[1],x:p[2],z:p[3],note:p[4],go:p[5]})});
  (P.areas||[]).forEach(a=>pins.push({area:1,n:a[0],x:a[1],z:a[2]}));
  /* home: the district that matches where you live, else the first one */
  const ra=(typeof rg==="function"?rg().a:"")||"",ha=(P.areas||[]).find(a=>ra.toLowerCase().includes(a[0].toLowerCase().split(" ")[0]))||(P.areas||[])[0]||["",0,0];
  home={n:"Your street",k:"home",x:ha[1]+2.5,z:ha[2]+2,note:"Where you live"+(ra?": "+ra:""),go:"home"};box(1.4,1.2,1.4,0x7e57c2,home.x,0,home.z);add(new THREE.ConeGeometry(1.15,.8,4),L(0x5e35b1),home.x,1.6,home.z,Math.PI/4);pins.push(home);
+ /* your company office, when you rent one */
+ if(G.su&&G.su.off&&typeof SU!=="undefined"){const hp=SU.HQ.pos();box(2.2,3,2.2,0x263238,hp[0],0,hp[1]);box(2.24,.3,2.24,0x7bd88f,hp[0],3,hp[1]);pins.push({n:G.su.n+" HQ",k:"hq",ic:"🏢",x:hp[0],z:hp[1],note:"Your company office",go:"hq"})}
  /* the places on your street, in a ring around your home pin (shown when zoomed in) */
  if(typeof TRAVEL!=="undefined")TRAVEL.SPOTS.forEach((s,i,A)=>{const a=i/A.length*Math.PI*2;pins.push({n:s[2],k:"street",st:s[0],ic:s[1],x:home.x+Math.cos(a)*3.6,z:home.z+Math.sin(a)*3.6,note:"On your street"+(s[3]?" · "+s[3]:"")})});
- built=rgk}
+ built=rgk+"|"+(G.su&&G.su.off?G.su.n:"")}
 function model(k,x,z,box,add,P,ax,az){
  switch(k){
  case"market":for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++)box(1,.5,1,[0xe53935,0x1e88e5,0xfdd835,0x43a047,0xfb8c00][(i+j+9)%5],x+i*1.15,0,z+j*1.15);break;
@@ -78,11 +80,12 @@ function model(k,x,z,box,add,P,ax,az){
  case"stadium":{const r=add(new THREE.TorusGeometry(2.4,.55,6,22),L(0xd7d7d7),x,.5,z);r.rotation.x=Math.PI/2;r.scale.set(1,1.35,1);box(2.6,.04,3.6,0x4caf50,x,0,z);break}
  case"uni":for(let i=0;i<4;i++)box(1.5,1+(i%2),1.1,0xd7ccc8,x+(i%2)*2-1,0,z+(i>>1)*1.8-.9);box(.7,3.4,.7,0xbcaaa4,x+2.2,0,z);break;
  case"airport":box(9,.04,1.2,0x555555,x,0,z);box(3,.9,1.6,0xe0e0e0,x,0,z-2);box(1.8,.2,.4,0xffffff,x-2,.25,z);box(.4,.1,1.8,0xffffff,x-2,.3,z);break;
- case"hospital":box(3,1.6,2.2,0xf5f5f5,x,0,z);box(.9,.25,.12,0xd32f2f,x,1.15,z+1.12);box(.25,.9,.12,0xd32f2f,x,.82,z+1.12);break;
+ case"hospital":box(4,2.2,3,0xf5f5f5,x,0,z);box(4.04,.25,3.04,0x0f766e,x,2.2,z);box(2.6,.12,.8,0xd32f2f,x,2.45,z);box(.8,.12,2.6,0xd32f2f,x,2.45,z);[[0,3.6],[0,3.6]].slice(0,1).forEach(()=>{box(1.6,.5,.15,0xd32f2f,x,3.4,z);box(.5,1.6,.15,0xd32f2f,x,2.95,z)});break;
+ case"bank":box(2.6,1.5,2,0xfafafa,x,0,z);for(let i=0;i<4;i++)box(.2,1.5,.2,0xe0e0e0,x-1+i*.66,0,z+1.05);box(2.8,.3,2.2,0x1f6f5c,x,1.5,z);break;
  case"hotel":box(2.4,3.4,2,0xd7c49e,x,0,z);for(let i=0;i<4;i++)box(2.42,.12,2.02,0x5b8dd6,x,.6+i*.7,z);break;
  case"showroom":box(3.4,1.1,2.2,0xb3e5fc,x,0,z);box(3.42,.25,2.22,0xe53935,x,1.1,z);box(.8,.35,.5,0xc62828,x-.6,0,z+1.4);break;
- case"carwash":box(3,.12,2.2,0x1e88e5,x,1.2,z);[-1.3,1.3].forEach(d=>box(.15,1.2,.15,0x1565c0,x+d,0,z+.9));box(.9,.4,.5,0x607d8b,x,0,z);break;
- case"cafe":box(2,1,1.6,0x8d6e63,x,0,z);add(new THREE.ConeGeometry(.9,.4,10),L(0xffb300),x+1.6,1,z+.6);break;
+ case"carwash":box(3.4,.2,2.6,0x1e88e5,x,1.5,z);[-1.5,1.5].forEach(d=>{box(.2,1.5,.2,0x1565c0,x+d,0,z+1.1);box(.2,1.5,.2,0x1565c0,x+d,0,z-1.1)});box(1.1,.5,.6,0xfdd835,x,0,z);add(new THREE.SphereGeometry(.35,8,6),L(0xffffff),x-.5,.7,z+.4);add(new THREE.SphereGeometry(.3,8,6),L(0xe3f2fd),x+.3,.8,z+.3);break;
+ case"cafe":box(2.6,1.3,2,0x6d4c41,x,0,z);box(2.7,.25,2.1,0xffcc80,x,1.3,z);add(new THREE.ConeGeometry(1,.45,10),L(0xffb300),x+2,1.2,z+.8);add(new THREE.CylinderGeometry(.04,.04,1.2,6),L(0x555555),x+2,.6,z+.8);break;
  case"govt":box(3.2,1.3,2,0xfafafa,x,0,z);add(new THREE.SphereGeometry(.8,12,8,0,Math.PI*2,0,Math.PI/2),L(0x2e7d32),x,1.3,z);break;
  case"industry":for(let i=0;i<3;i++)box(1.8,.9,1.4,0x90a4ae,x+i*2-2,0,z);box(.3,2.6,.3,0x6d4c41,x+2.6,0,z-1);break;
  case"rock":{const m=add(new THREE.SphereGeometry(2.8,14,10),L(0x8a8178),x,0,z);m.scale.set(1.2,.9,1);break}
@@ -99,11 +102,11 @@ function model(k,x,z,box,add,P,ax,az){
  default:box(1.5,1.5,1.5,0xcccccc,x,0,z)}}
 
 /* ---------- labels, camera, gestures ---------- */
-function labels(){lab.innerHTML=pins.map((p,i)=>p.area?'<div class="ar" data-i="'+i+'">'+p.n+"</div>":'<div class="pin'+(p.k==="home"?" me":p.go==="market"?" mk":p.st?" st":"")+'" data-i="'+i+'">'+(p.ic||(p.k==="home"?"📍":ICON[p.k]||"📌"))+" "+p.n+"</div>").join("");
+function labels(){lab.innerHTML=pins.map((p,i)=>p.area?'<div class="ar" data-i="'+i+'">'+p.n+"</div>":'<div class="pin'+(p.k==="home"?" me":p.go==="market"?" mk":p.st?" st":p.k==="hospital"?" hosp":"")+'" data-i="'+i+'">'+(p.ic||(p.k==="home"?"📍":ICON[p.k]||"📌"))+" "+p.n+"</div>").join("");
  lab.querySelectorAll(".pin").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();pick(pins[+el.dataset.i])}))}
 const V=new THREE.Vector3();
 function place(){const w=ov.clientWidth,h=ov.clientHeight,zoomed=dist<34,far=dist>60;
- lab.childNodes.forEach(el=>{const p=pins[+el.dataset.i];V.set(p.x,p.area?.2:p.k==="home"?2.6:2.2,p.z).project(camM);const vis=V.z<1&&Math.abs(V.x)<1.1&&Math.abs(V.y)<1.1&&(!p.area||dist>20)&&(!p.st||dist<50)&&(!far||p.area||p.st||p.k==="home"||p.go==="market"||["stadium","airport","uni","bridge","palace","rock","mosque","tower"].includes(p.k));
+ lab.childNodes.forEach(el=>{const p=pins[+el.dataset.i];V.set(p.x,p.area?.2:p.k==="home"?2.6:2.2,p.z).project(camM);const vis=V.z<1&&Math.abs(V.x)<1.1&&Math.abs(V.y)<1.1&&(!p.area||dist>20)&&(!p.st||dist<50)&&(!far||p.area||p.st||p.k==="home"||p.k==="hq"||["hospital","hotel","showroom","carwash","cafe","bank"].includes(p.k)||p.go==="market"||["stadium","airport","uni","bridge","palace","rock","mosque","tower"].includes(p.k));
   el.style.display=vis?"block":"none";if(!vis)return;el.style.left=((V.x+1)/2*w)+"px";el.style.top=((1-V.y)/2*h)+"px";
   if(!p.area){const imp=p.k==="home"||p.go==="market";el.style.opacity=zoomed||imp||dist<52?"1":".85";el.style.fontSize=(zoomed?12:10.5)+"px";el.style.zIndex=imp?3:1}})}
 function camSet(){const cy=Math.sin(pitch)*dist,cr=Math.cos(pitch)*dist;camM.position.set(tgt.x+Math.sin(yaw0)*cr,cy,tgt.z+Math.cos(yaw0)*cr);camM.lookAt(tgt.x,0,tgt.z)}
@@ -124,13 +127,19 @@ function pick(p){sel=p;lab.querySelectorAll(".pin").forEach(el=>el.classList.tog
  if(here)go='<button disabled>📍 You are here</button>';
  else if(p.go==="market")go='<button class="go" data-a="mkt">🚌 Go there by bus</button>';
  else if(p.go==="home")go=MODE==="island"?'<button class="go" data-a="mkt">🚌 Ride home</button>':'<button class="go" data-a="home">🏠 Go to your street</button>';
+ else if(p.go==="hq")go=MODE==="hq"?'<button disabled>📍 You are here</button>':'<button class="go" data-a="hq">🏢 Go to the office</button>';
+ else if(p.go==="bank")go=MODE==="bank"?'<button disabled>📍 You are here</button>':'<button class="go" data-a="bank">🏦 Go to the bank</button>';
+ else if(p.k==="uni")go='<button class="go" data-a="uni">🎓 Visit the campus</button>';
  else if(p.go&&p.go.indexOf("pl:")===0)go=MODE===p.go.slice(3)?'<button disabled>📍 You are here</button>':'<button class="go" data-a="pl">🚶🏾 Go there</button>';
  else if(p.st)go='<button class="go" data-a="st">🚶🏾 Go there</button>';
  else if(p.k==="airport")go=MODE==="airport"?'<button disabled>📍 You are here</button>':'<button class="go" data-a="air">✈️ Go to the airport</button>';
  else go='<button disabled>Not open to visit yet</button>';
- card.innerHTML="<h4>"+(p.ic||(p.k==="home"?"📍":ICON[p.k]||"📌"))+" "+p.n+"</h4><p>"+p.note+(p.go||p.st||p.k==="airport"?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p>'+(p.k==="home"&&typeof TRAVEL!=="undefined"?'<div class="sg">'+TRAVEL.SPOTS.map(s=>'<button data-a="st" data-k="'+s[0]+'"'+(MODE===s[0]?' disabled':'')+'>'+s[1]+' '+s[2]+'</button>').join('')+'</div>':'')+'<div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
+ card.innerHTML="<h4>"+(p.ic||(p.k==="home"?"📍":ICON[p.k]||"📌"))+" "+p.n+"</h4><p>"+p.note+(p.go||p.st||p.k==="airport"||p.k==="uni"?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p>'+(p.k==="home"&&typeof TRAVEL!=="undefined"?'<div class="sg">'+TRAVEL.SPOTS.map(s=>'<button data-a="st" data-k="'+s[0]+'"'+(MODE===s[0]?' disabled':'')+'>'+s[1]+' '+s[2]+'</button>').join('')+'</div>':'')+'<div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
  card.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="x"){card.style.display="none";return}
   close();if(a==="mkt"){if(typeof TRANS!=="undefined"){if(MODE==="island"){cur={fn:TRANS.stopView};draw()}else TRANS.offer("island")}}
+  else if(a==="hq"){if(typeof SU!=="undefined")SU.HQ.trip()}
+  else if(a==="bank"){if(typeof TRAVEL!=="undefined")TRAVEL.go("bank")}
+  else if(a==="uni"){if(typeof UNI!=="undefined")UNI.trip(p.n,p.x,p.z)}
   else if(a==="pl"){if(typeof PLC!=="undefined")PLC.trip(p.go.slice(3))}
   else if(a==="st"){if(typeof TRAVEL!=="undefined")TRAVEL.go(b.dataset.k||p.st)}
   else if(a==="air"){if(typeof AIR!=="undefined")AIR.trip()}
@@ -143,7 +152,7 @@ function open(){if(on)return;if(typeof ACTV!=="undefined"&&ACTV){toast("Finish w
   addEventListener("resize",()=>{if(on)resize()})}
  ov.style.display="block";on=true;
  if(!R2){R2=new THREE.WebGLRenderer({canvas:cv,antialias:true});R2.setPixelRatio(Math.min(2,devicePixelRatio||1));camM=new THREE.PerspectiveCamera(38,1,.5,400)}
- if(built!==(G.rg||"lagos"))build();
+ if(built!==(G.rg||"lagos")+"|"+(G.su&&G.su.off?G.su.n:""))build();
  ov.querySelector(".tt").innerHTML="🗺️ "+(typeof rg==="function"?rg().n:"City")+"<small>"+MKTS.cur().mk+" and "+(pins.filter(p=>!p.area&&p.k!=="home").length-1)+" more places</small>";
  labels();card.style.display="none";const hp=MODE==="island"?pins.find(p=>p.go==="market"):home;{const A=MKTS.places().areas||[[0,0,0]],cx=A.reduce((t,a)=>t+a[1],0)/A.length,cz=A.reduce((t,a)=>t+a[2],0)/A.length;tgt={x:(cx+hp.x)/2,z:(cz+hp.z)/2-2}}dist=86;yaw0=0;resize();
  const hn=ov.querySelector(".hint");hn.style.display="block";setTimeout(()=>{hn.style.display="none"},3500);

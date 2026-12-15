@@ -151,7 +151,7 @@ function choices(c){if(typeof BATH!=="undefined")BATH.convHook(c);if(c.w.fam&&ty
   if(c.sick&&!c.said.drug)o.push(["💊 Give "+money(2000)+" for drugs",()=>say(c,drugEx(c)),G.cash<2000]);
   if(L>=2&&!c.said.deep)o.push(["💬 Deep talk",()=>say(c,deepEx(c))]);
   if(c.w.sid==="amaka"&&G.crs&&!c.said.exam)o.push(["📚 Ask about exams",()=>say(c,examEx(c))]);
-  const dated=G.date&&G.date.sid===c.w.sid;if(!c.said.date&&!dated)o.push(["🍽️ Invite to the Restaurant",()=>say(c,dateEx(c))]);
+  const dated=G.date&&G.date.sid===c.w.sid;if(!c.said.date&&!dated)o.push(["🍽️ Invite to Balkan Grill",()=>say(c,dateEx(c))]);
   const hungry=p.hu>=50;o.push([L>=2?(hungry?"🏠 Invite home to eat":"🏠 Invite home · not hungry now"):"🏠 Invite home · friends only",()=>say(c,homeEx(c)),L<2||!hungry||!!c.said.home||!!G.guest]);
   o.push(["✍️ Say something…",()=>{typeBox(c,"free")}]);
   o.push(["📇 "+(c.prof?"Hide profile":"Profile"),()=>{c.prof=!c.prof;choices(c)}]);
@@ -180,9 +180,9 @@ function drugEx(c){c.said.drug=1;return{pl:t(["Take this ","Take this "])+money(
 function deepEx(c){c.said.deep=1;return{pl:t(rnd([["Sometimes this hustle dey tire me.","Sometimes this hustle wears me out."],["You ever think about japa?","Have you ever thought about moving abroad?"]])),np:t(["Me too. Wetin dey worry you pass?","Same here. What's worrying you most?"]),d:4,ask:"worry"}}
 function examEx(c){c.said.exam=1;return{pl:t(["{n}, how you dey prepare for exams?","{n}, how do you prepare for exams?"]),np:t(["Past questions! Lecturers dey repeat questions.","Past questions! Lecturers repeat questions."]),d:3,fx:()=>{if(G.exd!==day()){G.exd=day();use({sm:2})}}}}
 function dateEx(c){c.said.date=1;const p=c.p,L=lv(p),ch=[p.pts>=8?.55:.15,.75,.92,1][L],ok=Math.random()<ch;
- const pl=t(["Make we go chop for the Restaurant. My treat!","Let's eat at the Restaurant. My treat!"]);
+ const pl=t(["Make we go chop for Balkan Grill. My treat!","Let's eat at Balkan Grill. My treat!"]);
  if(!ok)return{pl,np:L?t(["I no fit today. Another time!","I can't today. Another time!"]):t(["Ah, I no sabi you like that yet. Maybe later.","I don't know you well enough yet. Maybe later."]),d:L?0:-1};
- return{pl,np:t(["Okay o! I go meet you for the Restaurant. Na you go pay, abi? 😄","Okay! I'll meet you at the Restaurant. You're paying, right? 😄"]),d:3,ask:"pay",fx:c=>{G.date={sid:c.w.sid,day:day(),look:c.w.look};toast("🍽️ "+c.p.n+" will meet you at the Restaurant until tomorrow night.")}}}
+ return{pl,np:t(["Okay o! I go meet you for Balkan Grill. Na you go pay, abi? 😄","Okay! I'll meet you at Balkan Grill. You're paying, right? 😄"]),d:3,ask:"pay",fx:c=>{G.date={sid:c.w.sid,day:day(),look:c.w.look};toast("🍽️ "+c.p.n+" will meet you at Balkan Grill until tomorrow night.")}}}
 function homeEx(c){c.said.home=1;return{pl:t(["You look hungry. Come my house make we chop!","You look hungry. Come to my place and eat!"]),np:t(["Food? I dey hungry well well! Make we go.","Food? I'm really hungry! Let's go."]),d:2,
  fx:c=>{G.guest={sid:c.w.sid,day:day(),look:c.w.look};toast("🏠 "+c.p.n+" is coming to your house. Go home and serve food from your fridge.")}}}
 function byeEx(c){return{pl:t(rnd([["I dey go. Take care!","I'm off. Take care!"],["Make I dey go, later!","I should go. See you later!"]])),np:lv(c.p)?t(["Later, {me}! Safe journey.","See you, {me}! Safe journey."]):t(["Okay, bye o.","Okay, bye."]),d:c.turn?1:0,end:1}}

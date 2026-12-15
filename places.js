@@ -12,11 +12,13 @@ const D={
  hotel:{i:"🏨",n:"Royal Palm Hotel",note:"Rooms, pool, buffet and event hall · open 24 hours",kind:"hotel",open:[0,24],a:2,dx:-3,dz:2},
  showroom:{i:"🚘",n:"AutoKing Motors",note:"Car showroom · 9am–6pm",kind:"showroom",open:[9,18],a:3,dx:3,dz:2},
  carwash:{i:"🧽",n:"Sparkle Car Wash",note:"Wash and detailing · 7am–7pm",kind:"carwash",open:[7,19],a:4,dx:-2,dz:-3},
- cafe:{i:"☕",n:"Kola Café",note:"Coffee, cake and wifi · 7am–10pm",kind:"cafe",open:[7,22],a:0,dx:4,dz:-3}};
+ cafe:{i:"☕",n:"Damani Cafe",note:"Coffee, cake and wifi · 7am–10pm",kind:"cafe",open:[7,22],a:0,dx:4,dz:-3}};
 const KEYS=Object.keys(D);
 /* ---------- map pins (added once per city to MKTS.PLACES) ---------- */
 function pins(){try{if(typeof MKTS==="undefined")return;Object.keys(MKTS.PLACES).forEach(rg=>{const P=MKTS.PLACES[rg];if(P._plc)return;P._plc=1;const A=P.areas&&P.areas.length?P.areas:[["",0,0]];
- KEYS.forEach(k=>{const d=D[k],a=A[d.a%A.length];P.p.push([d.n,d.kind,a[1]+d.dx,a[2]+d.dz,d.note,"pl:"+k])})})}catch(e){console.warn("places pins",e)}}
+ KEYS.forEach(k=>{const d=D[k],a=A[d.a%A.length];P.p.push([d.n,d.kind,a[1]+d.dx,a[2]+d.dz,d.note,"pl:"+k])});
+ /* two Trust Bank branches on the map (they take you to the bank on your street) */
+ [1,3].forEach(i=>{const a=A[i%A.length];P.p.push(["Trust Bank · "+(a[0]||"branch"),"bank",a[1]-3,a[2]+3,"Banking, loans and investments · 8am–4pm","bank"])})})}catch(e){console.warn("places pins",e)}}
 pins();
 function pos(k){const P=MKTS.PLACES[G.rg],p=P.p.find(x=>x[5]==="pl:"+k);return p?[p[2],p[3]]:[0,0]}
 function home(){const P=MKTS.PLACES[G.rg];if(MODE==="island"){const m=P.p.find(p=>p[5]==="market");if(m)return[m[2],m[3]]}
@@ -197,7 +199,7 @@ function table(){const l=[];
  l.push(["📖 Read a book (2h)","Smarts +3, Stress −4",()=>go({t:2,sm:3,st:-4,e:-5},"You finished three chapters. Quiet music, good vibes.")]);
  l.push(["👋 Chat with the next table (30 min)","Rep +1, you might meet someone",()=>go({t:.5,rep:1,mo:2},"",()=>"You talked about Afrobeats and fuel prices with strangers."+(typeof meet==="function"?meet():""))]);
  if(G.pt)l.push(["❤️ Coffee date with "+G.pt+" · "+nm(8000),"Love +6, Mood +6",()=>{if(G.cash<8000)return "You need "+nm(8000)+".";G.rel=Math.min(100,(G.rel||0)+6);return go({c:-8000,t:1.5,mo:6,f:10},"You talked for hours. "+G.pt+" laughed at all your jokes. ☕💕")},G.cash<8000]);
- return{t:"🪑 Table by the window",d:"Wifi password: KolaCafe2026.",o:l}}
+ return{t:"🪑 Table by the window",d:"Wifi password: DamaniCafe2026.",o:l}}
 function buildCafe(){const I=room("cafe",14,10,0x8d6e63,0xf3e5d0),b=I.b,sc=I.sc;I.follow=1;I.tagR=3;
  for(let x=-6;x<=6;x+=1.5)b(.7,.012,9.6,0x7b5e52,x,.007,0);b(14,2.6,.1,0x4e342e,0,1.3,-4.95);plane(sc,sign(D.cafe.n.toUpperCase(),"#4e342e","#ffcc80",50),3.6,.55,0,2.1,-4.88);
  b(4,1.05,.7,0x4e342e,-2.2,.52,-3,1);b(4.1,.06,.8,0xd7ccc8,-2.2,1.07,-3);b(.5,.55,.4,0x9e9e9e,-3.6,1.38,-3.1);b(1.2,.4,.5,M(0xfff8e1,{transparent:true,opacity:.6}),-1.2,1.3,-3);

@@ -194,6 +194,8 @@ function build(X){const C=mats();si=0;
   const nx=w.a[0]+(w.b[0]-w.a[0])*w.t,nz=w.a[1]+(w.b[1]-w.a[1])*w.t;animW(w.r,nx,nz,w.ph,1)})};
  /* the clothes shop that already existed (same items and prices as before) */
  I.spot("Clothes · Mama Titi Ankara Palace","🛍️",-5.3,-3.75,()=>MAP.place("bigmkt"),1.4);
+ /* foodstuff stalls with this city's local specialties (foodstuff.js) */
+ if(typeof MKF!=="undefined")MKF.island(I,sc);
  /* fewer draw calls: static pieces that look the same are merged into one mesh (each building separately, so the
     see-through fade still works per building). Only plain meshes placed straight in the scene are merged —
     people, vehicles, labels and anything grouped are left alone. */

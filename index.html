@@ -100,7 +100,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="lang.js"></script>
-<script src="social.js"></script><script src="chat.js"></script>
+<script src="social.js"></script><script src="chat.js"></script><script src="toil.js"></script><script src="foodstuff.js"></script>
 <script src="bank.js"></script>
 <script src="invest.js"></script>
 <script src="street.js"></script>
@@ -118,7 +118,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script>
+<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
@@ -147,7 +147,7 @@ const NH_T=NH_TIER();
 <script type="text/plain" id="main">
 const W=360,H=480,cv=document.getElementById("c"),selEl=document.getElementById("sel"),pn=document.getElementById("pn"),KEY="naija-hustle-v2";
 const B=[{k:"home",n:"🏠 Home",x:4,y:40,c:"#e07a5f",in:1},{k:"campus",n:"🎓 Campus",x:76,y:40,c:"#8e5572",in:1},{k:"tech",n:"💻 Tech Hub",x:148,y:40,c:"#3d5a80",in:1},{k:"hall",n:"🏛️ Town Hall",x:220,y:40,c:"#2a9d8f"},{k:"club",n:"🎶 Club",x:292,y:40,c:"#5b2a86",in:1},
-{k:"office",n:"💼 Office",x:2,y:330,c:"#6c757d"},{k:"market",n:"🧺 Market",x:61.6,y:330,c:"#f4a261"},{k:"super",n:"🛒 Supermarket",x:121.2,y:330,c:"#2e8b57",in:1},{k:"resto",n:"🍽️ Restaurant",x:180.8,y:330,c:"#c0392b",in:1},{k:"gym",n:"🏋️ Gym",x:240.4,y:330,c:"#577590",in:1},{k:"bank",n:"🏦 Bank",x:300,y:330,c:"#1f6f5c",in:1}];
+{k:"office",n:"💼 Office",x:2,y:330,c:"#6c757d"},{k:"market",n:"🧺 Market",x:61.6,y:330,c:"#f4a261"},{k:"super",n:"🛒 Supermarket",x:121.2,y:330,c:"#2e8b57",in:1},{k:"resto",n:"🍽️ Balkan Grill",x:180.8,y:330,c:"#c0392b",in:1},{k:"gym",n:"🏋️ Gym",x:240.4,y:330,c:"#577590",in:1},{k:"bank",n:"🏦 Bank",x:300,y:330,c:"#1f6f5c",in:1}];
 B.forEach(b=>{b.w=b.y<200?64:56;b.h=90;b.dx=b.x+b.w/2;b.dy=b.y<200?144:316});
 const COURSES={med:{n:"Medicine",d:"MBBS",y:6,j:260,f:120000},law:{n:"Law",d:"LLB",y:5,j:240,f:100000},cs:{n:"Computer Science",d:"BSc",y:4,j:220,f:80000},acc:{n:"Accounting",d:"BSc",y:4,j:200,f:70000},mc:{n:"Mass Communication",d:"BSc",y:4,j:190,f:70000},bf:{n:"Banking & Finance",d:"BSc",y:4,j:195,f:70000},eng:{n:"Civil Engineering",d:"BEng",y:5,j:230,f:90000},mech:{n:"Mechanical Engineering",d:"BEng",y:5,j:230,f:90000},cheme:{n:"Chemical Engineering",d:"BEng",y:5,j:230,f:90000},ceng:{n:"Computer Engineering",d:"BEng",y:5,j:230,f:90000},pharm:{n:"Pharmacy",d:"BPharm",y:5,j:250,f:110000},econ:{n:"Economics",d:"BSc",y:4,j:200,f:70000},edu:{n:"Education",d:"BEd",y:4,j:180,f:55000},nurs:{n:"Nursing",d:"BNSc",y:5,j:230,f:90000},poly:{n:"Business Admin (Poly)",d:"HND",y:4,j:160,f:40000}};
 const done=k=>G.crs===k&&G.deg&&G.nysc>1;
@@ -197,7 +197,7 @@ function lcStory(){const d=day();if(G.chd===d)return false;
   ["Go to the gathering","Mood +10, Stress down · "+money(2000)+" transport",()=>{G.chap=1;const paid=G.cash>=2000;if(paid)G.cash-=2000;use({mo:10,st:-8,rep:1,t:4});return "Music, suya and a view of the whole city. "+(paid?"":"Tola sent your transport money. ")+"You came home smiling."}],
   ["Focus on your career","Opens the Career hub",()=>{G.chap=2;use({sm:1,st:3});RET={k:"hub"};return null}]]});return true}
  if(G.chap===1&&age()>=18){G.chd=d;const free=!G.pt;Q.push({t:"💬 An unexpected encounter",d:"At Tola's gathering you met someone named Alex, who asks if you'd like to meet again.",pop:1,o:[
-  ["Exchange numbers",free?"Relationship: Getting to know Alex":"You're already with "+G.pt,()=>{G.chap=3;G.pt="Alex";G.rel=30;ms("love");use({mo:6});return "You and Alex swapped numbers. Relationship status: Getting to know Alex. 💕 Call Alex from your phone at home, or take Alex on a date at the Restaurant."},!free],
+  ["Exchange numbers",free?"Relationship: Getting to know Alex":"You're already with "+G.pt,()=>{G.chap=3;G.pt="Alex";G.rel=30;ms("love");use({mo:6});return "You and Alex swapped numbers. Relationship status: Getting to know Alex. 💕 Call Alex from your phone at home, or take Alex on a date at Balkan Grill."},!free],
   ["Keep it friendly","Rep +1",()=>{G.chap=3;use({rep:1});return "You told Alex it was nice to meet them. Friendly vibes only."}]]});return true}
  if(G.chap===2||G.chap===3){G.chd=d;Q.push({t:"📖 Your next chapter",d:"Your life is yours to shape. Work, rest, meet people and build your future.",pop:1,o:[
   ["💼 Explore career options","Office, remote or your own business",()=>{G.chap=4;RET={k:"hub"};return null}],
@@ -217,7 +217,7 @@ function hubOffice(){const l=[];if(G.job&&G.job!=="remote")l.push(["You already 
 function healthWarn(){const d=day();if(G.st>=75&&G.swd!==d){G.swd=d;toast("😩 Stress is high. Sleep, rest, eat well or gist with friends.")}
  else if(G.hp<30&&G.hwd!==d){G.hwd=d;toast("🤒 Your health is low. Eat proper food, sleep and avoid overworking.")}}
 
-function meet(){if(G.pt||age()<19||Math.random()>.3)return "";G.pt=rnd(G.look&&G.look.fem?LM:LF);G.rel=30;ms("love");return " You met "+G.pt+". Una gist sweet well well. 💕 Take "+G.pt+" on dates at the Restaurant."}
+function meet(){if(G.pt||age()<19||Math.random()>.3)return "";G.pt=rnd(G.look&&G.look.fem?LM:LF);G.rel=30;ms("love");return " You met "+G.pt+". Una gist sweet well well. 💕 Take "+G.pt+" on dates at Balkan Grill."}
 function rankName(){return RANKS[G.rank]?RANKS[G.rank]+" ":""}
 function status(){let s=G.job?rankName()+JOBS[G.job].n:G.nysc===1?"Corper":G.crs&&!G.deg?COURSES[G.crs].n+" student, "+G.lvl+"00L":G.shop?"Shop owner ("+G.trade+", Lv "+G.shop+")":G.trade?"Apprentice ("+G.trade+")":G.code>=35?"Freelancer":G.fans>=1000?"Content creator":G.deg?"Graduate, job hunting":"Jobless";if(G.su&&typeof SU!=="undefined")s=SU.status()+(s==="Jobless"?"":" · "+s);if(G.pol)s="Hon. "+TIERS[G.pol-1].n+(s==="Jobless"?"":" · "+s);return s}
 function goal(){{const bg=BANK.goal()||JUMIA.goal()||CAREERS.goal()||(typeof SU!=="undefined"&&SU.goal());if(bg)return bg}
@@ -424,11 +424,11 @@ function marketFood(){const l=MKT.map(id=>{const p=PROD.find(x=>x.id===id);if(!p
 function homeKitchen(){const inv=G.inv;return{t:"🍳 Kitchen",d:"🧺 Your food stock: "+stockText()+"<br>Buy foodstuff at the Market or the Supermarket. Home cooking fills you more and costs less.",o:RECIPES.slice().sort((a,b)=>missOf(a).length-missOf(b).length).map(r=>{const miss=Object.keys(r.need).filter(k=>(inv[k]||0)<r.need[k]);
  return[r.e+" "+r.n+" ("+fmtT(r.t)+")",miss.length?"Missing: "+miss.map(k=>PN[k]).join(", "):"Ready to cook · Energy +"+r.f+", Mood +"+r.mo,()=>startActivity("cook_home",cookDef(r)),miss.length>0]})}}
 {const _hk=homeKitchen;homeKitchen=function(){const v=_hk(),t=JUMIA.teaItem();if(t)v.o=[t].concat(v.o||[]);return v}}
-function invHTML(){const inv=G.inv,k=Object.keys(inv).filter(x=>inv[x]>0);return'<div class="inv">'+(k.length?k.map(x=>"<span>"+(PE[x]||"📦")+" "+(PN[x]||x)+" ×"+inv[x]+"</span>").join(""):"<span>Empty. Shop at the Supermarket.</span>")+"</div>"}
+function invHTML(){const inv=G.inv,k=Object.keys(inv).filter(x=>inv[x]>0&&!(typeof TOIL!=="undefined"&&TOIL.IDS.includes(x)&&x!=="perf"));return'<div class="inv">'+(k.length?k.map(x=>"<span>"+(PE[x]||"📦")+" "+(PN[x]||x)+" ×"+inv[x]+"</span>").join(""):"<span>Empty. Shop at the Supermarket.</span>")+"</div>"}
 function homeFridge(){const inv=G.inv,o=[];Object.keys(DRINK).forEach(k=>{if(inv[k]>0)o.push(["Drink "+PN[k],"",()=>{inv[k]--;const d=DRINK[k];use({f:d.f||0,mo:d.mo||0,e:d.e||0,th:d.th||0,t:.1});return d.m}])});
  if(inv.tk>0)o.push(["🥡 Warm and eat a takeaway pack (30min)","Energy +40",()=>{inv.tk--;use({t:.5,f:40,mo:3});return "You warmed the takeaway in a pot. Still sweet!"}]);
  return{t:"🧊 Fridge and pantry",d:"Your food stock:",html:invHTML(),o}}
-function homeDesk(){const bi=BANK.homeItem();const l=[["🏦 Bank app","Open an account, take a loan, invest, check your balance",()=>{cur={fn:BANK.online};return ""}],["💼 Apply for jobs online","Office, Bank, Supermarket, Restaurant, Gym, Club…",()=>{cur={fn:CAREERS.online};return ""}],...JUMIA.deskItems(),...(bi?[bi]:[]),["📖 Study at the desk (2h)","Sit, open your book and study · Smarts +4",()=>startActivity("study_home")],["Scroll social media (1h)","Mood +5",()=>go({t:1,mo:5},rnd(["Twitter is fighting about jollof again.","You watched skits until you forgot what you came to do.","Your classmate just japa'd. Everybody dey congratulate am."]))]];
+function homeDesk(){const bi=BANK.homeItem();const l=[["🏦 Bank app","Open an account, take a loan, invest, check your balance",()=>{cur={fn:BANK.online};return ""}],["💼 Apply for jobs online","Office, Bank, Supermarket, Balkan Grill, Gym, Club…",()=>{cur={fn:CAREERS.online};return ""}],...JUMIA.deskItems(),...(bi?[bi]:[]),["📖 Study at the desk (2h)","Sit, open your book and study · Smarts +4",()=>startActivity("study_home")],["Scroll social media (1h)","Mood +5",()=>go({t:1,mo:5},rnd(["Twitter is fighting about jollof again.","You watched skits until you forgot what you came to do.","Your classmate just japa'd. Everybody dey congratulate am."]))]];
  if(!G.car)l.push(["Buy a car ("+money(2500000)+")","Tokunbo saloon. Move faster around town",()=>go({c:-2500000,rep:5},"Tokunbo saloon, clean like new. Neighbours dey look you. 🚗 You now move faster.",()=>{G.car=1;ms("car")})]);
  if(!G.house)l.push(["Build your own house ("+money(10000000)+")","Become a landlord",()=>go({c:-10000000,rep:12,fam:20,mo:30,t:4},"Your house don finish! Duplex with BQ. Mama cried for joy at the house-warming. 🏡",()=>{G.house=1;ms("house")})]);
  const UP=[[150000,"Furnish your room ("+money(150000)+")","Bed frame, wardrobe, small fridge, sofa, rug and new curtains"],[600000,"Upgrade the flat ("+money(600000)+")","Polished tiles, bigger bed, tall fridge, wall TV, AC and an inverter so the fan runs during NEPA"]];
@@ -513,7 +513,7 @@ function restoCounter(){const cart=cartOf("rto");return orderView({t:"🥡 Takea
 function restoTV(){return{t:"⚽ Big screen",d:"The match is showing. Buy a drink to sit down.",o:[["Watch the match (2h)",money(pz({p:1500}).p)+" for a Chapman · Mood +20",()=>go({t:2,c:-pz({p:1500}).p,mo:20,f:-3},rnd(["Super Eagles won! The whole place scattered with joy. ⚽","Your team lost. Somebody almost fought you. Still fun.","Last-minute goal! Everybody shouted together."]))]]}}
 /* ---------- supermarket ---------- */
 const bkLines=()=>linesOf(PROD.map(pz),G.bk),bkCount=()=>cntOf(bkLines());
-function shelf(cats,t,d){return()=>orderView({t,d:d+" Add to your basket, then pay at the checkout.",items:PROD.filter(p=>cats.includes(p.a)).map(pz),all:PROD.map(pz),cart:G.bk,cn:"🧺 Basket (all aisles)"})}
+function shelf(cats,t,d){/* market foodstuff (mk) is sold in the markets, not the supermarket */return()=>orderView({t,d:d+" Add to your basket, then pay at the checkout.",items:PROD.filter(p=>!p.mk&&(cats.includes(p.a)||cats.includes(p.a2))).map(pz),all:PROD.filter(p=>!p.mk||(G.bk&&G.bk[p.id])).map(pz),cart:G.bk,cn:"🧺 Basket (all aisles)"})}
 function superTill(){const L=bkLines(),tot=totOf(L);
  if(!L.length)return{t:"🧾 Checkout",d:"Cashier: “Your basket empty o. Go pick something first.”",o:[]};
  const pay=tr=>()=>{if(G.cash<tot)return "Not enough money. Take some items out of your basket.";if(tr&&Math.random()<.25)return "“Network no go through. Abeg try again or pay cash.” 📶";use({c:-tot,t:.3});L.forEach(([i,q])=>G.inv[i.id]=(G.inv[i.id]||0)+q);G.bk={};return "Cashier: “Thank you, come again!” Your groceries are now in your kitchen at home. 🛍️"};
@@ -549,7 +549,7 @@ office(){const l=[],h=hr();
   l.push(["Resign remote job","Leave "+JOBS.remote.n,()=>{G.job=null;G.rank=0;G.perf=0;return "You resigned. Back to the Naija job market."}]);
  }else{
   Object.keys(JOBS).filter(k=>k!=="remote"&&!JOBS[k].at&&(!JOBS[k].rg||JOBS[k].rg===G.rg)).forEach(k=>{const J=JOBS[k];l.push(["Apply: "+J.n,money(J.p)+" per shift · "+J.rq,()=>apply(k),!J.ok()])});
-  l.push(["💼 Other jobs in town","Bank, Supermarket, Restaurant, Gym, Club, Campus and Market: walk in and tap 💼 Jobs here",null,1]);
+  l.push(["💼 Other jobs in town","Bank, Supermarket, Balkan Grill, Gym, Club, Campus and Market: walk in and tap 💼 Jobs here",null,1]);
   l.push(["Find a connection ("+money(50000)+")",G.conn?"Uncle has spoken to the MD. Next application is stronger":"“Know somebody wey know somebody.” Boosts your next application",()=>go({c:-50000},"Uncle says, “I go call the MD. Na my classmate.”",()=>{G.conn=1}),!!G.conn]);
  }
  return{t:"💼 Office",d:"Corporate energy. Shifts start between 8am and 12 noon.",o:l}},
@@ -696,7 +696,7 @@ function pick(){G.look=Object.assign({},L);G.nm=L.nm;G.lang=["pg","en","mix"][L.
 function pickJamb(){const w=G.sm>=42?"8 credits including English and Maths":G.sm>=36?"6 credits including English and Maths":"5 credits, Maths just managed";
  selEl.innerHTML="<h3>🎓 Congrats, "+esc(G.nm.split(" ")[0])+"!</h3><p>WAEC results are out: "+w+". You're "+age()+", living in "+rg().a+", and "+(age()<22?"Papa is asking":"everyone is asking")+", “So wetin you wan do with your life?”</p>"+PATHS.filter(p=>p[0]==="uni"||p[0]==="poly").map(p=>'<button class="a pth" id="path_'+p[0]+'" onclick="'+(p[0]==="uni"?"CAREERS.uniUI()":"choosePath(\''+p[0]+'\')")+'"><b>'+p[1]+"</b><small>"+(p[0]==="uni"?"Pick a university in "+rg().n+" and a course, see the fees, then write JAMB.":p[2])+"</small></button>").join("")+'<button class="a pth" id="path_other" onclick="CAREERS.otherUI()"><b>🧭 Something else</b><small>Learn a trade, code, create content, make music, start a brand or start working now.</small></button>'+'<button class="a" onclick="homeUI()">← Change where you live</button><p style="margin-top:10px">You can change direction any time. Every building stays open to you.</p>';selEl.scrollTop=0}
 function choosePath(k){if(typeof LS!=="undefined"&&!G.goals)return LS.goals(()=>choosePath(k));G.path=k;startPlay();const stx=FAMILY.starter();G.starterSay=stx;if(k==="tech")G.code=5;if(k==="content")G.fans=60;
- const tip=G.startTip||{music:"Record songs at the Tech Hub studio to grow your fans. When you have 1,000 fans the Club will want you as a DJ.",brand:"Open My life → Career hub and start your brand for ₦25,000. Sell from the phone at home and grow it.",startup:"Go to the Tech Hub (top row), walk to the 🚀 Founders\u2019 desk and register your startup (₦50,000). Build the product, get users, then pitch investors.",acting:"Go to the Tech Hub and walk to the 🎬 Content corner to audition for Nollywood roles. Rep and fans raise your chances.",politics:"Go to the Town Hall (top row). Give speeches and clean the community to build Rep, then contest the next election. Elections hold every 8 days.",work:"Walk into the Bank, Supermarket, Restaurant, Gym or Club and tap 💼 Jobs here. Anybody can start as a cashier, waiter or cleaner.",uni:(G.uni&&G.want?"You chose "+COURSES[G.want].n+" at "+G.uni+". ":"")+"Read your books at Home to raise Smarts, then write JAMB at the Campus desk"+(G.uni&&G.want?" (you need "+CAREERS.cut(CAREERS.uniOf(),G.want)+").":". Medicine needs 260!"),poly:"Write JAMB at the Campus. Polytechnic needs 160, so you fit do am.",trade:"Go to the Market (bottom row) and pick a trade to learn under an Oga.",tech:"Go to the Tech Hub (top row) and learn to code. The cyber café charges per session until you buy a laptop.",content:"Go to the Tech Hub and shoot your first skit. Rep helps your skits spread."}[k];
+ const tip=G.startTip||{music:"Record songs at the Tech Hub studio to grow your fans. When you have 1,000 fans the Club will want you as a DJ.",brand:"Open My life → Career hub and start your brand for ₦25,000. Sell from the phone at home and grow it.",startup:"Go to the Tech Hub (top row), walk to the 🚀 Founders\u2019 desk and register your startup (₦50,000). Build the product, get users, then pitch investors.",acting:"Go to the Tech Hub and walk to the 🎬 Content corner to audition for Nollywood roles. Rep and fans raise your chances.",politics:"Go to the Town Hall (top row). Give speeches and clean the community to build Rep, then contest the next election. Elections hold every 8 days.",work:"Walk into the Bank, Supermarket, Balkan Grill, Gym or Club and tap 💼 Jobs here. Anybody can start as a cashier, waiter or cleaner.",uni:(G.uni&&G.want?"You chose "+COURSES[G.want].n+" at "+G.uni+". ":"")+"Read your books at Home to raise Smarts, then write JAMB at the Campus desk"+(G.uni&&G.want?" (you need "+CAREERS.cut(CAREERS.uniOf(),G.want)+").":". Medicine needs 260!"),poly:"Write JAMB at the Campus. Polytechnic needs 160, so you fit do am.",trade:"Go to the Market (bottom row) and pick a trade to learn under an Oga.",tech:"Go to the Tech Hub (top row) and learn to code. The cyber café charges per session until you buy a laptop.",content:"Go to the Tech Hub and shoot your first skit. Rep helps your skits spread."}[k];
  Q.push({t:rg().g+" Welcome to "+rg().n,d:"<b>💬 “"+stx+"”</b><br><br><b>City perk:</b> "+rg().perk+".<br><br>"+tip+"<br><br>Walk into buildings to go inside, then walk up to things and tap the yellow action button. Buy groceries at the Supermarket and cook at Home, or eat at the Mama Put, Bole and Suya spots by the road. Keep your Energy, Thirst, Sleep and Mood up. Each day here is 2 months of your life. Random wahala will come, and every choice counts.",o:[["Oya, let's go!",""]],pop:1});nextQ();save()}
 function lc(){return(G.lc||0)%29}
 function light(){const c=lc();return c<14?0:c<17?1:2}
@@ -1464,7 +1464,7 @@ home(){return buildHome()},
 salon(){return MAP.buildSalon()},
 airport(){return AIR.build()},
 tech(){return TECH.build()},
-hospital(){return PLC.build("hospital")},hotel(){return PLC.build("hotel")},showroom(){return PLC.build("showroom")},carwash(){return PLC.build("carwash")},cafe(){return PLC.build("cafe")},
+hospital(){return PLC.build("hospital")},hotel(){return PLC.build("hotel")},showroom(){return PLC.build("showroom")},carwash(){return PLC.build("carwash")},cafe(){return PLC.build("cafe")},univ(){return UNI.build()},hq(){return SU.HQ.build()},
 campus(){const I=room("campus",14,10,0x9c9c94,0xe8e2d0),b=I.b;
  b(5.2,1.6,.08,0x5a3b22,0,1.6,-4.9);b(5,1.4,.06,0xffffff,0,1.6,-4.86);b(.1,1.6,.1,0x5a3b22,-2.5,.8,-4.86);b(.1,1.6,.1,0x5a3b22,2.5,.8,-4.86);
  b(2,.8,.8,0x7a5232,0,.4,-3.6,1);I.npc({fem:0,skin:1,hair:0,out:4,col:2},1.9,-4.2,0,"talk");I.spot("Lecturer","👨🏾‍🏫",2.9,-3.2,campLect);
@@ -1539,6 +1539,8 @@ function intStep(dt,vx,vy){if(typeof TRANS!=="undefined"&&TRANS.busy()&&TRANS.ti
   else if(MODE==="resto"&&RS.st){PI.z-=1.3;TI=null;toast("The waiter dey come with your bill!")}
   else if(MODE==="airport"&&typeof AIR!=="undefined"){PI.z-=1.3;TI=null;TP=null;AIR.leave()}
   else if(typeof PLC!=="undefined"&&PLC.has(MODE)){PI.z-=1.3;TI=null;TP=null;PLC.leave()}
+  else if(MODE==="univ"&&typeof UNI!=="undefined"){PI.z-=1.3;TI=null;TP=null;UNI.leave()}
+  else if(MODE==="hq"&&typeof SU!=="undefined"){PI.z-=1.3;TI=null;TP=null;SU.HQ.leave()}
   else if(MODE==="home"&&!ACTV&&typeof NEEDS!=="undefined"&&NEEDS.door()){G.xl=1;TI=null;TP=null}
   else exitInt()}}
 let lastRI=0;
@@ -1646,6 +1648,8 @@ const JS={x:0,y:0,on:false,block:false,id:null};let JSPD=1;
  joy.addEventListener("pointermove",e=>{if(JS.on&&e.pointerId===JS.id)mv(e)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>joy.addEventListener(ev,end))}
 const M={ArrowUp:"u",w:"u",ArrowDown:"d",s:"d",ArrowLeft:"l",a:"l",ArrowRight:"r",d:"r"};
 addEventListener("keydown",e=>{if(e.target&&e.target.tagName==="INPUT")return;if((e.key==="e"||e.key==="E"||e.key==="Enter")&&actB.style.display==="block"){actB.click();e.preventDefault();return}if(M[e.key]){K[M[e.key]]=1;e.preventDefault()}});addEventListener("keyup",e=>{if(M[e.key])K[M[e.key]]=0});
+/* toiletries and market foodstuff join the product list now that everything exists */
+if(typeof TOIL!=="undefined")TOIL.init();if(typeof MKF!=="undefined")MKF.init();
 showSel();if(typeof AIR!=="undefined")AIR.boot();requestAnimationFrame(loop);
 </script>
 </body>

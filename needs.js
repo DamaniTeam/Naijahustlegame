@@ -46,7 +46,7 @@ function charge(mins,asleep){if(!(mins>0))return;mins=Math.min(mins,CFG.maxSkip)
  const s=k=>asleep?CFG.asleep[k]:1,heat=!asleep&&mins<=30&&hot(); /* big clock jumps happen off-screen, so no midday-heat guess for them */
  G.fd=cl(G.fd-R.fd*h*s("fd"));
  G.th=cl(G.th-R.th*h*s("th")*(heat?CFG.heat.th:1)*(G.A&&G.A.water?.9:1));
- if(!bathing())G.hy=cl(G.hy-R.hy*h*s("hy")*(heat?CFG.heat.hy:1));
+ if(!bathing())G.hy=cl(G.hy-R.hy*h*s("hy")*(heat?CFG.heat.hy:1)*(G.freshT>G.t?.6:1)); /* soap or deodorant: fresh longer */
  if(!asleep&&G.bl!=null)G.bl=cl(G.bl-R.bl*h);
  if(asleep)G.en=cl(G.en+CFG.sleepGain*h);
  else if(resting()){if(G.en<CFG.rest.cap)G.en=Math.min(CFG.rest.cap,G.en+CFG.rest.gain*h)}

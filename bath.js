@@ -63,7 +63,7 @@ function water(on,big){try{if(G.snd===0&&on)return;if(!snd&&on){const C=window.A
   const s=c.createBufferSource();s.buffer=bf;s.loop=true;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=2400;f.Q.value=.6;const g=c.createGain();g.gain.value=0;s.connect(f).connect(g).connect(c.destination);s.start();snd={c,g,f}}
  if(snd){snd.c.resume&&snd.c.resume();snd.f.frequency.setTargetAtTime(big?2400:3600,snd.c.currentTime,.05);snd.g.gain.setTargetAtTime(on?(big?.16:.07):0,snd.c.currentTime,.15)}}catch(e){}}
 function start(k){if(typeof ACTV!=="undefined"&&ACTV)return;if(MODE!=="home"||!R||!R.st)return;const S=R.st,g0=hy();
- const done=(gain,msg,o,ex)=>PH.commit(A=>{if(ex)ex();G.hy=Math.min(100,hy()+gain);if(o)use(o);toast(msg+(gain?" Hygiene "+Math.round(G.hy)+".":""));if(typeof hud==="function")hud()});
+ const done=(gain,msg,o,ex)=>PH.commit(A=>{G.hy=Math.min(100,hy()+gain);const x=ex?ex():"";if(o)use(o);toast(msg+(gain?" Hygiene "+Math.round(G.hy)+".":"")+(typeof x==="string"?x:""));if(typeof hud==="function")hud()});
  const fin=A=>{undress(false);water(false);if(R.drops)R.drops.visible=false;if(R.stream)R.stream.visible=false};
  if(k==="shower")return startSeq({icon:"🚿",label:"Showering",cam:{vd:4.6,vp:.42,vt:1.2},
   seq:[PH.walk(S.shower,"Walking to the shower"),PH.face(Math.PI,"Facing the shower"),
@@ -73,7 +73,7 @@ function start(k){if(typeof ACTV!=="undefined"&&ACTV)return;if(MODE!=="home"||!R
    PH.anim(.9,"Undressing",(q,A)=>{A.ov=t=>({aL:-1.2+q,eL:-1.5,aR:-1.2+q,eR:-1.5,sp:.15});if(q>.5&&!A.und){A.und=1;undress(true)}}),
    PH.anim(.5,"Turning on the water",(q,A)=>{if(q>.5){R.drops.visible=true;water(true,true)}A.ov=t=>({aL:-1.6,eL:-.4,hy:.6})}),
    PH.act(CFG.showerMin,"Showering",(f,A)=>{A.ov=t=>({aL:-2.3+Math.sin(t*6)*.35,eL:-1.5,aR:-2.1+Math.cos(t*6)*.35,eR:-1.6,oL:.2,oR:.2,hd:-.25+Math.sin(t*1.5)*.08,sp:.05});A.sh=f}),
-   done(CFG.showerGain,"🚿 Fresh like new bread!",{mo:6,st:-4}),
+   done(CFG.showerGain,"🚿 Fresh like new bread!",{mo:6,st:-4},()=>typeof TOIL!=="undefined"?TOIL.shower():""),
    PH.anim(.5,"Turning off the water",(q,A)=>{if(q>.4){R.drops.visible=false;water(false)}A.ov=t=>({aL:-1.6,eL:-.4,hy:.6})}),
    PH.anim(.8,"Opening the door",q=>{R.door.position.x=R.doorX[0]+(R.doorX[1]-R.doorX[0])*ease(q);pl.tang=Math.PI}),
    PH.anim(1,"Stepping out",q=>{const a=S.inside,b=S.shower;PI.x=a.x+(b.x-a.x)*ease(q);PI.z=a.z+(b.z-a.z)*ease(q);PI.f+=.12;pl.tang=0}),
@@ -85,8 +85,8 @@ function start(k){if(typeof ACTV!=="undefined"&&ACTV)return;if(MODE!=="home"||!R
   seq:[PH.walk(S.sink,"Walking to the sink"),PH.face(Math.PI,"Facing the mirror"),PH.anim(.4,"Turning on the tap",(q,A)=>{if(q>.5&&gain){R.stream.visible=true;water(true,false)}A.ov=t=>({aR:-1.1,eR:-.4})}),
    PH.act(mins,lbl,(f,A)=>{A.ov=ov}),done(gain,msg,o,extra),PH.anim(.4,"Turning off the tap",(q,A)=>{if(q>.5){R.stream.visible=false;water(false)}A.ov=t=>({aR:-1.1,eR:-.4})})],
   onCancel:A=>{fin(A);toast("Stopped. Nothing changed.");return[]},onEnd:fin,tick:A=>{A.focus={x:S.sink.x,z:S.sink.z-.5}}});
- if(k==="brush")return atSink("Brushing your teeth",5,t=>({aR:-1.35,eR:-2.25+Math.sin(t*14)*.12,oR:.1,hd:.05,hy:Math.sin(t*3)*.05}),CFG.brushGain,"🪥 Teeth clean, breath fresh!",null,()=>{G.brD=halfDay()});
- if(k==="face")return atSink("Washing your face",5,t=>({aL:-1.15,aR:-1.15,eL:-2.15+Math.sin(t*8)*.15,eR:-2.15+Math.sin(t*8+1)*.15,sp:.35,hd:.35}),CFG.faceGain,"💦 Cold water, wide awake!",{e:3});
+ if(k==="brush")return atSink("Brushing your teeth",5,t=>({aR:-1.35,eR:-2.25+Math.sin(t*14)*.12,oR:.1,hd:.05,hy:Math.sin(t*3)*.05}),CFG.brushGain,"🪥 Teeth clean, breath fresh!",null,()=>{G.brD=halfDay();return typeof TOIL!=="undefined"?TOIL.brush():""});
+ if(k==="face")return atSink("Washing your face",5,t=>({aL:-1.15,aR:-1.15,eL:-2.15+Math.sin(t*8)*.15,eR:-2.15+Math.sin(t*8+1)*.15,sp:.35,hd:.35}),CFG.faceGain,"💦 Cold water, wide awake!",{e:3},()=>typeof TOIL!=="undefined"?TOIL.face():"");
  if(k==="groom")return atSink("Grooming your hair",10,t=>({aR:-2.5,eR:-1.7+Math.sin(t*6)*.25,oR:.3,aL:-.2,hy:Math.sin(t*1.2)*.25}),0,"💇🏾 Hair neat and tidy.",{mo:2});
  if(k==="mirror")return startSeq({icon:"🪞",label:"Checking the mirror",cam:{vd:3.2,vp:.2,vt:1.45},
   seq:[PH.walk(S.sink,"Walking to the mirror"),PH.face(Math.PI,"Facing the mirror"),PH.anim(2.4,"Looking at yourself",(q,A)=>{A.ov=t=>({hy:Math.sin(t*1.6)*.35,hd:-.05,aR:q>.5?-2.3:0,eR:q>.5?-1.6:0})}),

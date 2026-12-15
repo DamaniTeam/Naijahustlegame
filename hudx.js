@@ -110,7 +110,7 @@ function close(){exp=false;obj=false;camMenu=false;paint(true)}
 function moneyView(){const b=BANK.B?BANK.B():{};return{t:"💰 Your money",d:"Cash in hand: <b>"+money(G.cash)+"</b><br>"+(b.acct?"Bank account: <b>"+money(b.bal)+"</b>":"No bank account yet")+(typeof INVEST!=="undefined"&&INVEST.total()?"<br>Investments: <b>"+money(INVEST.total())+"</b>":"")+(b.acct?"<br><small>"+BANK.summary()+"</small>":""),
  o:[["🏦 Open the bank app","Accounts, loans and investments",()=>{cur={fn:BANK.online};return null}],["Close","",()=>{cur=null;return ""}]]}}
 function invView(){const own=(typeof MAP!=="undefined"?MAP.owned():[]).filter(i=>OUT[i]);return{t:"🎒 Inventory",raw:1,d:(typeof NEEDS!=="undefined"?"<b>🎒 In your bag:</b> "+NEEDS.bagText()+"<br>":"")+"<b>🍲 Food in your kitchen:</b>"+(typeof invHTML==="function"?invHTML():stockText())+"<b>👕 Clothes you own:</b><br>"+(own.length?own.map(i=>OUT[i].n).join(" · "):"Just what you're wearing")+(G.ownP&&G.ownP.length?"<br><small>Plus "+G.ownP.length+" mix-and-match pieces and fabrics in your wardrobe.</small>":""),
- o:(typeof NEEDS!=="undefined"?NEEDS.bagOpts():[]).concat([["🚀 Your things at home","Phone, fan, fridge, bed and other upgrades",()=>{cur={fn:JUMIA.life};return null}],["Close","",()=>{cur=null;return ""}]])}}
+ o:(typeof NEEDS!=="undefined"?NEEDS.bagOpts():[]).concat(typeof TOIL!=="undefined"?[["🧴 Toiletries",TOIL.text(),()=>{cur={fn:TOIL.view};return ""}]]:[]).concat([["🚀 Your things at home","Phone, fan, fridge, bed and other upgrades",()=>{cur={fn:JUMIA.life};return null}],["Close","",()=>{cur=null;return ""}]])}}
 /* ---------- fit the 3D view to the whole screen ---------- */
 function fit(){const vw=innerWidth,vh=innerHeight;if(!vw||!vh)return;const q=(G&&G.gfx)||"med",base=q==="low"?1:q==="med"?1.5:2,dpr=window.devicePixelRatio||1;
  R.setPixelRatio(Math.min(3,Math.min(base,dpr)*vw/W));CH=-1;setCH(Math.round(W*vh/vw))}
@@ -145,4 +145,4 @@ function tick(){if(typeof G==="undefined")return;const wc=!!(G&&G.sel);if(wc!==c
  const want=!!(G&&!G.sel&&G.nm);if(want!==on){on=want;document.body.classList.toggle("fs",on);if(on){build();fit();pDirty=true;paint(true)}else{CH=-1;R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5))}}
  if(!on)return;paint();const now=performance.now();if(pDirty&&now-pTime>800){pTime=now;pDirty=false;const u=portrait();if(u){document.getElementById("hxImg").src=u}}}
 setInterval(()=>{try{tick()}catch(e){console.warn(e)}},250);
-return{tick,fit,dirty(){pDirty=true},paint,get on(){return on}}})();
+return{invView,tick,fit,dirty(){pDirty=true},paint,get on(){return on}}})();

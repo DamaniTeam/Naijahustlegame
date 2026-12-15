@@ -114,12 +114,12 @@ const GO=[
  ["money","💰","Make money","Build your savings into millions.",[["Earn your first income",()=>!!(G.job||G.shop||G.ms.dev)],["Have ₦100,000 (cash + bank)",()=>wealth()>=1e5],["Become a millionaire","mil"],["Buy a car","car"],["Build a house","house"]]],
  ["career","📈","Build a career","Get hired, get promoted, become the boss.",[["Get a job","job"],["Get promoted",()=>G.rank>=1],["Become a manager","boss"]]],
  ["edu","🎓","Education","JAMB, degree and NYSC. (Master's comes in a later update.)",[["Pass JAMB","jamb"],["Graduate","grad"],["Finish NYSC","nysc"]]],
- ["boss","🏪","Be my own boss","Own a business and grow it.",[["Learn a trade or start selling",()=>!!G.trade],["Open your own business","biz"],["Grow your shop to level 3",()=>(G.shop||0)>=3],["Become a millionaire","mil"]]],
+ ["boss","🏪","Be my own boss","Own a business and grow it.",[["Start a business or startup",()=>!!(G.trade||G.su)],["Open your own business","biz"],["Rent an office for your company",()=>!!(G.su&&G.su.off)],["Grow your shop to level 3",()=>(G.shop||0)>=3],["Become a millionaire","mil"]]],
  ["japa","✈️","Japa","Go abroad to work or study.",[["Get a degree or Code 70",()=>!!G.deg||(G.code||0)>=70],["Get a visa",()=>!!G.visa],["Japa abroad","japa"]]],
  ["fame","📱","Fame","Grow your fans and become a star.",[["1,000 fans",()=>(G.fans||0)>=1000],["10,000 followers","fans"],["Rep 70",()=>(G.rep||0)>=70]]],
  ["family","❤️","Love and family","Find love, marry and raise a family.",[["Find love","love"],["Get married","wed"],["Become a parent","baby"],["Build a house","house"]]],
  ["people","🤝","Help my people","Earn respect and lead your community.",[["Rep 50",()=>(G.rep||0)>=50],["Win an election","pol"],["Become Governor","gov"]]]];
-const HINT={job:"Walk into the Bank, Supermarket, Restaurant, Gym or Club and tap 💼 Jobs here",jamb:"Read at Home, then write JAMB at your desk",grad:"Pay your fees, attend lectures and pass your exams at the Campus",nysc:"Register for NYSC at the Campus Admissions desk",
+const HINT={job:"Walk into the Bank, Supermarket, Balkan Grill, Gym or Club and tap 💼 Jobs here",jamb:"Read at Home, then write JAMB at your desk",grad:"Pay your fees, attend lectures and pass your exams at the Campus",nysc:"Register for NYSC at the Campus Admissions desk",
  boss:"Work hard and pass your promotion exams",biz:"Learn a trade at the Market, or start selling",mil:"Grow your income and invest",car:"Save up for a car ("+nm(2500000)+")",house:"Save up to build a house ("+nm(10000000)+")",
  love:"Hang out at the Club, Campus or a party",wed:"Grow your relationship, then plan the wedding at Home",baby:"Start a family with your spouse",pol:"Build Rep, then contest at the Town Hall",gov:"Keep winning elections",fans:"Shoot skits at the Tech Hub",japa:"Get a visa, then travel"};
 const gdef=k=>GO.find(g=>g[0]===k);

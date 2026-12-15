@@ -113,7 +113,7 @@ function think(){const now=performance.now();if(typeof cur!=="undefined"&&cur&&c
   const u=uniOf();if(G.jamb&&u&&G.want){const need=cut(u,G.want);if(G.jamb>=need&&say("adm",["My JAMB score reach! Make I go Admissions desk collect my admission.","My JAMB score is enough! Let me accept my admission at the Admissions desk."]))return;
    if(G.jamb<need&&say("low",["My JAMB no reach "+need+". Make I read more and write am again.","My JAMB score is below "+need+". I should study more and rewrite it."]))return}}
  if(!G.job&&!G.shop&&!G.trade){
-  if(p==="work"&&say("p",["Make I go find work: Bank, Supermarket, Restaurant or Club dey hire.","Let me find work: the Bank, Supermarket, Restaurant and Club are hiring."]))return;
+  if(p==="work"&&say("p",["Make I go find work: Bank, Supermarket, Balkan Grill or Club dey hire.","Let me find work: the Bank, Supermarket, Balkan Grill and Club are hiring."]))return;
   if(p==="music"&&say("p",["Make I go Tech Hub studio record song. Fans no go come by themself.","I should record a song at the Tech Hub studio. Fans won't come by themselves."]))return;
   if(p==="brand"&&say("p",["Make I open my brand for the Career hub (My life). ₦25,000 go start am.","I should launch my brand at the Career hub (My life). ₦25,000 to start."]))return;
   if(p==="tech"&&G.code<35&&say("p",["Make I go Tech Hub learn code. Dollar no dey wait.","I should learn to code at the Tech Hub. Those dollars won't wait."]))return;
@@ -126,7 +126,7 @@ function tick(){uiTick();think()}
 function goal(){const p=G.path;if(G.job||G.shop)return null;
  if(p==="music")return (G.fans||0)<1000?"Tech Hub: record songs ("+Math.round(G.fans||0)+"/1,000 fans), then perform at the Club":"Club: perform your songs at night";
  if(p==="brand"&&!G.trade)return "My life → Career hub: start your brand (₦25,000)";
- if(p==="work")return "💼 Ask for a job at the Bank, Supermarket, Restaurant, Gym or Club";
+ if(p==="work")return "💼 Ask for a job at the Bank, Supermarket, Balkan Grill, Gym or Club";
  if((p==="uni")&&!G.crs&&!G.deg&&G.jamb&&G.want){const u=uniOf();if(u)return G.jamb>=cut(u,G.want)?"Campus Admissions desk: accept your admission to "+u.s:"JAMB "+G.jamb+" is below "+u.s+"'s cut-off ("+cut(u,G.want)+"). Read and rewrite JAMB";}
  return null}
 return{uniUI,pickUni,courseUI,pickCourse,confirmUni,otherUI,admit,changeView,jobsHere,online,tick,goal,uniOf,fee,cut,UNIS,BJ,where}})();

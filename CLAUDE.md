@@ -70,6 +70,18 @@ Open `index.html` in a browser, or run any static file server in this folder.
   the 3 car tiers (JUMIA.CARS, 50% trade-in), test drive, sell, service. Car wash: G.dirt (+12 per drive, +10 a
   morning, Rep −1 a morning at 80+), wash/detail, a shift job. Café: drinks/cake, laptop coding (needs G.lap),
   reading, chat (meet()), coffee date, barista shift. Hours: showroom 9–6, car wash 7–7, café 7–10pm.
+- Owner list (Dec 16): Supermarket toiletries wall works (toil.js, TOIL: shower gel, soap, shampoo, toothpaste,
+  deodorant, perfume, pads, cleanser, moisturiser, lotion; G.tu uses left, G.tc cooldowns, G.freshT slows Hygiene
+  drain 40%; bath.js shower/brush/face use them; Inventory → 🧴 Toiletries). Traditional foodstuff left the
+  supermarket (PROD .mk, foodstuff.js MKF): sold at the street market and at each main market's foodstuff stalls
+  with regional specialties + 6 new recipes (from general knowledge, to be checked). Damani Cafe (all cities),
+  Balkan Grill (street restaurant). Map: bigger models, hospital red pin + big red cross, places/banks visible
+  when zoomed out, 2 Trust Bank branch pins per city (→ TRAVEL.go("bank")). Universities (uni.js, UNI): every uni
+  pin → visit (MODE "univ", rebuilt per school): lecture, library, field, cafeteria, admissions, donations
+  (G.don[name]; ₦50M names a lecture hall), donors' wall. Company office (startup.js SU.HQ, MODE "hq"): rent
+  suite ₦80k/day or full floor ₦250k/day (G.su.off, rent each morning), map pin, reception/team lunch, CEO desk,
+  board room (investors, every 3 days), client meetings (1/day, by business type), customer service, big screen
+  value chart + IPO (Series A, ₦500M) and share sales, coffee bar. Goal step "Rent an office for your company".
 - Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
   districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
   to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
@@ -106,7 +118,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·
