@@ -139,7 +139,7 @@ let lastB="";function paint(force){if(!el)return;const $=id=>document.getElement
 /* character creation also fills the whole screen: character in the top half, options in a sheet below (or on the right in landscape) */
 let crOn=false,crKey="";
 function fitC(){const vw=innerWidth,vh=innerHeight;if(!vw||!vh)return;const dpr=window.devicePixelRatio||1;R.setPixelRatio(Math.min(3,Math.min(1.5,dpr)*vw/W));const h=Math.round(W*vh/vw);CH=-1;setCH(h);
- if(vw>vh)cam.setViewOffset(W,h,W*.22,0,W,h);else cam.setViewOffset(W,h,0,h*.2,W,h);cam.updateProjectionMatrix();crKey=vw+"x"+vh+":"+h}
+ if(vw>vh)cam.setViewOffset(W,h,W*.22,0,W,h);else cam.setViewOffset(W,h,0,h*.13,W,h);cam.updateProjectionMatrix();crKey=vw+"x"+vh+":"+h}
 function tick(){if(typeof G==="undefined")return;const wc=!!(G&&G.sel);if(wc!==crOn){crOn=wc;addCss();document.body.classList.toggle("fsc",wc);if(wc)fitC();else{cam.clearViewOffset();cam.updateProjectionMatrix()}}
  if(crOn&&(crKey!==innerWidth+"x"+innerHeight+":"+CH||!cam.view||!cam.view.enabled))fitC();
  const want=!!(G&&!G.sel&&G.nm);if(want!==on){on=want;document.body.classList.toggle("fs",on);if(on){build();fit();pDirty=true;paint(true)}else{CH=-1;R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5))}}

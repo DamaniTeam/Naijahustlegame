@@ -118,7 +118,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="crowd.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script>
+<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
@@ -646,23 +646,22 @@ function chipsI(f,idx,labels,cur){return '<div class="rw">'+idx.map(i=>'<button 
 function hairChips(l){return chipsI("hair",HAIRF[l.fem?"f":"m"],HAIR.map(x=>x[1]),l.hair)}function outChips(l){return chipsI("out",OUTF[l.fem?"f":"m"],OUT.map(x=>x.n),l.out)}
 function chips(f,list,cur){return '<div class="rw">'+list.map((x,i)=>'<button class="ch" data-f="'+f+'" data-v="'+i+'" aria-pressed="'+(i===cur)+'">'+x+"</button>").join("")+"</div>"}
 function sws(f,list,cur){return '<div class="rw">'+list.map((c,i)=>'<button class="sw" data-f="'+f+'" data-v="'+i+'" aria-pressed="'+(i===cur)+'" aria-label="'+f+" "+(i+1)+'" style="background:'+hex(c)+'"></button>').join("")+"</div>"}
-function mkUI(){const sv=savedInfo();let h="";
+function mkUI(){const sv=savedInfo();let h="";const tc=typeof CRE!=="undefined";
  if(sv){h+='<button class="a" onclick="loadGame()"><b>▶ Continue your life</b><small>'+esc(sv.nm||"")+" · "+(RG[sv.rg]||RG.lagos).n+" · "+money(sv.cash)+"</small></button>"}
- h+="<div class=\"brand\"><b>Naija Hustle</b><span>One life. Endless possibilities.</span></div><h3>Create your player</h3><p>Who are you? Start your life at any age.</p><p style=\"font-size:12px\">Bodies are built from MakeHuman (free CC0 base); hair, skin shading and clothes are generated in-game. Not final art.</p>";
- h+='<div class="fl">Language</div>'+chips("lang",["🇳🇬 Pidgin","English","Mix of both"],L.lang==null?2:L.lang)+'<p style="font-size:12px;margin:4px 0 0">How people talk to you in the game. You can change it later in My life.</p>';
- h+='<div class="fl">Your name</div><input id="nmI" maxlength="20" autocomplete="off" placeholder="e.g. Chidinma Okafor" value="'+esc(L.nm)+'"><div class="er" id="er"></div>';
- h+='<div class="fl">Your age</div><div class="agr"><button class="ch" type="button" aria-label="Younger" onclick="L.age=Math.max(LS.MIN,(+document.getElementById(\'agI\').value||17)-1);document.getElementById(\'agI\').value=L.age">−</button><input id="agI" type="number" inputmode="numeric" min="16" max="70" value="'+(L.age||17)+'" oninput="L.age=+this.value" aria-label="Your age"><button class="ch" type="button" aria-label="Older" onclick="L.age=Math.min(LS.MAX,(+document.getElementById(\'agI\').value||17)+1);document.getElementById(\'agI\').value=L.age">+</button><span style="font-size:12px;opacity:.75">16 to 70</span></div>';
- h+='<div class="fl">Gender</div>'+chips("fem",["Male","Female"],L.fem);
- h+='<div class="fl">Body</div>'+chips("build",["Slim","Full figure"],L.build||0);
- h+='<div class="fl">Skin tone</div>'+sws("skin",SKINS,L.skin);
- h+='<div class="fl">Hair</div>'+hairChips(L);
- h+='<div class="fl">Clothes</div><button class="a" id="wdOpen" style="display:flex;align-items:center;gap:10px"><span style="font-size:26px">👗</span><span><b>Open the wardrobe</b><small>Tops, bottoms, Ankara and other fabrics, shoes, hats and glasses</small></span></button>';
- h+='<div class="fl">Your family</div>'+chips("par",["Both parents","Only Mama","Only Papa"],L.par||0)+chips("nsib",["No siblings","1 sibling","2 siblings","3 siblings"],L.nsib==null?1:L.nsib)+'<p style="font-size:12px;margin:4px 0 0">If you live in the family house, they live with you.</p>';
- h+='<button class="a go" id="nx">Next: choose your city →</button>';
+ const me='<div class="fl">Your name</div><input id="nmI" maxlength="20" autocomplete="off" placeholder="e.g. Chidinma Okafor" value="'+esc(L.nm)+'"><div class="er" id="er"></div>'+
+  '<div class="fl">Your age</div><div class="agr"><button class="ch" type="button" aria-label="Younger" onclick="L.age=Math.max(LS.MIN,(+document.getElementById(\'agI\').value||17)-1);document.getElementById(\'agI\').value=L.age">−</button><input id="agI" type="number" inputmode="numeric" min="16" max="70" value="'+(L.age||17)+'" oninput="L.age=+this.value" aria-label="Your age"><button class="ch" type="button" aria-label="Older" onclick="L.age=Math.min(LS.MAX,(+document.getElementById(\'agI\').value||17)+1);document.getElementById(\'agI\').value=L.age">+</button><span style="font-size:12px;opacity:.75">16 to 70</span></div>'+
+  '<div class="fl">Gender</div>'+chips("fem",["♂ Male","♀ Female"],L.fem)+
+  '<div class="fl">Language</div>'+chips("lang",["🇳🇬 Pidgin","English","Mix of both"],L.lang==null?2:L.lang)+'<p style="font-size:12px;margin:4px 0 0">How people talk to you in the game. You can change it later.</p>';
+ const look='<div class="fl">Body</div>'+chips("build",["Slim","Full figure"],L.build||0)+'<div class="fl">Skin tone</div>'+sws("skin",SKINS,L.skin)+'<div class="fl">Hair</div>'+hairChips(L);
+ const closet='<button class="a" id="wdOpen" style="display:flex;align-items:center;gap:12px;margin-top:12px"><span style="font-size:32px">👗</span><span><b>Open the wardrobe</b><small>Tops, bottoms, Ankara and other fabrics, shoes, hats and glasses</small></span></button>';
+ const fam=chips("par",["Both parents","Only Mama","Only Papa"],L.par||0)+'<div class="fl">Brothers and sisters</div>'+chips("nsib",["None","1","2","3"],L.nsib==null?1:L.nsib)+'<p style="font-size:12px;margin:6px 0 0">If you live in the family house, they live with you.</p>';
+ if(tc){h+=CRE.tabs()+CRE.card("me","Overview",me)+CRE.card("look","Your look",look)+CRE.card("closet","Closet",closet)+CRE.card("family","Your family",'<div class="fl">Parents</div>'+fam)+
+   '<p class="cnote">Bodies are built from MakeHuman (free CC0 base); hair, skin shading and clothes are generated in-game. Not final art.</p><div class="cgo"><button class="a go" id="nx">Next: choose your city ▶</button></div>';CRE.bind()}
+ else{h+="<div class=\"brand\"><b>Naija Hustle</b><span>One life. Endless possibilities.</span></div><h3>Create your player</h3>"+me+look+'<div class="fl">Clothes</div>'+closet+'<div class="fl">Your family</div>'+fam+'<button class="a go" id="nx">Next: choose your city →</button>'}
  selEl.innerHTML=h;
  const ni=document.getElementById("nmI");ni.oninput=()=>{L.nm=ni.value};
  document.getElementById("wdOpen").onclick=()=>{L.nm=ni.value;WARD.open("create",L,()=>{applyLook(L);const y=selEl.scrollTop;mkUI();selEl.scrollTop=y})};
- document.getElementById("nx").onclick=()=>{L.nm=ni.value.trim().replace(/\s+/g," ");if(L.nm.length<2){document.getElementById("er").textContent="Abeg, type your name first.";ni.focus();return}const ag=+(document.getElementById("agI")||{}).value;if(!(ag>=16&&ag<=70)){document.getElementById("er").textContent="Type an age from 16 to 70.";document.getElementById("agI").focus();return}L.age=Math.round(ag);regionUI()}}
+ document.getElementById("nx").onclick=()=>{L.nm=ni.value.trim().replace(/\s+/g," ");if(L.nm.length<2){if(typeof CRE!=="undefined")CRE.setTab("me");document.getElementById("er").textContent="Abeg, type your name first.";ni.focus();return}const ag=+(document.getElementById("agI")||{}).value;if(!(ag>=16&&ag<=70)){if(typeof CRE!=="undefined")CRE.setTab("me");document.getElementById("er").textContent="Type an age from 16 to 70.";document.getElementById("agI").focus();return}L.age=Math.round(ag);regionUI()}}
 selEl.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;const f=b.dataset.f,v=+b.dataset.v;
  if(f==="fem"&&v!==L.fem){L.hair=v?4:0;L.col=v?7:8;L.pcol=v?0:1;L.mx=0;L.hat=undefined;if(!OUTF[v?"f":"m"].includes(L.out))L.out=7}L[f]=v;applyLook(L);
  const y=selEl.scrollTop;mkUI();selEl.scrollTop=y});

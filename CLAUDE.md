@@ -31,6 +31,10 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
   districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
   to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
+- Character creation look (create.js, CRE): green #008751 and white; Nigerian flag bar; first screen split into
+  tabs Me / Look / Closet / Family (white cards, green headers, big green button); every creation screen recoloured
+  by redefining the CSS variables on body.fsc #sel. A white studio (layer 2; camera renders only layer 2 while
+  G.sel) hides the street during creation and is removed when play starts.
 - Fullscreen mobile HUD (hudx.js): profile, date/time + pause, cash, collapsible six-meter needs strip,
   objectives, Map/Phone/Inventory/Camera nav. Character creation is fullscreen too.
 - Phase 2 — Personal needs: **Stage A done** (needs.js). Stage B is next after the life-start work (physical eating, drinking,
@@ -60,7 +64,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·
