@@ -11,9 +11,10 @@ const Z=[
  {k:"japa",t:"🌍 Study abroad & japa desk",re:/ielts|visa|airport|japa/i}];
 function opts(){try{return ACT.tech()}catch(e){console.warn("tech",e);return{t:"",d:"",o:[]}}}
 function zone(k){return()=>{const a=opts(),z=Z.find(x=>x.k===k);let o=a.o.filter(b=>z.re.test(b[0]));
+  if(k==="content"&&typeof SU!=="undefined")o=o.concat(SU.actOpts());
   if(!o.length)o=[["Nothing to do here right now","",null,true]];return{t:z.t,d:a.d,o}}}
 function front(){const a=opts(),o=a.o.filter(b=>!Z.some(z=>z.re.test(b[0])));
- return{t:"🛎️ Front desk",d:"“Welcome to Hustle Hub! Wifi is free, light is "+(G.blk?"from the gen today":"from NEPA for now")+". Desks are at the back, the studio is on the right.”",o:o.length?o:[["Where is everything?","Coding desks · studio · content corner · japa desk · café",()=>"Coding desks in the middle, the recording booth on the right, the ring-light corner on the left, and the study-abroad desk at the back. Drinks at the café by the door."]]}}
+ return{t:"🛎️ Front desk",d:"“Welcome to Hustle Hub! Wifi is free, light is "+(G.blk?"from the gen today":"from NEPA for now")+". Desks are at the back, the studio is on the right.”",o:o.length?o:[["Where is everything?","Coding desks · founders' desk · studio · content corner · japa desk · café",()=>"Coding desks in the middle (the 🚀 founders' desk is on the right of them), the recording booth on the right, the ring-light corner on the left, and the study-abroad desk at the back. Drinks at the café by the door."]]}}
 function cafe(){return{t:"☕ Hub café",d:"Coffee, cold drinks and small chops for long coding nights.",o:[
  ["Coffee · "+money(1500),"Sleep +6, Thirst +5",()=>go({c:-1500,e:6,th:5,t:.1},"Strong coffee. Your eyes are wide open now. ☕")],
  ["Chapman · "+money(2000),"Thirst +25, Mood +3",()=>go({c:-2000,th:25,mo:3,t:.1},"Cold Chapman with plenty ice. Correct.")],
@@ -33,6 +34,7 @@ function build(){const W=16,D=11,I=room("tech",W,D,0x3b404a,0xe8edf2),b=I.b,sc=I
   b(.48,.08,.48,0x1f2a37,x,.46,z+.75);b(.48,.5,.06,0x1f2a37,x,.75,z+.98);I.c(.03,.4,0x777,x,.22,z+.75);desks.push([x,z])}));
  [[ -4.6,-1.8,{fem:0,skin:1,hair:2,out:0,col:1}],[2.4,.4,{fem:1,skin:4,hair:3,out:1,col:5}],[-2.4,.4,{fem:0,skin:3,hair:0,out:6,col:2}]].forEach(([x,z,lk])=>I.npc(lk,x+.55,z+.8,Math.PI*.85,"talk",0));
  I.spot("Coding desks","💻",-2.4,-1.05,zone("desk"),1,{x:-2.4,z:-1.05,ry:Math.PI});
+ I.spot("Founders' desk","🚀",2.4,-1.05,()=>typeof SU!=="undefined"?SU.view():{t:"",d:"",o:[]},1,{x:2.4,z:-1.05,ry:Math.PI});
  /* recording booth: glass box, mic, foam panels, producer at the desk */
  const gl=M(0x9fd6ee,{transparent:true,opacity:.25,roughness:.05});b(3.6,2,.06,gl,5.8,1,-1.9);b(.06,2,3.4,gl,4,1,-3.6);
  I.sol.push([4,7.8,-1.95,-1.85],[3.95,4.05,-5.4,-2.6]);

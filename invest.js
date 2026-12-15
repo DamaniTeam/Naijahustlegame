@@ -49,9 +49,12 @@ function morning(){const s=S(),d=day();if(s.day===d)return "";s.day=d;const n=NE
 function dayChange(k){const h=S().hist[k];return h.length>1?h[h.length-1]/h[h.length-2]-1:0}
 function spark(k){const h=S().hist[k].slice(-8),lo=Math.min(...h),hi=Math.max(...h),bars="▁▂▃▄▅▆▇█";return h.map(v=>bars[hi>lo?Math.round((v-lo)/(hi-lo)*7):3]).join("")}
 const stars=r=>"🔥".repeat(r)+"·".repeat(5-r);
-function buy(k,a){const b=BANK.B(),p=P[k],s=S();if(!b.acct)return "Open a bank account first.";if(a<p.min)return "The minimum for "+p.n+" is "+fmt(p.min)+".";if(b.bal<a)return "Not enough in your account. Balance "+fmt(b.bal)+".";
+/* money you can invest: your bank balance, topped up from the cash in your hand */
+const avail=()=>{const b=BANK.B();return Math.floor((b.bal||0)+Math.max(0,G.cash||0))};
+function buy(k,a){const b=BANK.B(),p=P[k],s=S();a=Math.floor(+a||0);if(!b.acct)return "Open a bank account first.";if(!a||a<p.min)return "The minimum for "+p.n+" is "+fmt(p.min)+".";if(avail()<a)return "Not enough money. Bank "+fmt(b.bal)+" + cash "+fmt(G.cash)+" = "+fmt(avail())+".";
+ const fromCash=Math.max(0,a-Math.max(0,b.bal));if(fromCash){G.cash-=fromCash;b.bal+=fromCash}
  const fee=Math.round(a*p.fee),net=a-fee,u=net/s.px[k];b.bal-=a;const h=s.h[k]||(s.h[k]={u:0,cost:0,since:day()});h.u+=u;h.cost+=a;if(p.lock)h.lock=day()+p.lock;
- if(typeof save==="function")save();return "✅ Invested "+fmt(a)+" in "+p.n+(fee?" ("+fmt(fee)+" fee)":"")+(p.lock?". Locked until Day "+h.lock+".":".")}
+ if(typeof save==="function")save();if(typeof hud==="function")hud();return "✅ Invested "+fmt(a)+" in "+p.n+(fromCash?" ("+fmt(fromCash)+" from your cash)":"")+(fee?" ("+fmt(fee)+" fee)":"")+(p.lock?". Locked until Day "+h.lock+".":".")}
 function sell(k,frac){const b=BANK.B(),p=P[k],s=S(),h=s.h[k];if(!h)return "You don't hold any "+p.n+".";
  let val=h.u*s.px[k]*frac;const early=p.lock&&day()<h.lock;if(early)val=Math.min(val,h.cost*frac);
  b.bal+=val;h.u*=1-frac;h.cost*=1-frac;if(h.u<1e-6||frac>=1)delete s.h[k];if(typeof save==="function")save();
@@ -63,16 +66,17 @@ function view(){const s=S(),b=BANK.B(),tv=total(),tc=cost(),l=[];
  if(!b.acct)return{t:"📈 Investments",d:"You need a bank account first. Open one at the bank or in the app.",o:[["⬅ Back","",()=>{cur=BACK?{fn:BACK}:null;return ""}]]};
  ORDER.forEach(k=>{const p=P[k],v=value(k),h=s.h[k];l.push([p.i+" "+p.n+(v?" · "+fmt(v):""),"Risk "+stars(p.risk)+" · today "+pct(dayChange(k))+(h?" · you "+pct(v/h.cost-1):""),()=>{cur={fn:()=>prod(k)};return ""}])});
  l.push(["⬅ Back","",()=>{cur=BACK?{fn:BACK}:null;return ""}]);
- return{t:"📈 Investments",raw:1,d:msg()+"Bank balance <b>"+fmt(b.bal)+"</b>"+(tv?" · Invested <b>"+fmt(tv)+"</b> ("+pct(tc?tv/tc-1:0)+" overall)":"")+"<br>📰 "+(s.news||"Markets open. Choose what to invest in.")+"<br><small>Each day is about 2 months. Game numbers, not real advice. Higher risk can mean higher gains or bigger losses.</small>",o:l}}
+ return{t:"📈 Investments",raw:1,d:msg()+"Bank balance <b>"+fmt(b.bal)+"</b> · cash "+fmt(G.cash)+(tv?" · Invested <b>"+fmt(tv)+"</b> ("+pct(tc?tv/tc-1:0)+" overall)":"")+"<br>📰 "+(s.news||"Markets open. Choose what to invest in.")+"<br><small>Each day is about 2 months. Game numbers, not real advice. Higher risk can mean higher gains or bigger losses.</small>",o:l}}
 function prod(k){const p=P[k],s=S(),b=BANK.B(),h=s.h[k],v=value(k),l=[];
  const locked=p.lock&&h&&day()<h.lock;
- amts(p.min,b.bal).forEach(a=>l.push(["Invest "+fmt(a)+(a===Math.floor(b.bal)?" (all)":""),(p.fee?"Fee "+fmt(a*p.fee):"No fee")+(p.lock?" · locked "+p.lock+" days":""),()=>buy(k,a)]));
- if(b.bal<p.min)l.push(["Minimum "+fmt(p.min)+" · your balance is "+fmt(b.bal),"Deposit at the bank or fund your account in the app",null,true]);
+ amts(p.min,avail()).forEach(a=>l.push(["Invest "+fmt(a)+(a===avail()?" (all)":""),(p.fee?"Fee "+fmt(a*p.fee):"No fee")+(p.lock?" · locked "+p.lock+" days":""),()=>buy(k,a)]));
+ if(avail()>=p.min)l.unshift(["✏️ Invest the amount I typed","Minimum "+fmt(p.min)+(p.fee?" · fee "+(p.fee*100)+"%":" · no fee")+(p.lock?" · locked "+p.lock+" days":""),()=>{const el=document.getElementById("invAmt");const a=Math.floor(+String(el&&el.value||"").replace(/[^0-9.]/g,""));if(!a)return "Type how much you want to invest.";return buy(k,a)}]);
+ else l.push(["Minimum "+fmt(p.min)+" · you have "+fmt(avail()),"Bank balance plus the cash in your hand",null,true]);
  if(h){l.push(["Sell half · about "+fmt(locked?Math.min(v,h.cost)/2:v/2),locked?"Locked until Day "+h.lock+": you get back only what you put in":"To your bank balance",()=>sell(k,.5)]);
   l.push(["Sell all · about "+fmt(locked?Math.min(v,h.cost):v),locked?"Locked until Day "+h.lock+": you get back only what you put in":"To your bank balance",()=>sell(k,1)])}
  l.push(["⬅ All investments","",()=>{cur={fn:view};return ""}]);
  return{t:p.i+" "+p.n,raw:1,d:msg()+p.d+"<br><br>Risk "+stars(p.risk)+" · last 8 days "+spark(k)+" · today "+pct(dayChange(k))+
-  (h?"<br>You hold <b>"+fmt(v)+"</b> (you put in "+fmt(h.cost)+", "+pct(v/h.cost-1)+")"+(p.lock?(locked?" · locked until Day "+h.lock:" · unlocked"):""):"")+"<br>Bank balance "+fmt(b.bal),o:l}}
+  (h?"<br>You hold <b>"+fmt(v)+"</b> (you put in "+fmt(h.cost)+", "+pct(v/h.cost-1)+")"+(p.lock?(locked?" · locked until Day "+h.lock:" · unlocked"):""):"")+"<br>You can invest <b>"+fmt(avail())+"</b> (bank "+fmt(b.bal)+" + cash "+fmt(G.cash)+")",html:avail()>=p.min?'<input id="invAmt" inputmode="numeric" placeholder="Type an amount, e.g. 75000" style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #8e6d91;font-size:16px;color:#fff;background:rgba(255,255,255,.1)">':"",o:l}}
 function open(back){BACK=back||null;cur={fn:view};if(typeof draw==="function")draw();return null}
 function summary(){const tv=G.invst?total():0;return tv?" · Investments "+fmt(tv):""}
 return{open,view,morning,summary,total,P}})();

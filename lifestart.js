@@ -27,7 +27,8 @@ function stageUI(){const a=ageNow(),f=(G.nm||"").split(" ")[0];
   btn("st_stu","🎓 Already in university or polytechnic","Choose your school, course and level. Your fees for this session are still due.","LS.stuUI()",a<17)+
   btn("st_grad","📜 I've graduated","Degree or HND in hand. NYSC done, or still ahead of you.","LS.gradUI()",a<20)+
   btn("st_work","💼 I'm working","Already employed, with "+(a>=22?"some experience and savings":"a little experience")+".","LS.workUI()",a<18)+
-  btn("st_biz","🏪 I run my own business","Your own shop or trade, already open, with savings to grow it.","LS.bizUI()",a<20)+
+  btn("st_biz","🚀 I run my own business","A startup, a fashion label, a film studio, acting, or a trade.","LS.bizUI()",a<20)+
+  btn("st_pol","🏛️ I'm in politics","Grassroots, or already elected. Climb from Councillor to Governor.","LS.polUI()",a<18)+
   btn("path_other","🧭 Something else","Learn a trade, code, create content, make music, start a brand or start working now.","CAREERS.otherUI()")+
   (a<17?"<p style='font-size:12px'>At "+a+" you can start with JAMB or another road. University starts from 17.</p>":"")+
   '<button class="a" onclick="homeUI()">← Change where you live</button>')}
@@ -78,8 +79,32 @@ function workGo(j){const k=pk.k,a=ageNow(),yrs=Math.max(0,a-(k?23:18));
  goals(()=>choosePath("work"))}
 
 /* already in business */
-function bizUI(){S("<h3>🏪 What's your business?</h3>"+TRADES.map((t,i)=>btn("bz_"+i,t[0][0].toUpperCase()+t[0].slice(1),"Trained under "+t[1]+", now with your own shop","LS.bizGo("+i+")")).join("")+
- btn("bz_prov","Buying and selling (provisions)","Your own provision shop","LS.bizGo(-1)")+back("pick()"))}
+function bizUI(){const T=typeof SU!=="undefined"?SU.T:{};const sb=k=>btn("bz_su_"+k,T[k].i+" "+T[k].n+(k==="fashion"||k==="film"?"":" startup"),T[k].d+". Already launched, with "+T[k].users+" and one staff.","LS.suGo('"+k+"')");
+ S("<h3>🚀 What do you run?</h3><p>Pick what you've built so far.</p>"+
+  "<div class='fl'>Startups</div>"+["fintech","crypto","market"].filter(k=>T[k]).map(sb).join("")+
+  "<div class='fl'>Creative</div>"+["fashion","film"].filter(k=>T[k]).map(sb).join("")+
+  btn("bz_act","🎭 Actor (Nollywood)","You've played a few roles and have some fans. Keep auditioning for bigger ones.","LS.actGo()")+
+  "<div class='fl'>Trades and petty trading</div><p style='font-size:12px;margin:0 0 6px'>Steady cash when you need money now.</p>"+
+  TRADES.map((t,i)=>btn("bz_"+i,t[0][0].toUpperCase()+t[0].slice(1),"Trained under "+t[1]+", now with your own shop","LS.bizGo("+i+")")).join("")+
+  btn("bz_prov","Buying and selling (provisions)","Your own provision shop","LS.bizGo(-1)")+back("pick()"))}
+/* a startup that is already running: launched product, some users, one staff, company money from your savings */
+function suGo(k){const a=ageNow(),v=savings("biz",a),T=SU.T[k];G.cash+=50000;SU.start(k);const x=G.su;
+ SU.seed(x,2,rint(45,60),rint(300,700)+Math.max(0,a-22)*40,1,Math.max(150000,Math.round(v*.6/1000)*1000),1);bankIt(Math.round(v*.4/1000)*1000);
+ G.startTip="You run "+x.n+", a "+T.n.toLowerCase()+" with "+x.users.toLocaleString("en-NG")+" "+T.users+". Work on it at the Tech Hub 🚀 Founders' desk (or My life → Career hub). Company money: "+nm(x.bank)+".";
+ goals(()=>choosePath("startup"))}
+function actGo(){const a=ageNow(),r=rint(2,4);G.act={roles:r,role:null,ad:0};G.fans=Math.max(G.fans||0,600+r*300);G.rep=Math.max(G.rep||0,25);bankIt(Math.round(savings("biz",a)*.5/1000)*1000);
+ G.startTip="You're an actor with "+r+" Nollywood roles behind you. Audition for new ones at the Tech Hub 🎬 Content corner.";
+ goals(()=>choosePath("acting"))}
+/* in politics: grassroots, or already elected (uses the Town Hall election ladder) */
+function polUI(){const a=ageNow();
+ S("<h3>🏛️ Where are you in politics?</h3><p>Elections are at the Town Hall every 8 days. Rep wins votes.</p>"+
+  btn("pol_0","📣 Grassroots member","You speak at meetings and the youths know you. Next: contest for Councillor.","LS.polGo(0)")+
+  btn("pol_1","🏅 Councillor","You won your ward. Next: LG Chairman.","LS.polGo(1)",a<21)+
+  btn("pol_2","🏛️ LG Chairman","You run the local government. Next: Governor.","LS.polGo(2)",a<25)+
+  (a<25?"<p style='font-size:12px'>Councillor needs age 21, LG Chairman 25, Governor 35.</p>":"")+back("pick()"))}
+function polGo(n){const a=ageNow();G.pol=n;G.rep=Math.max(G.rep||0,[32,48,68][n]);if(n)silent("pol");bankIt(savings("biz",a));
+ G.startTip=(n?"You are Honourable "+TIERS[n-1].n+". Your allowance comes every morning. ":"You're a grassroots member. ")+"Build Rep at the Town Hall (speeches, sanitation, protests), then contest the next election.";
+ goals(()=>choosePath("politics"))}
 function bizGo(i){const a=ageNow(),t=i<0?["provision","yourself"]:TRADES[i];G.trade=t[0];G.oga=t[1];G.ap=APN();G.shop=1;silent("biz");bankIt(savings("biz",a));
  G.startTip="You own a "+G.trade+" business. Run your shop at the Market"+(G.bank&&G.bank.bal?", and your savings ("+nm(G.bank.bal)+") are in your bank account":"")+".";
  goals(()=>choosePath("trade"))}
@@ -136,4 +161,4 @@ let cssOn=false;function css(){if(cssOn)return;cssOn=true;const s=document.creat
  "#sel .agr{display:flex;align-items:center;gap:8px}#sel .agr input{width:84px;text-align:center;font-size:18px;font-weight:700}#sel .agr .ch{min-width:44px;font-size:18px}";document.head.appendChild(s)}
 
 if(document.head)css();else addEventListener("DOMContentLoaded",css);
-return{MIN,MAX,stageUI,stuUI,stuUni,stuCourse,stuGo,gradUI,gradCourse,gradGo,workUI,workEdu,workGo,bizUI,bizGo,goals,tapGoal,goalsGo,goalsUI,changeView,next,summary,tick,css,GO,chosen}})();
+return{MIN,MAX,stageUI,stuUI,stuUni,stuCourse,stuGo,gradUI,gradCourse,gradGo,workUI,workEdu,workGo,bizUI,bizGo,suGo,actGo,polUI,polGo,goals,tapGoal,goalsGo,goalsUI,changeView,next,summary,tick,css,GO,chosen}})();

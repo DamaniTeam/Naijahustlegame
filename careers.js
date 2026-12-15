@@ -50,6 +50,8 @@ const OTHER=[["trade","🔧 Learn a trade","Tailoring, hairdressing, phone repai
  ["tech","💻 Learn to code","Code at the Tech Hub, freelance, then chase a remote job paid in dollars."],
  ["content","📱 Content creator","Shoot skits at the Tech Hub, grow your fans and land brand deals."],
  ["music","🎤 Become a music artist","Record songs at the Tech Hub studio, build fans, then perform at the Club."],
+ ["startup","🚀 Start a startup","Fintech, crypto, an online marketplace, a fashion label or a film studio. Build it at the Tech Hub and pitch investors."],
+ ["acting","🎭 Become an actor","Audition for Nollywood roles at the Tech Hub content corner. Every role pays and brings fans."],
  ["brand","👗 Start a brand","Start a fashion or food brand online (₦25,000 at the Career hub) and grow it."],
  ["work","💼 Start working now","Get a job today: cashier, waiter, security, cleaner. Earn, save, then decide."]];
 function otherUI(){sel("<h3>🧭 What will you do instead?</h3><p>No wahala. University is not the only road.</p>"+OTHER.map(o=>'<button class="a pth" id="path_'+o[0]+'" onclick="choosePath(\''+o[0]+'\')"><b>'+o[1]+"</b><small>"+o[2]+"</small></button>").join("")+'<button class="a" onclick="pick()">← Back</button>')}

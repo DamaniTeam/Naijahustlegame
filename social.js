@@ -262,6 +262,8 @@ function about(c,s){/* answer a question the player asked back */const p=c.p,h=h
  return null}
 function reply(c,kind,raw){if(c.w&&c.w.fam&&typeof FAMILY!=="undefined"){const fr=FAMILY.reply(c,kind,raw);if(fr)return fr}const s=norm(raw)+toEn(norm(raw)),p=c.p,R=(pg,en,d,o)=>Object.assign({np:t([pg,en]),d},o||{});c.ask=kind;
  if(has(s,"rude"))return R("See this one! Abeg comot for my front.","Wow. Please leave me alone.",-7,{end:1});
+ /* first pass (chat.js): news, where they are from, questions about this person, plans, opinions */
+ const early=typeof CHAT!=="undefined"&&!/^(course|worktype|pay|advice)$/.test(kind)?CHAT.pre(c,s,raw,kind):null;if(early)return early;
  const f=feel(s),sell=grab(raw,[/\bi (?:sell|dey sell|am selling|'m selling) ([a-z][a-z ]{2,30})/i]),job=sell?null:grab(raw,JOBX),crs0=grab(raw,STUDYX),crs=crs0&&crs0[0].toUpperCase()+crs0.slice(1);let skipQ=false;
  /* the player answered and asked something back: answer both */
  const q=isQ(raw,s)?about(c,s):null;
@@ -332,7 +334,7 @@ function reply(c,kind,raw){if(c.w&&c.w.fam&&typeof FAMILY!=="undefined"){const f
   else if(/\b(football|ball|music|afrobeats|movie|nollywood|politics|food|gaming|business|fashion|church|mosque)\b/.test(s)){const k=Object.keys(TOPICS).find(k=>s.includes(" "+TOPICS[k][1].toLowerCase().split(" ")[0])||s.includes(" "+k));
    skipQ=true;if(k===p.hob)r=R("Ah! You talk my favourite thing! "+t(LIKE[k]),"Oh! That's my favourite thing! "+t(LIKE[k]),8,{rev:["hob"]});else if(k===p.dis)r=R("Abeg, no be that one I wan talk about.","Please, I'd rather not talk about that.",-3,{rev:["dis"]});else r=R("Hmm, e dey okay. I no too follow am.","Hmm, it's okay. I don't really follow it.",1)}}
  if(q&&r&&!skipQ)return mix(r,q);if(skipQ&&r)return r;if(q)return q;if(r)return r;
- {const sm=smart(c,s,raw,kind);if(sm)return sm;if(isQ(raw,s))return R("Hmm, na good question o. Make I think am first.","Hmm, good question. Let me think about it.",1)}
+ {const late=typeof CHAT!=="undefined"&&/^(course|worktype|pay|advice)$/.test(kind)?CHAT.pre(c,s,raw,kind):null;if(late)return late;const sm=smart(c,s,raw,kind);if(sm)return sm;if(isQ(raw,s))return R("Hmm, na good question o. Make I think am first.","Hmm, good question. Let me think about it.",1)}
  /* didn't understand: say so and let them try again, once */
  if(!c.retry){c.retry=1;return R("Ehn? I no understand wetin you mean. Talk am again?","Sorry? I didn't get that. Can you say it another way?",0,{ask:kind})}
  c.retry=0;return R("Okay o.","Okay.",0)}
