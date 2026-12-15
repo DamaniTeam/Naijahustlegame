@@ -24,10 +24,10 @@ function view(){const top=B.filter(b=>b.y<200),bot=B.filter(b=>b.y>200),here=MOD
   bind:el=>{el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));el.querySelectorAll("[data-away]").forEach(b=>b.onclick=()=>away(b.dataset.away))}}}
 function open(){if(typeof ACTV!=="undefined"&&ACTV){toast("Finish what you're doing first.");return}if(typeof TRANS!=="undefined"){if(TRANS.busy()){toast("You're on a journey.");return}if(MODE==="island"){if(typeof closeOpts==="function")closeOpts();cur={fn:TRANS.awayView};draw();return}}if(typeof closeOpts==="function")closeOpts();cur={fn:view};draw()}
 /* go to a building on the street: inside if it has an interior, or to its counter if it's an open-front building */
-function go(k){const b=bld(k);if(!b)return;cur=null;draw();if(MODE!=="out")exitInt();
+function go(k){const b=bld(k);if(!b)return;/* leaving home by map: the same water-and-snacks reminder as the front door */if(MODE==="home"&&typeof NEEDS!=="undefined"&&NEEDS.door(()=>{exitInt();go(k)}))return;cur=null;draw();if(MODE!=="out")exitInt();
  G.t+=10;P.x=b.dx;P.y=b.dy+(b.dy<200?10:-10);T=null;G.lock=b.k;
  if(b.in){enterInt(k);if(MODE===k)toast("📍 "+b.n.replace(/^\S+ /,""))}else{cur={k};draw();toast("📍 "+b.n.replace(/^\S+ /,""))}}
-function away(k){const a=AWAY().find(x=>x[0]===k);if(!a)return;if(k==="bigmkt"&&typeof TRANS!=="undefined"&&TRANS.offer("island"))return;if(G.cash<a[4]){toast("You need "+nm(a[4])+" for transport.");return}
+function away(k){const a=AWAY().find(x=>x[0]===k);if(!a)return;if(MODE==="home"&&typeof NEEDS!=="undefined"&&NEEDS.door(()=>{exitInt();away(k)}))return;if(k==="bigmkt"&&typeof TRANS!=="undefined"&&TRANS.offer("island"))return;if(G.cash<a[4]){toast("You need "+nm(a[4])+" for transport.");return}
  if(MODE!=="out"){cur=null;exitInt()}G.cash-=a[4];G.t+=a[5];G.at=k;if(k==="salon"){cur=null;draw();enterInt("salon");G.pm="";toast("🚌 You took a keke to the salon ("+nm(a[4])+")");hud();return}cur={fn:()=>place(k)};G.pm="🚌 You took a "+(a[4]>=800?"danfo":"keke")+" to "+a[2]+" ("+nm(a[4])+", "+a[5]+" min).";draw();hud()}
 /* ---------- the salon you walk into: sit in the chair and the stylist does your hair ---------- */
 let SAL=null;

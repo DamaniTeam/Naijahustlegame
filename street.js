@@ -10,10 +10,29 @@ const CITY={
   sound:{rumble:.9,horn:1,chatter:.85,engines:1},
   calls:[["Oshodi! Oshodi! Enter with your change o!","Oshodi! Oshodi! Get in, have your change ready!"],["Ojuelegba, Obalende! Wole, wole!","Ojuelegba, Obalende! Get in, get in!"],["CMS! CMS! One chance remain!","CMS! CMS! One seat left!"],["Ikeja along! Shift body, make person siddon!","Ikeja along! Shift over so someone can sit!"]],
   shout:[["Oga, comot for road!","Sir, get off the road!"],["You wan die? Waka for side!","Do you want to die? Walk on the side!"],["Ah ah! Na road be this o!","Hey! This is a road!"]]},
- abuja:{ready:0,place:"Wuse",taxi:{body:0x1e8449,stripe:0xffffff},danfo:{body:0x1e8449,stripe:0xffffff},big:{body:0x1e8449,stripe:0xffffff,roof:0xf2f2f2},
+ abuja:{ready:1,place:"Wuse",
+  calls:[["Wuse! Berger! Enter with change!","Wuse! Berger! Get in, have your change ready!"],["Area 1, Garki! Shiga!","Area 1, Garki! Get in!"]],
+  shout:[["Oga, shift for road!","Sir, move out of the road!"],["Abeg waka for side!","Please walk on the side!"]],taxi:{body:0x1e8449,stripe:0xffffff},danfo:{body:0x1e8449,stripe:0xffffff},big:{body:0x1e8449,stripe:0xffffff,roof:0xf2f2f2},
   keke:{body:0x1e8449,canopy:0xf2f2f2},okada:0,traffic:.6,peds:.55,mix:{outer:{big:2,danfo:2,car:3,taxi:2},inner:{car:5,taxi:3}},sound:{rumble:.6,horn:.25,chatter:.4,engines:.8}},
- ph:{ready:0,place:"D-Line",taxi:{body:0x1f5fae,stripe:0xffffff},danfo:{body:0x1f5fae,stripe:0xffffff},big:{body:0x1f5fae,stripe:0xffffff,roof:0xf2f2f2},
-  keke:{body:0x1f5fae,canopy:0xf2f2f2},okada:2,traffic:.85,peds:.8,mix:{outer:{danfo:3,keke:3,okada:2,car:2},inner:{car:4,taxi:3,danfo:1}},sound:{rumble:.8,horn:.6,chatter:.8,engines:1}}
+ ph:{ready:1,place:"D-Line",
+  calls:[["Mile One! Rumuokoro! Enter with change!","Mile One! Rumuokoro! Get in, have your change ready!"],["Garrison, Waterlines! Oya!","Garrison, Waterlines! Let's go!"]],
+  shout:[["Bros, comot for road!","Bro, get off the road!"],["You wan make motor jam you?","Do you want a car to hit you?"]],taxi:{body:0x1f5fae,stripe:0xffffff},danfo:{body:0x1f5fae,stripe:0xffffff},big:{body:0x1f5fae,stripe:0xffffff,roof:0xf2f2f2},
+  keke:{body:0x1f5fae,canopy:0xf2f2f2},okada:2,traffic:.85,peds:.8,mix:{outer:{danfo:3,keke:3,okada:2,car:2},inner:{car:4,taxi:3,danfo:1}},sound:{rumble:.8,horn:.6,chatter:.8,engines:1}},
+ /* Kano: kekes (Adaidaita Sahu) and okadas everywhere, few danfos, cream and green paint */
+ kano:{ready:1,place:"Sabon Gari",taxi:{body:0xf2efe6,stripe:0x1e6b3a},danfo:{body:0xf2efe6,stripe:0x1e6b3a},big:{body:0x1e6b3a,stripe:0xf2efe6,roof:0xf2f2f2},
+  keke:{body:0xf2c200,canopy:0x1e6b3a},okada:3,traffic:.85,peds:.85,mix:{outer:{keke:7,okada:6,danfo:1,car:1},inner:{keke:5,okada:4,car:2,taxi:1}},sound:{rumble:.7,horn:.7,chatter:.75,engines:1},
+  calls:[["Sabon Gari! Kofar Nassarawa! Shiga!","Sabon Gari! Kofar Nassarawa! Get in!"],["Kurmi, Kofar Mata! Mu je!","Kurmi, Kofar Mata! Let's go!"]],
+  shout:[["Bawan Allah, ka matsa!","Please, move aside!"],["Kai! Waka for side!","Hey! Walk on the side!"]]},
+ /* Enugu: blue and yellow taxis and buses on the hilly roads */
+ enugu:{ready:1,place:"Ogui",taxi:{body:0x1f5fae,stripe:0xf6d34a},danfo:{body:0x1f5fae,stripe:0xf6d34a},big:{body:0x1f5fae,stripe:0xf6d34a,roof:0xf2f2f2},
+  keke:{body:0xf6d34a,canopy:0x1f5fae},okada:1,traffic:.7,peds:.7,mix:{outer:{danfo:3,keke:3,car:3,okada:1},inner:{car:4,taxi:3,keke:1}},sound:{rumble:.7,horn:.5,chatter:.7,engines:.9},
+  calls:[["Ogbete! Main Market! Bia, bia!","Ogbete! Main Market! Come, come!"],["Abakpa, Emene! Enter quick!","Abakpa, Emene! Get in quickly!"]],
+  shout:[["Nwanne, comot for road!","Brother, get off the road!"],["Ehn! You no see motor?","Hey! Can't you see the car?"]]},
+ /* Ibadan: rust-orange buses and plenty kekes and okadas */
+ ibadan:{ready:1,place:"Bodija",taxi:{body:0xd35400,stripe:0x121212},danfo:{body:0xd35400,stripe:0x121212},big:{body:0xd35400,stripe:0xf2f2f2,roof:0xf2f2f2},
+  keke:{body:0xd35400,canopy:0x1e6b3a},okada:2,traffic:.75,peds:.8,mix:{outer:{danfo:3,keke:3,okada:2,car:2},inner:{car:4,taxi:2,keke:1,okada:1}},sound:{rumble:.75,horn:.7,chatter:.8,engines:1},
+  calls:[["Dugbe! Mokola! Wole pelu change!","Dugbe! Mokola! Get in with your change!"],["Iwo Road, Challenge! Wole wole!","Iwo Road, Challenge! Get in, get in!"]],
+  shout:[["Eyin ti e n rin, e ya!","You walking there, move aside!"],["Ah! Road ni yi o!","Hey! This is a road!"]]}
 };
 const cfg=()=>CITY[G.rg]||null,isOn=()=>{const c=cfg();return !!(c&&c.ready)};
 const rn=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];

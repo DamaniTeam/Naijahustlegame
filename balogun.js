@@ -194,5 +194,19 @@ function build(X){const C=mats();si=0;
   const nx=w.a[0]+(w.b[0]-w.a[0])*w.t,nz=w.a[1]+(w.b[1]-w.a[1])*w.t;animW(w.r,nx,nz,w.ph,1)})};
  /* the clothes shop that already existed (same items and prices as before) */
  I.spot("Clothes · Mama Titi Ankara Palace","🛍️",-5.3,-3.75,()=>MAP.place("bigmkt"),1.4);
+ /* fewer draw calls: static pieces that look the same are merged into one mesh (each building separately, so the
+    see-through fade still works per building). Only plain meshes placed straight in the scene are merged —
+    people, vehicles, labels and anything grouped are left alone. */
+ if(!window.NO_MERGE){const before=sc.children.length,inOcc=new Set();OCC.forEach(e=>e.ms.forEach(m=>inOcc.add(m)));
+  OCC.forEach(e=>{e.ms=mergeStatic(sc,e.ms.filter(m=>m.parent===sc),true)});
+  mergeStatic(sc,sc.children.filter(o=>o.isMesh&&!o.isSkinnedMesh&&!inOcc.has(o)),false);I.merged=[before,sc.children.length]}
  return I}
+const SIG=m=>{const x=m.material;if(Array.isArray(x)||!x)return null;const mp=x.map;return [x.type,x.color?x.color.getHex():"",mp?mp.uuid:"",x.transparent?1:0,x.opacity,x.side,x.emissive?x.emissive.getHex():"",x.vertexColors?1:0,m.castShadow?1:0,m.receiveShadow?1:0].join("|")};
+function mergeStatic(sc,list,fade){const groups=new Map(),out=[];list.forEach(m=>{if(!m.isMesh||m.isSkinnedMesh||m.children.length||!m.geometry||!m.geometry.attributes.position){out.push(m);return}const k=SIG(m);if(!k){out.push(m);return}if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m)});
+ groups.forEach(ms=>{if(ms.length<2){out.push(ms[0]);return}const pos=[],nor=[],uv=[];let n=0;
+  ms.forEach(m=>{m.updateMatrixWorld(true);let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);if(!g.attributes.normal)g.computeVertexNormals();
+   const P=g.attributes.position,No=g.attributes.normal,U=g.attributes.uv;for(let i=0;i<P.count;i++){pos.push(P.getX(i),P.getY(i),P.getZ(i));nor.push(No.getX(i),No.getY(i),No.getZ(i));uv.push(U?U.getX(i):0,U?U.getY(i):0)}n+=P.count;g.dispose()});
+  const G=new THREE.BufferGeometry();G.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));G.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));G.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));G.computeBoundingSphere();
+  const M=new THREE.Mesh(G,ms[0].material);M.castShadow=ms[0].castShadow;M.receiveShadow=ms[0].receiveShadow;if(fade)M.userData.noFade=1;sc.add(M);ms.forEach(m=>{sc.remove(m);m.geometry.dispose()});out.push(M)});
+ return out}
 return{build}})();

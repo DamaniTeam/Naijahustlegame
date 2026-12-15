@@ -28,12 +28,16 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - City markets (markets.js + balogun.js themes): each city's big market is the bus-trip "island" scene, themed per
   city — Balogun (Lagos), Mile 1 (PH), Wuse (Abuja), Sabon Gari (Kano), Ogbete (Enugu), Dugbe (Ibadan). Trip wording
   comes from MKTS.cur() (CT() in transport.js). INT.island is rebuilt when the city changes (INT.island.city).
+- Street traffic runs in all six cities (street.js CITY, ready:1): Kano is mostly kekes and okadas.
+- Market scenes merge static look-alike meshes after building (balogun.js mergeStatic; per building so the
+  see-through fade still works): ~480 → ~236 draw calls on Low. window.NO_MERGE=1 turns it off for testing.
+- The bag reminder (NEEDS.door(after)) also shows when leaving home by the map list; the trip then continues.
 - Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
   districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
   to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
 - Character creation look (create.js, CRE): green #008751 and white; Nigerian flag bar; first screen split into
   tabs Me / Look / Closet / Family (white cards, green headers, big green button); every creation screen recoloured
-  by redefining the CSS variables on body.fsc #sel. A white studio (layer 2; camera renders only layer 2 while
+  by redefining the CSS variables on body.fsc #sel. The wardrobe (#wd) uses the same green and white. A white studio (layer 2; camera renders only layer 2 while
   G.sel) hides the street during creation and is removed when play starts.
 - Fullscreen mobile HUD (hudx.js): profile, date/time + pause, cash, collapsible six-meter needs strip,
   objectives, Map/Phone/Inventory/Camera nav. Character creation is fullscreen too.

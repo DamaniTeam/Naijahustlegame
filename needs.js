@@ -87,16 +87,17 @@ function pack(){const b=bag(),inv=G.inv||{},got=[];
  if(bagCount(isSnack)<1){const k=pick(isSnack,["bread","banana","gnut","orange","mango","cucumber","agbalumo","pawpaw","avocado","pine","wmelon"]);if(k){inv[k]--;b[k]=(b[k]||0)+1;got.push(FOODS[k].n)}}
  return got}
 /* walking out of the front door with nothing in the bag: a reminder first */
-function door(){if(!G||MODE!=="home"||G.trip)return false;const d=bagCount(isDrink)>0,s=bagCount(isSnack)>0||!pick(isSnack,["bread"]);if(d&&s)return false; /* no reminder just for a snack you have none of at home */if(G.bagSkip===Math.floor(G.t/1440))return false;
+/* after: what to do once the player has decided (default: step out of the front door) */
+function door(after){if(!G||MODE!=="home"||G.trip)return false;const out=after||(()=>exitInt());const d=bagCount(isDrink)>0,s=bagCount(isSnack)>0||!pick(isSnack,["bread"]);if(d&&s)return false; /* no reminder just for a snack you have none of at home */if(G.bagSkip===Math.floor(G.t/1440))return false;
  const famOn=typeof FAMILY!=="undefined"&&FAMILY.on(),par=((G.look||{}).par===2)?"Papa":"Mama";
  const line=famOn?par+": “"+TT(["Where you dey go like that? Carry water and something to chop o! Lagos sun no dey smile.","Where are you off to? Take some water and a snack, the sun is hot out there."])+"”"
   :TT(["Omo, make I carry water and small snack before I comot.","Let me take some water and a snack before I head out."]);
  const snackHome=pick(isSnack,["bread","banana","gnut","orange"]);
  try{bubClear();const bb=bubble(pl,TT(["My bag… wetin I carry?","Have I got everything?"]));bb.until=performance.now()+3500}catch(e){}
  const V={t:"🎒 Before you go out",raw:1,d:line+"<br><small>In your bag: "+bagText()+(snackHome?"":"<br>No snacks at home. Hawkers and the supermarket sell bread, fruit and groundnuts.")+"</small>",
-  o:[["🎒 Pack water"+(snackHome?" and a snack":"")+", then go","2 drinks"+(snackHome?" and 1 snack":"")+" from your kitchen · tap water is free",()=>{const g=pack();cur=null;draw();exitInt();toast("🎒 Packed: "+(g.length?g.join(", "):"nothing new")+". Open Inventory to eat or drink.");return null}],
-   ["🚶 Go out without them","",()=>{cur=null;draw();exitInt();return null}],
-   ["🔕 Don't remind me today","",()=>{G.bagSkip=Math.floor(G.t/1440);cur=null;draw();exitInt();return null}],
+  o:[["🎒 Pack water"+(snackHome?" and a snack":"")+", then go","2 drinks"+(snackHome?" and 1 snack":"")+" from your kitchen · tap water is free",()=>{const g=pack();cur=null;draw();out();toast("🎒 Packed: "+(g.length?g.join(", "):"nothing new")+". Open Inventory to eat or drink.");return null}],
+   ["🚶 Go out without them","",()=>{cur=null;draw();out();return null}],
+   ["🔕 Don't remind me today","",()=>{G.bagSkip=Math.floor(G.t/1440);cur=null;draw();out();return null}],
    ["🏠 Stay inside","",()=>{cur=null;draw();return null}]]};cur={fn:()=>V};G.pm="";draw();return true}
 /* eat or drink from the bag, anywhere: stop, lift it to the mouth, then the meter goes up */
 let SN=null;

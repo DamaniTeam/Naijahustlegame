@@ -31,6 +31,13 @@ function css(){const s=document.createElement("style");s.textContent=
  /* flag bar */
  "#ngflag{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));display:none;align-items:center;gap:10px;background:#fff;border:1.5px solid #cfe5d7;border-radius:999px;padding:6px 14px 6px 8px;box-shadow:0 4px 14px rgba(0,60,30,.15);font:800 16px system-ui;color:"+GREEN+";white-space:nowrap}"+
  "#ngflag i{display:block;width:42px;height:26px;border-radius:5px;overflow:hidden;background:linear-gradient(90deg,"+GREEN+" 0 33.3%,#fff 33.3% 66.6%,"+GREEN+" 66.6%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}"+
+ /* the wardrobe in the same green and white */
+ "#wd{background:#fff!important;color:#14301f!important}#wd .wl{background:linear-gradient(180deg,#ffffff,#eef4f0)!important}#wd .wr{background:#fff!important;border-left:1.5px solid #cfe5d7}"+
+ "#wd .wt{background:#f3f8f5!important;border-bottom:1.5px solid #cfe5d7}#wd .wt button{background:#fff!important;color:#14301f!important;border:1.5px solid #cfe5d7!important}#wd .wt button[aria-pressed=true]{background:#008751!important;color:#fff!important;border-color:#008751!important}"+
+ "#wd h4{color:#008751!important}#wd .cd{background:#f5faf7!important;color:#14301f!important;border-color:#e1efe6!important}#wd .cd[aria-pressed=true]{border-color:#008751!important;box-shadow:0 0 0 2px #008751 inset!important;background:#e6f4ec!important}"+
+ "#wd .pt button[aria-pressed=true]{border-color:#008751!important;box-shadow:0 0 0 2px #008751}#wd .wsw button{border-color:#cfe5d7!important}#wd .wsw button[aria-pressed=true]{border-color:#fff!important;box-shadow:0 0 0 3px #008751!important}"+
+ "#wd .ok{background:#008751!important;color:#fff!important;box-shadow:0 4px 0 #006b40}#wd .cx{background:rgba(20,48,31,.72)!important}#wd .wz button{background:rgba(20,48,31,.7)!important}"+
+ "#wd .nt,#wd .sum{color:#527061!important}#wd .sum{border-top-color:#cfe5d7!important}"+
  "@media (orientation:landscape){#ngflag{left:calc(14px + env(safe-area-inset-left,0px));transform:none}}body.fsc #ngflag{display:flex}body.fsc #ov{top:calc(env(safe-area-inset-top,0px) + 56px)!important;background:rgba(255,255,255,.95)!important;color:#14301f!important;border-color:#cfe5d7!important}";
  document.head.appendChild(s);
  const f=document.createElement("div");f.id="ngflag";f.innerHTML='<i aria-hidden="true"></i><span>Naija Hustle</span>';f.setAttribute("aria-label","Naija Hustle");document.body.appendChild(f)}
