@@ -52,12 +52,13 @@ function makeStudio(){grp=new THREE.Group();const white=c=>new THREE.MeshLambert
 function studioTick(){const want=document.body.classList.contains("fsc")&&typeof G!=="undefined"&&G&&G.sel&&typeof pl!=="undefined"&&pl&&pl.g&&pl.g.parent;
  if(!want){if(grp&&grp.parent)grp.parent.remove(grp);if(camSet&&typeof cam!=="undefined"){cam.layers.set(0);camSet=false}return}
  if(!grp)makeStudio();if(grp.parent!==pl.g.parent)pl.g.parent.add(grp);
- pl.g.traverse(o=>o.layers.enable(STUDIO));if(typeof cam!=="undefined"&&!camSet){cam.layers.set(STUDIO);camSet=true}
+ pl.g.traverse(o=>o.layers.enable(STUDIO));const first=!camSet;if(typeof cam!=="undefined"&&!camSet){cam.layers.set(STUDIO);camSet=true}
  const p=pl.g.position;grp.position.set(p.x,0,p.z);
- /* a three-quarter view of the character's front */
- if(typeof yaw!=="undefined")yaw=pl.g.rotation.y+.42;
+ /* aim once when creation opens: a three-quarter view of the character's front (re-aiming every tick made the picture shake) */
+ if(first&&typeof yaw!=="undefined")yaw=pl.g.rotation.y+.42;
  /* keep the sofa and plant behind the character, as seen from the camera */
- if(typeof cam!=="undefined"){let dx=p.x-cam.position.x,dz=p.z-cam.position.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;props.position.set(dx*3.1,0,dz*3.1);props.rotation.y=Math.atan2(-dx,-dz)}}
+ if(first&&typeof yaw!=="undefined"){let dx=-Math.sin(yaw),dz=-Math.cos(yaw);props.position.set(dx*3.1,0,dz*3.1);props.rotation.y=Math.atan2(-dx,-dz)}
+ if(false){let dx=p.x-cam.position.x,dz=p.z-cam.position.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;props.position.set(dx*3.1,0,dz*3.1);props.rotation.y=Math.atan2(-dx,-dz)}}
 
 /* ---------- tabs for the first creation screen ---------- */
 function tabs(){const T=[["me","👤","Me"],["look","🧬","Look"],["closet","👗","Closet"],["family","👪","Family"]];
