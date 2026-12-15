@@ -118,15 +118,25 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="needs.js"></script><script src="lifestart.js"></script><script src="perf.js"></script><script src="hudx.js"></script>
+<script src="crowd.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="perf.js"></script><script src="hudx.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
 <script>
 let HUMANS=null;
+/* graphics tier for THIS phone: a choice made in ⚙️ Graphics wins; otherwise guessed once from the graphics chip,
+   memory and cores. Low loads the light people file. */
+function NH_TIER(){try{const v=localStorage.getItem("nh_gfx");if(v)return v;const a=localStorage.getItem("nh_gfx_auto");if(a)return a}catch(e){}
+ let gpu="";try{const c=document.createElement("canvas"),gl=c.getContext("webgl");const x=gl&&gl.getExtension("WEBGL_debug_renderer_info");gpu=((x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl&&gl.getParameter(gl.RENDERER))||"")+"";const lc=gl&&gl.getExtension("WEBGL_lose_context");if(lc)lc.loseContext()}catch(e){}
+ const g=gpu.toLowerCase(),n=navigator,mem=n.deviceMemory||4,cores=n.hardwareConcurrency||4,mob=/android|iphone|ipad|mobile/i.test(n.userAgent);let t="med";
+ if(/apple|nvidia|geforce|radeon|rtx|iris|arc|adreno \(tm\) (7[3-9]\d|8\d\d)|adreno.*(7[3-9]\d|8\d\d)|mali-g(7[1-9]|710|715|720|610|615|620|925)|immortalis|xclipse/.test(g))t=mob&&mem<4?"med":"high";
+ else if(!mob&&mem>=8&&cores>=8)t="high";
+ else if(mem<=3||cores<=4||/mali-[4t]|mali-g(31|51|52|57|68)|powervr|adreno \(tm\) ([1-5]\d\d|6[0-1]\d)|adreno.*\b([1-5]\d\d|6[0-1]\d)\b|swiftshader|llvmpipe/.test(g))t="low";
+ try{localStorage.setItem("nh_gfx_auto",t);localStorage.setItem("nh_gpu",gpu)}catch(e){}return t}
+const NH_T=NH_TIER();
 (function(){const t=document.getElementById("glb").textContent.trim();
  /* the character models are either embedded below (single-file build) or loaded from humans.glb next to this page */
- (t.startsWith("Z2xU")?Promise.resolve(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer):fetch("humans.glb").then(r=>{if(!r.ok)throw new Error("humans.glb not found");return r.arrayBuffer()}))
+ (t.startsWith("Z2xU")?Promise.resolve(Uint8Array.from(atob(t),c=>c.charCodeAt(0)).buffer):(NH_T==="low"?fetch("humans_lite.glb").then(r=>{if(!r.ok)throw 0;return r}).catch(()=>fetch("humans.glb")):fetch("humans.glb")).then(r=>{if(!r.ok)throw new Error("humans.glb not found");return r.arrayBuffer()}))
  .then(buf=>new THREE.GLTFLoader().parse(buf,"",g=>{HUMANS={};g.scene.children.slice().forEach(c=>{HUMANS[c.name]=c});const s=document.createElement("script");s.textContent=document.getElementById("main").textContent;document.body.appendChild(s)},
  e=>{document.getElementById("sel").innerHTML="<h3>Could not load the characters</h3><p>"+e+"</p>"}))
  .catch(e=>{document.getElementById("sel").innerHTML="<h3>Could not load the characters</h3><p>"+e+"</p>"})})();
@@ -659,10 +669,10 @@ function homeUI(){const A=JUMIA.AREAS(),c=fresh().cash;selEl.innerHTML="<h3>🏠
  A.map(a=>{const sh=a.rent?1/(1+(window.RMN||0)):1,fee=Math.round(JUMIA.moveFee(a)*sh),ok=fee<=c;return'<button class="a" id="area_'+a.k+'" '+(ok?'onclick="pickArea(\''+a.k+'\')"':"disabled")+'><b>'+JUMIA.areaName(a)+'</b> <span style="color:var(--mute);font-size:12px">'+(a.rent?money(Math.round(a.rent*sh))+" a day"+(sh<1?" your share":""):"Free")+(a.tr?" · danfo "+money(a.tr):"")+"</span><small>"+a.fx+(a.rent?" · Move-in "+money(fee):"")+(ok?"":" · You can't afford this yet")+"</small></button>"}).join("")+'<button class="a" onclick="regionUI()">← Change city</button>';selEl.scrollTop=0}
 function pickArea(k){G.area=k;const a=JUMIA.area(),n=a.rent&&k!=="family"?(window.RMN||0):0;G.rms=[];G.rm=null;G.look=Object.assign({},L);G.ownP=(L.ownP||[]).slice();G.nm=L.nm;for(let i=0;i<n;i++)JUMIA.newMate();G.cash=fresh().cash-Math.round(JUMIA.moveFee(a)/(1+n));pick()}
 let PAUSED=false,musWas=false,GFXI=0;
-function applyGfx(){const q=(G&&G.gfx)||"med";try{R.setPixelRatio(Math.min(window.devicePixelRatio||1,q==="low"?1:q==="med"?1.5:2));R.setSize(W,typeof CH!=="undefined"?CH:H,false);R.shadowMap.enabled=q!=="low";R.shadowMap.needsUpdate=true;if(typeof HX!=="undefined"&&HX.on)HX.fit()}catch(e){}}
-function gfxBtns(){const q=(G&&G.gfx)||"med";document.getElementById("gfxB").innerHTML=[["low","Low"],["med","Medium"],["high","High"]].map(a=>'<button class="'+(a[0]===q?"on":"")+'" onclick="setGfx(\''+a[0]+'\')">'+a[1]+'</button>').join("")}
+function applyGfx(){if(G&&typeof NH_T!=="undefined"){let v=null;try{v=localStorage.getItem("nh_gfx")}catch(e){}G.gfx=v||NH_T}const q=(G&&G.gfx)||"med";try{R.setPixelRatio(Math.min(window.devicePixelRatio||1,q==="low"?1:q==="med"?1.5:2));R.setSize(W,typeof CH!=="undefined"?CH:H,false);R.shadowMap.enabled=q!=="low";R.shadowMap.needsUpdate=true;if(typeof HX!=="undefined"&&HX.on)HX.fit()}catch(e){}}
+function gfxBtns(){const q=(G&&G.gfx)||"med";document.getElementById("gfxB").innerHTML=[["low","Low"],["med","Medium"],["high","High"]].map(a=>'<button class="'+(a[0]===q?"on":"")+'" onclick="setGfx(\''+a[0]+'\')">'+a[1]+'</button>').join("")+(function(){let m=null,au=null;try{m=localStorage.getItem("nh_gfx");au=localStorage.getItem("nh_gfx_auto")}catch(e){}const N={low:"Low",med:"Medium",high:"High"};return '<div style="flex-basis:100%;font-size:11.5px;opacity:.8;margin-top:4px">'+(m?"You chose "+N[m]+".":"Picked for your phone: "+N[au||q]+".")+" Low uses lighter characters and smaller crowds for budget phones; High shows full detail.</div>"})()}
 function jsBtns(){const q=G.jsens==null?1:G.jsens;document.getElementById("jsB").innerHTML=["Gentle","Normal","Quick"].map((a,i)=>'<button class="'+(i===q?"on":"")+'" onclick="G.jsens='+i+';jsBtns();save()">'+a+'</button>').join("")}
-function setGfx(q){G.gfx=q;applyGfx();if(MODE!=="super")delete INT.super;gfxBtns();if(typeof save==="function")save();document.getElementById("pauseC").innerHTML=MODE==="super"?'<p style="color:#cfc6d8;font-size:12px">Shop detail changes the next time you walk into the supermarket.</p>':""}
+function setGfx(q){const was=(typeof NH_T!=="undefined"?NH_T:"med")==="low";G.gfx=q;try{localStorage.setItem("nh_gfx",q)}catch(e){}if((q==="low")!==was&&typeof toast==="function")toast(q==="low"?"Lighter characters load next time you open the game. Crowds are lighter now.":"Full-detail characters load next time you open the game.");applyGfx();if(MODE!=="super")delete INT.super;gfxBtns();if(typeof save==="function")save();document.getElementById("pauseC").innerHTML=MODE==="super"?'<p style="color:#cfc6d8;font-size:12px">Shop detail changes the next time you walk into the supermarket.</p>':""}
 function pauseGame(){if(G&&G.sel){return}PAUSED=true;K.u=K.d=K.l=K.r=0;if(typeof JS!=="undefined")JS.on=false;musWas=typeof MUSIC!=="undefined"&&MUSIC.playing;if(musWas)MUSIC.stop();if(typeof STREET!=="undefined")STREET.pauseAudio(true);
  try{if(typeof LIFE!=="undefined")LIFE.close()}catch(e){}document.getElementById("pauseI").textContent=G&&G.nm?G.nm+" · "+clock()+" · Day "+day():"";document.getElementById("pauseC").innerHTML="";gfxBtns();jsBtns();document.getElementById("pauseS").style.display="flex"}
 function resumeGame(){PAUSED=false;document.getElementById("pauseS").style.display="none";if(musWas&&typeof MUSIC!=="undefined")MUSIC.start();if(typeof STREET!=="undefined")STREET.pauseAudio(false)}
@@ -943,7 +953,7 @@ function mkP(o,par){const fem=!!o.fem,bd=o.build!==undefined?o.build:(((o.skin||
   const wp=nk.clone().add(new THREE.Vector3(0,-.04,(fem?.105:.11)));const sp=B.sp1;sp.updateMatrixWorld(true);tie.position.copy(sp.worldToLocal(wp.clone()));const q=new THREE.Quaternion();sp.getWorldQuaternion(q);tie.quaternion.copy(q.invert());tie.rotateX(-.12);sp.add(tie)}
  if(hk==="cap"){const cpm=new THREE.MeshLambertMaterial({color:lin(top),side:THREE.DoubleSide});const c=new THREE.Mesh(new THREE.SphereGeometry(.112,16,10,0,6.3,0,1.35),cpm);c.position.set(0,.165,-.012);c.scale.set(1,.95,1.08);B.head.add(c);const br=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.01,16,1,false,0,Math.PI),cpm);br.rotation.y=-Math.PI/2;br.position.set(0,.19,.07);br.rotation.x=.12;B.head.add(br)}
  if(typeof WARD!=="undefined")WARD.extras(r,o,top);
- {const cs=KIT.blob(g,0,0,.9,.9,.42);r.cs=cs}humanPose(r,{});(par||S3).add(g);return r}
+ {const cs=KIT.blob(g,0,0,.9,.9,.42);r.cs=cs}humanPose(r,{});(par||S3).add(g);if(typeof CROWD!=="undefined"&&par!==false)CROWD.reg(r);return r}
 /* pose: all angles in radians; bones rest with no rotation, so x = swing forward/back, z = sideways */
 const EA=new THREE.Vector3();
 function humanPose(r,p){const B=r.B,sw=p.sw||0;
@@ -1612,7 +1622,7 @@ G.tt=Math.max(0,(G.tt||0)-dt);
 const hh=hr();if(!G.sleeping&&!(typeof TRANS!=="undefined"&&TRANS.busy())&&G.en<=0){if(ACTV){if(ACTV.seq){bubClear();ACTV.onEnd&&ACTV.onEnd(ACTV)}removeProp();ACTV=null;actUI();PI.sit=null;PI.sw=0}if(MODE!=="out")exitInt();P.x=36;P.y=170;G.lock="home";const m=sleep(1);Q.unshift({t:"😵 You collapsed",d:m+" Neighbours carried you home.",o:[["OK",""]],pop:1});nextQ()}
 G.as=(G.as||0)+dt;if(G.as>15){G.as=0;save()}
 hud()}
-if(typeof NEEDS!=="undefined")NEEDS.tick();if(typeof LS!=="undefined")LS.tick(dt);if(typeof SOC!=="undefined")SOC.tick(dt);JUMIA.tick();STREET.hawkTick();CAREERS.tick();FAMILY.tick(dt);BATH.tick(dt);LIFE.tick(dt);if(typeof HOUSE!=="undefined")HOUSE.tick(dt);if(typeof SUPER!=="undefined")SUPER.onMode();if(!GFXI){GFXI=1;applyGfx()}if(MODE==="out")render3d();else renderInt();ovUpd();actUpd();requestAnimationFrame(loop)}
+if(typeof CROWD!=="undefined")CROWD.tick();if(typeof NEEDS!=="undefined")NEEDS.tick();if(typeof LS!=="undefined")LS.tick(dt);if(typeof SOC!=="undefined")SOC.tick(dt);JUMIA.tick();STREET.hawkTick();CAREERS.tick();FAMILY.tick(dt);BATH.tick(dt);LIFE.tick(dt);if(typeof HOUSE!=="undefined")HOUSE.tick(dt);if(typeof SUPER!=="undefined")SUPER.onMode();if(!GFXI){GFXI=1;applyGfx()}if(MODE==="out")render3d();else renderInt();ovUpd();actUpd();requestAnimationFrame(loop)}
 const JS={x:0,y:0,on:false,block:false,id:null};let JSPD=1;
 {const joy=document.getElementById("joy"),knob=document.getElementById("knob"),RAD=46;
  const mv=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>RAD){dx*=RAD/m;dy*=RAD/m}knob.style.transform="translate("+dx+"px,"+dy+"px)";const n=Math.hypot(dx,dy)/RAD;if(n<.18){JS.x=0;JS.y=0}else{JS.x=dx/RAD;JS.y=dy/RAD}};

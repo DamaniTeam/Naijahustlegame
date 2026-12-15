@@ -31,6 +31,11 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Civic/political information (stage 8) needs verified sources; not started.
 
 ## Key mechanics
+- Graphics tier per phone (crowd.js + NH_TIER() in index.html): picked once from the GPU, RAM and cores, stored
+  in localStorage (nh_gfx = player's choice, nh_gfx_auto = guess). Low loads humans_lite.glb (same rigs, ~30%
+  triangles, 4 MB; made with gltf-transform simplify + dense accessors for three r128) and draws only the
+  nearest 14 NPCs within 24 m; Medium hides NPCs beyond 38 m or the nearest 30; High draws everything.
+  Hiding uses render layers, never .visible. Low/high people-file switch applies on next launch.
 - Game clock: `G.t` in game minutes. `CLK` (top of the main script) = game minutes per real second;
   currently 1 (1 game hour per real minute). Timed activities run at 4.5 × their ⏩ speed regardless.
 - Needs (needs.js, one engine, game time only, charged exactly once per clock change):
