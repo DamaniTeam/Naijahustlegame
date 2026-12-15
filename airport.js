@@ -42,7 +42,7 @@ function rides(k){const jam=G.rg==="lagos"?1.5:G.rg==="kano"||G.rg==="ibadan"?1:
  l.push({id:"cab",i:"🚕",n:"Cab",p:Math.max(2500,Math.round(k*450/100)*100),m:Math.round((k*2.5+5)*jam*rush)});
  if((G.car||0)>0)l.push({id:"car",i:"🚗",n:"Drive your car",p:Math.round(k*120/50)*50,m:Math.round((k*2.5+5)*jam*rush),fuel:1});
  return l}
-function rideRow(r,go){return[r.i+" "+r.n+" · "+(r.p?nm(r.p):"free"),r.ok===false?r.why:"About "+r.m+" min"+(r.fuel?" · fuel":"")+(r.id==="cab"&&G.rg==="lagos"?" · "+((typeof MKTS!=="undefined"&&MKTS.cur().jam)||"traffic"):""),()=>go(r),r.ok===false||(r.p>G.cash)]}
+function rideRow(r,go,loc){return[r.i+" "+r.n+" · "+(r.p?nm(r.p):"free"),r.ok===false?r.why:"About "+r.m+" min"+(r.fuel?" · fuel":"")+(r.id==="cab"&&G.rg==="lagos"&&!loc?" · "+((typeof MKTS!=="undefined"&&MKTS.cur().jam)||"traffic"):""),()=>go(r),r.ok===false||(r.p>G.cash)]}
 
 /* ---------- getting to the airport (called from the city map, the Tech Hub, anywhere outside) ---------- */
 let busy=0;
@@ -215,4 +215,4 @@ function build(){const W=26,D=18,I=room("airport",W,D,0xd8d4cc,0xeef0ec),b=I.b,s
  const wb=new THREE.Mesh(new THREE.PlaneGeometry(4.4,.5),new THREE.MeshBasicMaterial({map:signTex("WELCOME TO "+RGN(G.rg).toUpperCase(),"#008751")}));wb.position.set(0,1.85,8.9);wb.rotation.y=Math.PI;sc.add(wb);
  const t0=I.tick;I.tick=(t,dt)=>{t0&&t0(t,dt);rot.rotation.y+=dt*(1.2);J.visible=true};
  I.city=G.rg;return I}
-return{trip,leave,build,boot,tick,name,deskView,japaView,chopView,jetView,km,fare,roadKm,get busy(){return busy},CFG}})();
+return{rides,rideRow,trip,leave,build,boot,tick,name,deskView,japaView,chopView,jetView,km,fare,roadKm,get busy(){return busy},CFG}})();

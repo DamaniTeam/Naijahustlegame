@@ -43,6 +43,13 @@ Open `index.html` in a browser, or run any static file server in this folder.
   Changing city sets G.land, saves and reloads; AIR.boot() continues the save and lands you in the arrival hall.
   Ibadan got an airport pin (Alakia). Hospital, hotel, showroom, car wash, café, Tech Hub walk-in, banks everywhere:
   later stages, awaiting approval.
+- Interactive places stage 1 (techhub.js TECH, travel.js TRAVEL): the street's Tech Hub is walk-in (B tech in:1,
+  BUILD.tech): coding desks, recording booth, content corner, study-abroad/japa desk, front desk, café. Every old
+  Tech Hub choice still comes from ACT.tech(); TECH.zone(k) only sorts them by label into corners (anything that
+  matches no corner shows at the front desk). Getting around: city-map "Your street" card lists every street place,
+  and street pins show when zoomed in; TRAVEL.go(k) offers Trek/Keke/Bus/Cab (AIR.rides, cheaper for short hops),
+  checks bank (8am–4pm) and club (6pm) hours before you pay, then puts you at the door (walk-in places open).
+  Banks: the street Trust Bank exists in all six cities (tested Lagos and Kano). Office and Town Hall stay menus.
 - Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
   districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
   to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
@@ -79,7 +86,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · airport.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·

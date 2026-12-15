@@ -22,7 +22,7 @@ function css(){const s=document.createElement("style");s.textContent=
  "#cmap .lb{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}"+
  "#cmap .pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:rgba(255,255,255,.94);color:#2a1f38;border-radius:10px;padding:3px 7px 3px 5px;font:700 11px/1.15 system-ui;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);border:1.5px solid #fff}"+
  "#cmap .pin:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:rgba(255,255,255,.94);border-bottom:0}"+
- "#cmap .pin.mk{background:#e8c547;border-color:#fff7d1}#cmap .pin.mk:after{border-top-color:#e8c547}#cmap .pin.me{background:#7e57c2;color:#fff;border-color:#e9ddff}#cmap .pin.me:after{border-top-color:#7e57c2}"+
+ "#cmap .pin.mk{background:#e8c547;border-color:#fff7d1}#cmap .pin.mk:after{border-top-color:#e8c547}#cmap .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}#cmap .sg button{font:600 12px/1.2 system-ui;padding:8px 4px;border-radius:10px;background:#e6f4ec;color:#0b4d2c;border:0}#cmap .sg button:disabled{opacity:.45}#cmap .pin.st{background:#e6f4ec;color:#0b4d2c;border-color:#fff}#cmap .pin.st:after{border-top-color:#e6f4ec}#cmap .pin.me{background:#7e57c2;color:#fff;border-color:#e9ddff}#cmap .pin.me:after{border-top-color:#7e57c2}"+
  "#cmap .pin.sel{outline:3px solid #ff7a00}#cmap .ar{position:absolute;transform:translate(-50%,-50%);color:#fff;font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 8px rgba(0,0,0,.35);white-space:nowrap}"+
  "#cmap .cd{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4;background:rgba(36,26,54,.95);color:#fff3d6;border:1px solid rgba(232,197,71,.5);border-radius:16px;padding:12px 14px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}"+
  "#cmap .cd h4{margin:0 0 4px;font:800 16px system-ui}#cmap .cd p{margin:0 0 10px;font:500 13px/1.4 system-ui;opacity:.9}#cmap .cd .rw{display:flex;gap:8px;flex-wrap:wrap}"+
@@ -64,6 +64,8 @@ function build(){const rgk=G.rg||"lagos",P=MKTS.places();sc=new THREE.Scene();sc
  /* home: the district that matches where you live, else the first one */
  const ra=(typeof rg==="function"?rg().a:"")||"",ha=(P.areas||[]).find(a=>ra.toLowerCase().includes(a[0].toLowerCase().split(" ")[0]))||(P.areas||[])[0]||["",0,0];
  home={n:"Your street",k:"home",x:ha[1]+2.5,z:ha[2]+2,note:"Where you live"+(ra?": "+ra:""),go:"home"};box(1.4,1.2,1.4,0x7e57c2,home.x,0,home.z);add(new THREE.ConeGeometry(1.15,.8,4),L(0x5e35b1),home.x,1.6,home.z,Math.PI/4);pins.push(home);
+ /* the places on your street, in a ring around your home pin (shown when zoomed in) */
+ if(typeof TRAVEL!=="undefined")TRAVEL.SPOTS.forEach((s,i,A)=>{const a=i/A.length*Math.PI*2;pins.push({n:s[2],k:"street",st:s[0],ic:s[1],x:home.x+Math.cos(a)*3.6,z:home.z+Math.sin(a)*3.6,note:"On your street"+(s[3]?" · "+s[3]:"")})});
  built=rgk}
 function model(k,x,z,box,add,P,ax,az){
  switch(k){
@@ -92,11 +94,11 @@ function model(k,x,z,box,add,P,ax,az){
  default:box(1.5,1.5,1.5,0xcccccc,x,0,z)}}
 
 /* ---------- labels, camera, gestures ---------- */
-function labels(){lab.innerHTML=pins.map((p,i)=>p.area?'<div class="ar" data-i="'+i+'">'+p.n+"</div>":'<div class="pin'+(p.k==="home"?" me":p.go==="market"?" mk":"")+'" data-i="'+i+'">'+(p.k==="home"?"📍":ICON[p.k]||"📌")+" "+p.n+"</div>").join("");
+function labels(){lab.innerHTML=pins.map((p,i)=>p.area?'<div class="ar" data-i="'+i+'">'+p.n+"</div>":'<div class="pin'+(p.k==="home"?" me":p.go==="market"?" mk":p.st?" st":"")+'" data-i="'+i+'">'+(p.ic||(p.k==="home"?"📍":ICON[p.k]||"📌"))+" "+p.n+"</div>").join("");
  lab.querySelectorAll(".pin").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();pick(pins[+el.dataset.i])}))}
 const V=new THREE.Vector3();
 function place(){const w=ov.clientWidth,h=ov.clientHeight,zoomed=dist<34,far=dist>60;
- lab.childNodes.forEach(el=>{const p=pins[+el.dataset.i];V.set(p.x,p.area?.2:p.k==="home"?2.6:2.2,p.z).project(camM);const vis=V.z<1&&Math.abs(V.x)<1.1&&Math.abs(V.y)<1.1&&(!p.area||dist>20)&&(!far||p.area||p.k==="home"||p.go==="market"||["stadium","airport","uni","bridge","palace","rock","mosque","tower"].includes(p.k));
+ lab.childNodes.forEach(el=>{const p=pins[+el.dataset.i];V.set(p.x,p.area?.2:p.k==="home"?2.6:2.2,p.z).project(camM);const vis=V.z<1&&Math.abs(V.x)<1.1&&Math.abs(V.y)<1.1&&(!p.area||dist>20)&&(!p.st||dist<50)&&(!far||p.area||p.st||p.k==="home"||p.go==="market"||["stadium","airport","uni","bridge","palace","rock","mosque","tower"].includes(p.k));
   el.style.display=vis?"block":"none";if(!vis)return;el.style.left=((V.x+1)/2*w)+"px";el.style.top=((1-V.y)/2*h)+"px";
   if(!p.area){const imp=p.k==="home"||p.go==="market";el.style.opacity=zoomed||imp||dist<52?"1":".85";el.style.fontSize=(zoomed?12:10.5)+"px";el.style.zIndex=imp?3:1}})}
 function camSet(){const cy=Math.sin(pitch)*dist,cr=Math.cos(pitch)*dist;camM.position.set(tgt.x+Math.sin(yaw0)*cr,cy,tgt.z+Math.cos(yaw0)*cr);camM.lookAt(tgt.x,0,tgt.z)}
@@ -113,15 +115,17 @@ function gestures(){const pts=new Map();let last=null,moved=0;
 
 /* ---------- tapping a place ---------- */
 function pick(p){sel=p;lab.querySelectorAll(".pin").forEach(el=>el.classList.toggle("sel",pins[+el.dataset.i]===p));tgt.x=p.x;tgt.z=p.z+2;
- const here=(p.k==="home"&&MODE!=="island")||(p.go==="market"&&MODE==="island");let go="";
+ const here=(p.st&&MODE===p.st)||(p.k==="home"&&MODE!=="island")||(p.go==="market"&&MODE==="island");let go="";
  if(here)go='<button disabled>📍 You are here</button>';
  else if(p.go==="market")go='<button class="go" data-a="mkt">🚌 Go there by bus</button>';
  else if(p.go==="home")go=MODE==="island"?'<button class="go" data-a="mkt">🚌 Ride home</button>':'<button class="go" data-a="home">🏠 Go to your street</button>';
+ else if(p.st)go='<button class="go" data-a="st">🚶🏾 Go there</button>';
  else if(p.k==="airport")go=MODE==="airport"?'<button disabled>📍 You are here</button>':'<button class="go" data-a="air">✈️ Go to the airport</button>';
  else go='<button disabled>Not open to visit yet</button>';
- card.innerHTML="<h4>"+(p.k==="home"?"📍":ICON[p.k]||"📌")+" "+p.n+"</h4><p>"+p.note+(p.go||p.k==="airport"?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p><div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
+ card.innerHTML="<h4>"+(p.ic||(p.k==="home"?"📍":ICON[p.k]||"📌"))+" "+p.n+"</h4><p>"+p.note+(p.go||p.st||p.k==="airport"?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p>'+(p.k==="home"&&typeof TRAVEL!=="undefined"?'<div class="sg">'+TRAVEL.SPOTS.map(s=>'<button data-a="st" data-k="'+s[0]+'"'+(MODE===s[0]?' disabled':'')+'>'+s[1]+' '+s[2]+'</button>').join('')+'</div>':'')+'<div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
  card.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="x"){card.style.display="none";return}
   close();if(a==="mkt"){if(typeof TRANS!=="undefined"){if(MODE==="island"){cur={fn:TRANS.stopView};draw()}else TRANS.offer("island")}}
+  else if(a==="st"){if(typeof TRAVEL!=="undefined")TRAVEL.go(b.dataset.k||p.st)}
   else if(a==="air"){if(typeof AIR!=="undefined")AIR.trip()}
   else if(a==="home"){if(MODE!=="out"&&MODE!=="island"&&typeof exitInt==="function")exitInt()}})}
 
