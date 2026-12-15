@@ -25,6 +25,12 @@ Open `index.html` in a browser, or run any static file server in this folder.
   rides/conversations; follow-ups stored in G.ev.q (saved). The old wake-up EV list is the morning pool.
   Landlord rise sets G.rentX/G.rentArea (JUMIA.rentOf applies it; cleared on moving). Stage 2 (50+ events,
   city-specific, rarer big events) and stage 3 (balancing) await approval.
+- City markets (markets.js + balogun.js themes): each city's big market is the bus-trip "island" scene, themed per
+  city — Balogun (Lagos), Mile 1 (PH), Wuse (Abuja), Sabon Gari (Kano), Ogbete (Enugu), Dugbe (Ibadan). Trip wording
+  comes from MKTS.cur() (CT() in transport.js). INT.island is rebuilt when the city changes (INT.island.city).
+- Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
+  districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
+  to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
 - Fullscreen mobile HUD (hudx.js): profile, date/time + pause, cash, collapsible six-meter needs strip,
   objectives, Map/Phone/Inventory/Camera nav. Character creation is fullscreen too.
 - Phase 2 — Personal needs: **Stage A done** (needs.js). Stage B is next after the life-start work (physical eating, drinking,
@@ -54,7 +60,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·

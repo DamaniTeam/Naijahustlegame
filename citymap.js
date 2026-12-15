@@ -1,0 +1,139 @@
+/* Naija Hustle — bird's-eye city map.
+   A 3D miniature of the city you live in: districts, water, roads, hundreds of little buildings and trees, the big
+   market and the city's well-known places (markets.js PLACES), each with a label you can tap. Drag to move, pinch or
+   scroll to zoom, two-finger twist (or the ⟲ button) to turn. Tapping a place shows what it is and, where the game
+   can take you there, a "Go" button (your street, the market by bus, the shops "around town").
+   It uses its own small renderer while open, and the game is paused behind it (like the wardrobe). Everything is
+   made in code; nothing is downloaded or bought. */
+const CMAP=(()=>{
+let on=false,ov,cv,lab,card,R2=null,sc=null,camM=null,built=null,raf=0,pins=[],tgt={x:0,z:0},dist=74,yaw0=0,pitch=1.08,home=null,sel=null;
+const W=90,D=78;
+const TT=p=>typeof SOC!=="undefined"?SOC.t(p):p[1];
+const L=c=>new THREE.MeshLambertMaterial({color:c});
+const rnd=(a,b)=>a+Math.random()*(b-a);
+/* ground colour per city: coastal green, savannah, sahel sand, hills */
+const LAND={lagos:0x9fbf7a,ph:0x8fb873,abuja:0xb5b27d,kano:0xd6b98a,enugu:0x8fae6e,ibadan:0xb39e72};
+const ICON={market:"🛍️",bridge:"🌉",theatre:"🎭",square:"🏟️",park:"🌳",beach:"🏖️",stadium:"⚽",uni:"🎓",airport:"✈️",govt:"🏛️",industry:"🏭",rock:"⛰️",mosque:"🕌",church:"⛪",palace:"👑",dye:"🎨",museum:"🏺",wall:"🧱",mall:"🛒",tower:"🏢",hall:"🏛️",junction:"🛣️"};
+function css(){const s=document.createElement("style");s.textContent=
+ "#cmap{position:fixed;inset:0;z-index:80;background:#9cc6e3;touch-action:none;overscroll-behavior:none;font-family:system-ui,sans-serif}#cmap canvas{position:absolute;inset:0;width:100%;height:100%}"+
+ "#cmap .tb{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;z-index:3;pointer-events:none}"+
+ "#cmap .tb>*{pointer-events:auto}#cmap .tt{flex:1;background:rgba(36,26,54,.86);color:#fff3d6;border:1px solid rgba(232,197,71,.45);border-radius:14px;padding:7px 12px;font:700 15px/1.2 system-ui}#cmap .tt small{display:block;font:500 11px system-ui;opacity:.8}"+
+ "#cmap .bt{background:rgba(36,26,54,.86);color:#fff3d6;border:1px solid rgba(232,197,71,.45);border-radius:12px;min-width:44px;height:44px;font:700 15px system-ui;padding:0 10px}"+
+ "#cmap .lb{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}"+
+ "#cmap .pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:rgba(255,255,255,.94);color:#2a1f38;border-radius:10px;padding:3px 7px 3px 5px;font:700 11px/1.15 system-ui;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);border:1.5px solid #fff}"+
+ "#cmap .pin:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:rgba(255,255,255,.94);border-bottom:0}"+
+ "#cmap .pin.mk{background:#e8c547;border-color:#fff7d1}#cmap .pin.mk:after{border-top-color:#e8c547}#cmap .pin.me{background:#7e57c2;color:#fff;border-color:#e9ddff}#cmap .pin.me:after{border-top-color:#7e57c2}"+
+ "#cmap .pin.sel{outline:3px solid #ff7a00}#cmap .ar{position:absolute;transform:translate(-50%,-50%);color:#fff;font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 8px rgba(0,0,0,.35);white-space:nowrap}"+
+ "#cmap .cd{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4;background:rgba(36,26,54,.95);color:#fff3d6;border:1px solid rgba(232,197,71,.5);border-radius:16px;padding:12px 14px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}"+
+ "#cmap .cd h4{margin:0 0 4px;font:800 16px system-ui}#cmap .cd p{margin:0 0 10px;font:500 13px/1.4 system-ui;opacity:.9}#cmap .cd .rw{display:flex;gap:8px;flex-wrap:wrap}"+
+ "#cmap .cd button{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(232,197,71,.6);background:rgba(232,197,71,.18);color:#fff3d6;font:700 14px system-ui}#cmap .cd button.go{background:#e8c547;color:#2a1f38}"+
+ "#cmap .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3;background:rgba(36,26,54,.8);color:#fff3d6;border-radius:12px;padding:6px 12px;font:600 12px system-ui;pointer-events:none}";
+ document.head.appendChild(s)}
+
+/* ---------- the miniature city ---------- */
+function inWater(x,z,P){return (P.water||[]).some(w=>Math.abs(x-w[1])<w[3]/2&&Math.abs(z-w[2])<w[4]/2)}
+function build(){const rgk=G.rg||"lagos",P=MKTS.places();sc=new THREE.Scene();sc.background=new THREE.Color(0x9cc6e3);sc.fog=new THREE.Fog(0x9cc6e3,90,170);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a60,.85));const dl=new THREE.DirectionalLight(0xfff1d8,.75);dl.position.set(-30,60,25);sc.add(dl);
+ const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;sc.add(o);return o};
+ const box=(w,h,d,c,x,y,z,ry)=>add(new THREE.BoxGeometry(w,h,d),c.isMaterial?c:L(c),x,y+h/2,z,ry);
+ /* land, water with a sandy edge */
+ add(new THREE.BoxGeometry(W,1,D),L(LAND[rgk]||0xa8b97c),0,-.5,-4);
+ (P.water||[]).forEach(w=>{box(w[3]+1.2,.06,w[4]+1.2,0xe2d3a8,w[1],0,w[2]);box(w[3],.1,w[4],0x3d8fc6,w[1],.02,w[2])});
+ /* district patches (a slightly different tone each) */
+ const pal=[0xc9c1aa,0xbdb6a2,0xd3c7ad,0xc4b9a0,0xcfc6b6,0xbfb39a,0xd8cdb4];
+ (P.areas||[]).forEach((a,i)=>{const m=box(14,.03,11,pal[i%pal.length],a[1],.01,a[2]);m.material.transparent=true;m.material.opacity=.55});
+ /* roads: join every place and district to its nearest neighbours (roads over water read as bridges) */
+ const nodes=(P.areas||[]).map(a=>[a[1],a[2]]).concat(P.p.map(p=>[p[2],p[3]])),edges=new Set(),road=L(0x6b6862),line=L(0xf2e6b0);
+ nodes.forEach((n,i)=>{nodes.map((m,j)=>[j,Math.hypot(n[0]-m[0],n[1]-m[1])]).filter(e=>e[0]!==i).sort((a,b)=>a[1]-b[1]).slice(0,2).forEach(([j])=>edges.add(Math.min(i,j)+"-"+Math.max(i,j)))});
+ edges.forEach(k=>{const[i,j]=k.split("-").map(Number),a=nodes[i],b=nodes[j],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),ry=Math.atan2(dx,dz);
+  const wat=inWater((a[0]+b[0])/2,(a[1]+b[1])/2,P);box(.9,wat?.35:.05,l,wat?0x9a958c:road,(a[0]+b[0])/2,wat?.05:.04,(a[1]+b[1])/2,ry);if(!wat)box(.08,.06,l*.9,line,(a[0]+b[0])/2,.045,(a[1]+b[1])/2,ry)});
+ /* hundreds of little buildings and trees (two instanced meshes: cheap to draw) */
+ const near=(x,z)=>P.p.some(p=>Math.hypot(x-p[2],z-p[3])<3.2);
+ const spots=[];for(let n=0;spots.length<520&&n<6000;n++){const a=(P.areas||[])[n%(P.areas||[1]).length]||[0,0,0],x=a[1]+rnd(-9,9),z=a[2]+rnd(-7,7);if(Math.abs(x)>W/2-3||z<-D/2-1||z>D/2-7||inWater(x,z,P)||near(x,z))continue;spots.push([x,z])}
+ const bg=new THREE.BoxGeometry(1,1,1),bm=new THREE.MeshLambertMaterial({color:0xffffff}),IM=new THREE.InstancedMesh(bg,bm,spots.length),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),col=new THREE.Color();
+ const roofs=rgk==="kano"?[0xc98f63,0xd6a77a,0xb9805a,0xe0b98e]:[0xe8dcc8,0xc86b4a,0x9fb7c4,0xe3c58f,0xd9a35f,0xb4c49a,0xa8a0c9,0x8d8a83];
+ spots.forEach(([x,z],i)=>{const h=rgk==="kano"?rnd(.6,1.4):rnd(.6,Math.random()<.08?5:2.2),w=rnd(.8,1.6),d=rnd(.8,1.6);Q.setFromAxisAngle(Y,Math.round(rnd(0,3))*Math.PI/2);M4.compose(new THREE.Vector3(x,h/2,z),Q,new THREE.Vector3(w,h,d));IM.setMatrixAt(i,M4);IM.setColorAt(i,col.setHex(roofs[i%roofs.length]))});sc.add(IM);
+ const tr=[];for(let n=0;tr.length<260&&n<4000;n++){const x=rnd(-W/2+2,W/2-2),z=rnd(-D/2,D/2-8);if(inWater(x,z,P)||near(x,z))continue;tr.push([x,z])}
+ const TI=new THREE.InstancedMesh(new THREE.ConeGeometry(.45,1.3,6),L(rgk==="kano"?0x7c8f4a:0x3f7d3a),tr.length);tr.forEach(([x,z],i)=>{const s=rnd(.7,1.3);M4.compose(new THREE.Vector3(x,.65*s,z),Q.identity(),new THREE.Vector3(s,s,s));TI.setMatrixAt(i,M4)});sc.add(TI);
+ /* landmarks */
+ pins=[];P.p.forEach(p=>{/* each landmark is built around 0,0 in its own group, then placed and scaled down to fit the miniature */
+  const g=new THREE.Group(),sc0=sc;g.position.set(p[2],0,p[3]);if(p[1]!=="bridge")g.scale.setScalar(.6);sc0.add(g);
+  const add2=(gg,m,x,y,z,ry)=>{const o=new THREE.Mesh(gg,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;g.add(o);return o},box2=(w,h,d,c,x,y,z,ry)=>add2(new THREE.BoxGeometry(w,h,d),c.isMaterial?c:L(c),x,y+h/2,z,ry);
+  model(p[1],0,0,box2,add2,P,p[2],p[3]);pins.push({n:p[0],k:p[1],x:p[2],z:p[3],note:p[4],go:p[5]})});
+ (P.areas||[]).forEach(a=>pins.push({area:1,n:a[0],x:a[1],z:a[2]}));
+ /* home: the district that matches where you live, else the first one */
+ const ra=(typeof rg==="function"?rg().a:"")||"",ha=(P.areas||[]).find(a=>ra.toLowerCase().includes(a[0].toLowerCase().split(" ")[0]))||(P.areas||[])[0]||["",0,0];
+ home={n:"Your street",k:"home",x:ha[1]+2.5,z:ha[2]+2,note:"Where you live"+(ra?": "+ra:""),go:"home"};box(1.4,1.2,1.4,0x7e57c2,home.x,0,home.z);add(new THREE.ConeGeometry(1.15,.8,4),L(0x5e35b1),home.x,1.6,home.z,Math.PI/4);pins.push(home);
+ built=rgk}
+function model(k,x,z,box,add,P,ax,az){
+ switch(k){
+ case"market":for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++)box(1,.5,1,[0xe53935,0x1e88e5,0xfdd835,0x43a047,0xfb8c00][(i+j+9)%5],x+i*1.15,0,z+j*1.15);break;
+ case"bridge":{const w=(P.water||[]).find(w=>Math.abs(ax-w[1])<w[3]/2+2&&Math.abs(az-w[2])<w[4]/2+3);const l=w?w[4]+4:10,cz=w?w[2]-az:0;box(1.1,.25,l,0xb0aaa0,x,.55,cz);for(let t=-l/2+1;t<l/2;t+=2.2)box(.25,.6,.25,0x8d8780,x,0,cz+t);break}
+ case"theatre":add(new THREE.CylinderGeometry(2.2,2.4,1.1,18),L(0xe0e0e0),x,.55,z);add(new THREE.ConeGeometry(2.5,.7,18),L(0x8e3b46),x,1.45,z);break;
+ case"square":box(5,.05,4,0xe6dcc6,x,0,z);box(.12,2.4,.12,0x555555,x,0,z);box(.8,.5,.04,0x2e7d32,x+.45,2,z);break;
+ case"park":box(5,.05,4,0x6fbf4e,x,0,z);for(let i=0;i<6;i++)add(new THREE.SphereGeometry(.6,8,6),L(0x2e7d32),x+rnd(-2,2),.7,z+rnd(-1.5,1.5));break;
+ case"beach":box(6,.05,1.8,0xf1dfae,x,0,z);[0xe53935,0xfdd835,0x1e88e5].forEach((cl,i)=>{box(.08,1,.08,0x999999,x-2+i*2,0,z);add(new THREE.ConeGeometry(.6,.35,8),L(cl),x-2+i*2,1.05,z)});break;
+ case"stadium":{const r=add(new THREE.TorusGeometry(2.4,.55,6,22),L(0xd7d7d7),x,.5,z);r.rotation.x=Math.PI/2;r.scale.set(1,1.35,1);box(2.6,.04,3.6,0x4caf50,x,0,z);break}
+ case"uni":for(let i=0;i<4;i++)box(1.5,1+(i%2),1.1,0xd7ccc8,x+(i%2)*2-1,0,z+(i>>1)*1.8-.9);box(.7,3.4,.7,0xbcaaa4,x+2.2,0,z);break;
+ case"airport":box(9,.04,1.2,0x555555,x,0,z);box(3,.9,1.6,0xe0e0e0,x,0,z-2);box(1.8,.2,.4,0xffffff,x-2,.25,z);box(.4,.1,1.8,0xffffff,x-2,.3,z);break;
+ case"govt":box(3.2,1.3,2,0xfafafa,x,0,z);add(new THREE.SphereGeometry(.8,12,8,0,Math.PI*2,0,Math.PI/2),L(0x2e7d32),x,1.3,z);break;
+ case"industry":for(let i=0;i<3;i++)box(1.8,.9,1.4,0x90a4ae,x+i*2-2,0,z);box(.3,2.6,.3,0x6d4c41,x+2.6,0,z-1);break;
+ case"rock":{const m=add(new THREE.SphereGeometry(2.8,14,10),L(0x8a8178),x,0,z);m.scale.set(1.2,.9,1);break}
+ case"mosque":box(2.6,1.2,2.6,0xf5f5f5,x,0,z);add(new THREE.SphereGeometry(1,14,10,0,Math.PI*2,0,Math.PI/2),L(0xd4af37),x,1.2,z);[-1.5,1.5].forEach(d=>{box(.3,3,.3,0xf5f5f5,x+d,0,z-1.5);add(new THREE.ConeGeometry(.25,.6,8),L(0xd4af37),x+d,3.3,z-1.5)});break;
+ case"church":box(2.2,1.5,3,0xeeeeee,x,0,z);box(.8,3.2,.8,0xeeeeee,x,0,z-1.6);add(new THREE.ConeGeometry(.6,1.4,4),L(0x5c6bc0),x,3.9,z-1.6);break;
+ case"palace":box(5,.6,4,0xb5651d,x,0,z);box(2.6,1.4,1.8,0xc97a3a,x,0,z);box(.6,.5,.6,0x7c2d12,x-1,1.4,z);box(.6,.5,.6,0x7c2d12,x+1,1.4,z);break;
+ case"dye":for(let i=0;i<6;i++)add(new THREE.CylinderGeometry(.35,.35,.08,12),L(i%2?0x1a237e:0x283593),x+(i%3)*.9-.9,.05,z+(i>>2?.9:-.2));break;
+ case"museum":box(2.8,1.2,2,0xd7c4a3,x,0,z);for(let i=0;i<4;i++)box(.18,1.2,.18,0xf5f5f5,x-1.1+i*.73,0,z+1.1);break;
+ case"wall":box(7,.9,.6,0xb5651d,x,0,z);box(1.2,1.4,.8,0x8d4a18,x,0,z);break;
+ case"mall":box(3.6,1.3,2.6,0xeceff1,x,0,z);box(3.62,.3,2.62,0xe53935,x,1,z);break;
+ case"tower":box(1.2,5.5,1.2,0xcfd8dc,x,0,z);break;
+ case"hall":box(3,1.4,2,0xe0d2b4,x,0,z);for(let i=0;i<5;i++)box(.16,1.4,.16,0xffffff,x-1.2+i*.6,0,z+1.05);break;
+ case"junction":{const r=add(new THREE.TorusGeometry(1.6,.3,6,20),L(0x6b6862),x,.05,z);r.rotation.x=Math.PI/2;break}
+ default:box(1.5,1.5,1.5,0xcccccc,x,0,z)}}
+
+/* ---------- labels, camera, gestures ---------- */
+function labels(){lab.innerHTML=pins.map((p,i)=>p.area?'<div class="ar" data-i="'+i+'">'+p.n+"</div>":'<div class="pin'+(p.k==="home"?" me":p.go==="market"?" mk":"")+'" data-i="'+i+'">'+(p.k==="home"?"📍":ICON[p.k]||"📌")+" "+p.n+"</div>").join("");
+ lab.querySelectorAll(".pin").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();pick(pins[+el.dataset.i])}))}
+const V=new THREE.Vector3();
+function place(){const w=ov.clientWidth,h=ov.clientHeight,zoomed=dist<34,far=dist>60;
+ lab.childNodes.forEach(el=>{const p=pins[+el.dataset.i];V.set(p.x,p.area?.2:p.k==="home"?2.6:2.2,p.z).project(camM);const vis=V.z<1&&Math.abs(V.x)<1.1&&Math.abs(V.y)<1.1&&(!p.area||dist>20)&&(!far||p.area||p.k==="home"||p.go==="market"||["stadium","airport","uni","bridge","palace","rock","mosque","tower"].includes(p.k));
+  el.style.display=vis?"block":"none";if(!vis)return;el.style.left=((V.x+1)/2*w)+"px";el.style.top=((1-V.y)/2*h)+"px";
+  if(!p.area){const imp=p.k==="home"||p.go==="market";el.style.opacity=zoomed||imp||dist<52?"1":".85";el.style.fontSize=(zoomed?12:10.5)+"px";el.style.zIndex=imp?3:1}})}
+function camSet(){const cy=Math.sin(pitch)*dist,cr=Math.cos(pitch)*dist;camM.position.set(tgt.x+Math.sin(yaw0)*cr,cy,tgt.z+Math.cos(yaw0)*cr);camM.lookAt(tgt.x,0,tgt.z)}
+function frame(){raf=requestAnimationFrame(frame);camSet();R2.render(sc,camM);place()}
+function resize(){const w=ov.clientWidth,h=ov.clientHeight;R2.setSize(w,h,false);camM.aspect=w/h;camM.updateProjectionMatrix()}
+function gestures(){const pts=new Map();let last=null,moved=0;
+ const pan=(dx,dy)=>{const k=dist/ov.clientHeight*1.15,c=Math.cos(yaw0),s=Math.sin(yaw0);tgt.x-=(dx*c+dy*s*1.25)*k;tgt.z-=(-dx*s+dy*c*1.25)*k;tgt.x=Math.max(-W/2,Math.min(W/2,tgt.x));tgt.z=Math.max(-D/2-4,Math.min(D/2-4,tgt.z))};
+ cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;last=null});
+ cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId),dx=e.clientX-o.x,dy=e.clientY-o.y;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved+=Math.abs(dx)+Math.abs(dy);
+  if(pts.size===1)pan(dx,dy);else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),ang=Math.atan2(b.y-a.y,b.x-a.x);if(last){dist=Math.max(14,Math.min(110,dist*last.d/d));yaw0+=ang-last.a}last={d,a:ang}}});
+ const up=e=>{pts.delete(e.pointerId);last=null;if(pts.size===0&&moved<8){card.style.display="none";sel=null;lab.querySelectorAll(".pin.sel").forEach(x=>x.classList.remove("sel"))}};
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+ cv.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(14,Math.min(110,dist*(e.deltaY>0?1.1:.9)))},{passive:false})}
+
+/* ---------- tapping a place ---------- */
+function pick(p){sel=p;lab.querySelectorAll(".pin").forEach(el=>el.classList.toggle("sel",pins[+el.dataset.i]===p));tgt.x=p.x;tgt.z=p.z+2;
+ const here=(p.k==="home"&&MODE!=="island")||(p.go==="market"&&MODE==="island");let go="";
+ if(here)go='<button disabled>📍 You are here</button>';
+ else if(p.go==="market")go='<button class="go" data-a="mkt">🚌 Go there by bus</button>';
+ else if(p.go==="home")go=MODE==="island"?'<button class="go" data-a="mkt">🚌 Ride home</button>':'<button class="go" data-a="home">🏠 Go to your street</button>';
+ else go='<button disabled>Not open to visit yet</button>';
+ card.innerHTML="<h4>"+(p.k==="home"?"📍":ICON[p.k]||"📌")+" "+p.n+"</h4><p>"+p.note+(p.go?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p><div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
+ card.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="x"){card.style.display="none";return}
+  close();if(a==="mkt"){if(typeof TRANS!=="undefined"){if(MODE==="island"){cur={fn:TRANS.stopView};draw()}else TRANS.offer("island")}}
+  else if(a==="home"){if(MODE!=="out"&&MODE!=="island"&&typeof exitInt==="function")exitInt()}})}
+
+function open(){if(on)return;if(typeof ACTV!=="undefined"&&ACTV){toast("Finish what you're doing first.");return}if(typeof MKTS==="undefined")return;
+ if(!ov){css();ov=document.createElement("div");ov.id="cmap";ov.innerHTML='<canvas></canvas><div class="lb"></div><div class="tb"><div class="tt"></div><button class="bt" data-a="turn" aria-label="Turn the map">⟲</button><button class="bt" data-a="list" aria-label="Places list">📋</button><button class="bt" data-a="x" aria-label="Close map">✕</button></div><div class="cd"></div><div class="hint">Drag to move · pinch to zoom · tap a place</div>';
+  document.body.appendChild(ov);cv=ov.querySelector("canvas");lab=ov.querySelector(".lb");card=ov.querySelector(".cd");gestures();
+  ov.querySelector(".tb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;if(a==="x")close();else if(a==="turn")yaw0+=Math.PI/4;else if(a==="list"){close();if(typeof MAP!=="undefined"&&MAP.open)MAP.open()}});
+  addEventListener("resize",()=>{if(on)resize()})}
+ ov.style.display="block";on=true;
+ if(!R2){R2=new THREE.WebGLRenderer({canvas:cv,antialias:true});R2.setPixelRatio(Math.min(2,devicePixelRatio||1));camM=new THREE.PerspectiveCamera(38,1,.5,400)}
+ if(built!==(G.rg||"lagos"))build();
+ ov.querySelector(".tt").innerHTML="🗺️ "+(typeof rg==="function"?rg().n:"City")+"<small>"+MKTS.cur().mk+" and "+(pins.filter(p=>!p.area&&p.k!=="home").length-1)+" more places</small>";
+ labels();card.style.display="none";const hp=MODE==="island"?pins.find(p=>p.go==="market"):home;{const A=MKTS.places().areas||[[0,0,0]],cx=A.reduce((t,a)=>t+a[1],0)/A.length,cz=A.reduce((t,a)=>t+a[2],0)/A.length;tgt={x:(cx+hp.x)/2,z:(cz+hp.z)/2-2}}dist=86;yaw0=0;resize();
+ const hn=ov.querySelector(".hint");hn.style.display="block";setTimeout(()=>{hn.style.display="none"},3500);
+ cancelAnimationFrame(raf);frame()}
+function close(){if(!on)return;on=false;ov.style.display="none";cancelAnimationFrame(raf)}
+return{open,close,get on(){return on},get pins(){return pins}}})();

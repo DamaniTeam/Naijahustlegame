@@ -118,7 +118,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="crowd.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script>
+<script src="crowd.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
@@ -630,7 +630,7 @@ ACT.hub=hubView;ACT.hubOffice=hubOffice;ACT.people=()=>SOC.peopleView();
 function openLife(){if(G.sel||G.end||QZ||MG||RS.st)return;if(cur&&cur.pop)return;cur={k:"life"};G.pm="";G.cf=0;draw()}
 let lastH="",lastG="";
 function hud(){if(G.sel)return;document.getElementById("dy").textContent=(G.nm?G.nm.split(" ")[0]+" · ":"")+"Age "+age()+" · Day "+day()+" · "+clock();document.getElementById("cs").textContent=money(G.cash);
- const bk=MODE==="super"?bkLines():null,g="<b>"+status()+"</b> · 📍 "+(MODE==="out"?rg().a:MODE==="island"?"Lagos Island · CMS":"Inside "+(B.find(x=>x.k===MODE)||{n:"💇🏾 the salon"}).n.replace(/^\S+ /,""))+(bk&&bk.length?" · 🧺 "+cntOf(bk)+" items, "+money(totOf(bk)):"")+"<br>🎯 "+goal();if(g!==lastG){lastG=g;document.getElementById("gl").innerHTML=LANG.tr(g)}
+ const bk=MODE==="super"?bkLines():null,g="<b>"+status()+"</b> · 📍 "+(MODE==="out"?rg().a:MODE==="island"?(typeof MKTS!=="undefined"?MKTS.cur().dist+" · "+MKTS.cur().mk:"Lagos Island · CMS"):"Inside "+(B.find(x=>x.k===MODE)||{n:"💇🏾 the salon"}).n.replace(/^\S+ /,""))+(bk&&bk.length?" · 🧺 "+cntOf(bk)+" items, "+money(totOf(bk)):"")+"<br>🎯 "+goal();if(g!==lastG){lastG=g;document.getElementById("gl").innerHTML=LANG.tr(g)}
  const s=[["Energy",G.fd,1],["Thirst",G.th==null?80:G.th,1],["Sleep",G.en,1],["Mood",G.mo,1],["Stress",G.st,2],["Health",G.hp,1],["Hygiene",G.hy==null?70:G.hy,3],["Bladder",G.bl==null?80:G.bl,1],["House",typeof HOUSE!=="undefined"?HOUSE.meter():80,1],["Smarts",G.sm,0],["Rep",G.rep,0],["Family",G.fam,0]],x=s.map(v=>{const g=v[2]===2?100-v[1]:v[1],c=v[2]===3?(g<25?"lo":g<45?"or":g<65?"md":""):v[2]?(g<30?"lo":g<55?"md":""):"";return "<div>"+v[0]+'<div class="b"><i'+(c?' class="'+c+'"':"")+' style="width:'+Math.round(v[1])+'%"></i></div></div>'}).join("");
  const x2=x+'<button class="stb" onclick="statsToggle()">'+(G.smin?"▴ More":"▾ Less")+'</button>';if(x2!==lastH){lastH=x2;const hd=document.getElementById("hud");hd.innerHTML=x2;hd.classList.toggle("min",!!G.smin)}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({G,P}))}catch(e){}}
@@ -1615,7 +1615,7 @@ let near=null;const mvl=Math.hypot(vx,vy)||1;if(!TB)B.forEach(b=>{const dd=Math.
 let actK=null;const actB=document.getElementById("act");
 actB.onclick=()=>{if(!NEAR||cur||ACTV)return;if(NEAR.opt){const o=NEAR.opt;showOpts(o.title,typeof o.items==="function"?o.items():o.items,o.tg);return}if(NEAR.stand){standUp();return}if(NEAR.sit&&MODE!=="out")sitDown(NEAR);if(NEAR.f){cur={fn:NEAR.f};G.pm="";T=null;TI=null;TP=null;draw();hud()}};
 function actUpd(){const v=NEAR&&!cur&&!G.sel&&!G.end&&!G.ph?NEAR:null,k=v?v.i+v.n:null;if(k!==actK){actK=k;actB.style.display=v?"block":"none";if(v)actB.textContent="👆 "+v.i+" "+v.n}}
-function loop(ts){if(PAUSED||(typeof WARD!=="undefined"&&WARD.on)){last=ts;requestAnimationFrame(loop);return}const dt=Math.min(.05,(ts-last)/1000||0);last=ts;MOVE.setDt(dt||1/60);if(typeof TRANS!=="undefined")TRANS.frame(dt||1/60);const now=performance.now();
+function loop(ts){if(PAUSED||(typeof WARD!=="undefined"&&WARD.on)||(typeof CMAP!=="undefined"&&CMAP.on)){last=ts;requestAnimationFrame(loop);return}const dt=Math.min(.05,(ts-last)/1000||0);last=ts;MOVE.setDt(dt||1/60);if(typeof TRANS!=="undefined")TRANS.frame(dt||1/60);const now=performance.now();
 if(MG&&MG.on){mgTick(now);PI.f+=dt*16;P.f+=dt*16;PI.mv=1}
 if(!cur&&!G.sel&&!G.ph&&!G.end){
 G.t+=dt*CLK;/* all needs, mood, stress and health over time now live in needs.js (NEEDS.tick, by game time) */if(typeof NEEDS!=="undefined")NEEDS.tick();healthWarn();

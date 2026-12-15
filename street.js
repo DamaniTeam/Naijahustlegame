@@ -121,7 +121,7 @@ function traffic(dt){if(!active)return false;const ls=lc(),h=hr(),night=h<5.5||h
   v.mesh.visible=v.act}
  hornCD-=dt;shoutCD-=dt;
  /* Lagos: people honk when stuck at red, and at random */
- if(aud&&hornCD<=0&&Math.random()<dt*cfg().sound.horn*(red?.9:.35)){const q=VEH.filter(v=>v.act);if(q.length){aud.horn(pick(q),0);hornCD=rn(.8,2.5)}}
+ if(aud&&cfg()&&hornCD<=0&&Math.random()<dt*cfg().sound.horn*(red?.9:.35)){const q=VEH.filter(v=>v.act);if(q.length){aud.horn(pick(q),0);hornCD=rn(.8,2.5)}}
  return true}
 function respawn(v,night){let back=v.d>0?-60:W+60;for(const q of VEH)if(q!==v&&q.ln===v.ln&&q.act)back=v.d>0?Math.min(back,q.x-q.L/2):Math.max(back,q.x+q.L/2);
  v.x=back-v.d*(v.L/2+rn(20,80));v.cs=v.sp*.9;v.done=Math.random()<.3;v.called=0;v.dw=0;v.y=v.y0;v.act=!(night&&Math.random()<.5)}

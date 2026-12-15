@@ -47,8 +47,10 @@ const DIST={
  island:{n:"Lagos Island",sub:"CMS · Balogun Market",nb:["yaba","surulere","ikoyi","vi","apapa"],toIsland:0,traffic:1.3,scene:"island",enabled:1}};
 const AREA2D={family:"mushin",ikorodu:"ikorodu",yaba:"yaba",surulere:"surulere",ikeja:"ikeja",lekki:"lekki1",ikoyi:"ikoyi"};
 function homeD(){return AREA2D[G.area]||"yaba"}
-function homeName(){return DIST[homeD()].n}
+function homeName(){return lagos()?DIST[homeD()].n:(typeof rg==="function"?rg().a:"home")}
 const lagos=()=>(G.rg||"lagos")==="lagos";
+/* this city's market trip (markets.js): name, district, bus stop, route */
+const CT=()=>typeof MKTS!=="undefined"?MKTS.cur():{mk:"Balogun Market",dist:"Lagos Island",stop:"CMS",km:9,via:["Ojuelegba","Costain","Third Mainland Bridge","Obalende"],jam:"Third Mainland Bridge",rain:"Ojuelegba",near:"Ojuelegba",call:[["CMS!","CMS!"]]};
 /* ---------- fares and times ---------- */
 function trafficMult(h){for(const r of CFG.rush)if(h>=r[0]&&h<r[1])return r[2];const n=CFG.night;if(h>=n.from||h<n.to)return n.mult;return 1}
 function quote(vt,km){const v=CFG.veh[vt],h=hr(),tm=trafficMult(h)*DIST[homeD()].traffic,fuelF=1+(CFG.fuel-1)*v.fuelShare,rush=tm>1.4?1.25:1;
@@ -61,23 +63,22 @@ function charge(q){const v=CFG.veh[q.vt];if(v.cash){if(G.cash<q.fare)return fals
 /* ---------- trip state ---------- */
 let TRIP=null;
 const busy=()=>{if(!TRIP&&G.trip&&!G.trip.done)resume();return !!TRIP};
-function km(dest){return dest==="island"?DIST[homeD()].toIsland:DIST[homeD()].toIsland}
+function km(dest){return lagos()?DIST[homeD()].toIsland:CT().km}
 /* bus stop menu */
-function stopView(){const here=MODE==="island"?"island":"home",dest=here==="home"?"island":"home",k=km(dest),dn=dest==="island"?"Lagos Island (CMS · Balogun Market)":homeName()+" (home)";
- if(!lagos())return{t:"🚏 Bus stop",d:"Only Lagos districts are connected so far. Other cities come next.",o:[["OK","",()=>{cur=null;return ""}]]};
+function stopView(){const here=MODE==="island"?"island":"home",dest=here==="home"?"island":"home",k=km(dest),dn=dest==="island"?CT().dist+" ("+CT().stop+" · "+CT().mk+")":homeName()+" (home)";
  const qs=["danfo","taxi"].map(vt=>quote(vt,k)),l=[];
  qs.forEach(q=>{const v=CFG.veh[q.vt],ok=q.open&&payable(q);
-  l.push([v.i+" "+v.n+" to "+(dest==="island"?"CMS":homeName())+" · "+fmt(q.fare),(q.open?"Wait about "+q.wait+" min · ride about "+q.ride+" min"+(q.tm>1.4?" · rush hour":"")+(v.cash?" · cash only":" · cash or transfer"):(q.vt==="danfo"&&CFG.strike?"Danfo drivers are on strike today":"No "+v.n.toLowerCase()+" at this hour"))+(q.open&&!payable(q)?" · you can't afford it":""),()=>{cur=null;draw();start(dest,q);return null},!ok])});
+  l.push([v.i+" "+v.n+" to "+(dest==="island"?CT().stop:homeName())+" · "+fmt(q.fare),(q.open?"Wait about "+q.wait+" min · ride about "+q.ride+" min"+(q.tm>1.4?" · rush hour":"")+(v.cash?" · cash only":" · cash or transfer"):(q.vt==="danfo"&&CFG.strike?"Danfo drivers are on strike today":"No "+v.n.toLowerCase()+" at this hour"))+(q.open&&!payable(q)?" · you can't afford it":""),()=>{cur=null;draw();start(dest,q);return null},!ok])});
  l.push(["🛺 Keke","Not allowed on the bridges and highways to the Island",null,true]);
  l.push(["🏍️ Okada","Banned in this part of Lagos since 2022",null,true]);
  if(!qs.some(q=>q.open&&payable(q)))l.push(["💡 Can't afford it?",(G.bank&&G.bank.acct&&G.bank.bal>0?"Withdraw cash at the bank or ATM. ":"")+"Or work and come back later.",null,true]);
  l.push(["🚶 Not now","Postpone the journey",()=>{cur=null;return ""}]);
  const other=Object.keys(DIST).filter(d=>!DIST[d].enabled&&d!==homeD()).slice(0,6).map(d=>DIST[d].n).join(", ");
- return{t:"🚏 "+(here==="home"?homeName()+" bus stop":"CMS bus stop"),d:"Going to <b>"+dn+"</b>, about "+k+" km.<br><small>Coming later: "+other+".</small>",o:l}}
+ return{t:"🚏 "+(here==="home"?homeName()+" bus stop":CT().stop+" bus stop"),d:"Going to <b>"+dn+"</b>, about "+k+" km."+(lagos()?"<br><small>Coming later: "+other+".</small>":""),o:l}}
 /* map: picking a far place opens this */
-function offer(dest){if(!lagos())return false;if(busy())return true;
+function offer(dest){if(busy())return true;if(typeof INT!=="undefined"&&INT.island&&INT.island.city!==(G.rg||"lagos")&&MODE!=="island")delete INT.island;
  if(MODE==="island"){cur={fn:stopView};draw();return true}
- cur={fn:()=>({t:"🚌 Lagos Island is far",d:"Balogun Market is on Lagos Island, about "+km("island")+" km away. You can't walk there.<br>Go to the 🚏 bus stop on your street and take a danfo or a taxi.",
+ cur={fn:()=>({t:"🚌 "+CT().dist+" is far",d:CT().mk+" is in "+CT().dist+", about "+km("island")+" km away. You can't walk there.<br>Go to the 🚏 bus stop on your street and take a danfo or a taxi.",
   o:[["🚶 Walk to the bus stop","Then choose your ride",()=>{cur=null;draw();if(MODE!=="out")exitInt();goStop();return null}],["Not now","",()=>{cur=null;return ""}]]})};draw();return true}
 const STOP={x:308,y:302},BOARD={x:301,y:294},STOPX=318,STOPY=281;
 /* walk to the bus stop: follows the path, waits at the zebra crossing for the green man, and opens the stop menu on arrival */
@@ -112,7 +113,7 @@ function start(dest,q){if(TRIP)return;if(!q.open){toast("No ride at this hour.")
  if(typeof closeOpts==="function")closeOpts();cur=null;draw();
  if(TRIP.side==="out"){TRIP.veh=streetVeh(q.vt,spawnX());TRIP.veh.cs=45;TRIP.target={x:BOARD.x,y:BOARD.y}}
  else{const I=INT.island;TRIP.veh=islandVeh(q.vt,ISTOP.x0);TRIP.target={x:ISTOP.bx,z:ISTOP.bz}}
- TRIP.wait=q.wait;toast(CFG.veh[q.vt].i+" "+(q.vt==="danfo"?"Waiting for a danfo going "+(dest==="island"?"CMS":homeName())+"…":"Taxi on the way…"))}
+ TRIP.wait=q.wait;toast(CFG.veh[q.vt].i+" "+(q.vt==="danfo"?"Waiting for a danfo going "+(dest==="island"?CT().stop:homeName())+"…":"Taxi on the way…"))}
 /* ---------- island scene vehicle (simple, no traffic) ---------- */
 const ISTOP={x:9,bx:9.6,bz:-8.7,lane:-11.6,ox:9.4,oz:-7.9,x0:-30,x1:30};
 function islandVeh(vt,x){const m=mkVeh(vt,INT.island.sc);m.mesh.position.set(x,0,ISTOP.lane);m.mesh.rotation.y=0;return Object.assign(m,{x,cs:6})}
@@ -122,14 +123,15 @@ function tick(dt,vx,vy){if(!TRIP)return false;if((vx||vy)&&!TRIP.paid&&(TRIP.ph=
  if(T0.side==="out")outTick(T0,dt);else inTick(T0,dt);if(typeof hud==="function"&&Math.random()<.05)hud();return true}
 function walkTo(px,pz,tx,tz,sp,dt){const dx=tx-px,dz=tz-pz,d=Math.hypot(dx,dz);if(d<.04)return{x:tx,z:tz,done:1};const s=Math.min(d,sp*dt);return{x:px+dx/d*s,z:pz+dz/d*s,done:d<=s+1e-4}}
 function convo(v,lines){if(sayCD>0)return;sayCD=3.2;const who={g:{position:v.mesh.position.clone()}},b=bubble(who,TT(lines));b.until=performance.now()+2800;b.yo=2.3}
-const CALL_OUT=[["CMS! CMS! Enter with your change o!","CMS! CMS! Get in, have your change ready!"],["Obalende, CMS! Wole wole!","Obalende, CMS! Get in, get in!"],["CMS! One chance remain!","CMS! One seat left!"]];
-const CALL_IN=()=>[[homeName()+"! "+homeName()+"! Enter with your change!",homeName()+"! "+homeName()+"! Get in, have your change ready!"],["Ojuelegba, "+homeName()+"! Wole!","Ojuelegba, "+homeName()+"! Get in!"]];
+const CALL_OUT_L=[["CMS! CMS! Enter with your change o!","CMS! CMS! Get in, have your change ready!"],["Obalende, CMS! Wole wole!","Obalende, CMS! Get in, get in!"],["CMS! One chance remain!","CMS! One seat left!"]];
+const callOut=()=>lagos()?CALL_OUT_L:CT().call;
+const CALL_IN=()=>[[homeName()+"! "+homeName()+"! Enter with your change!",homeName()+"! "+homeName()+"! Get in, have your change ready!"],[CT().near+", "+homeName()+"! Wole!",CT().near+", "+homeName()+"! Get in!"]];
 /* street side: board at your stop, or get off when you come home */
 function outTick(A,dt){const v=A.veh;
  if(A.ph==="walk"||A.ph==="wait"){/* walk to the kerb, face the road, wait */
   if(A.ph==="walk"){const w=walkTo(P.x,P.y,A.target.x,A.target.y,24,dt);P.mv=!w.done;P.f+=dt*9;P.x=w.x;P.y=w.z;if(w.done)A.ph="wait"}
   driveStreet(v,dt,STOPX);if(v.x+v.L/2>STOPX-3&&v.cs<2){A.ph="dwell";A.t=0}
-  if(A.ph==="wait"&&v.x>-20&&sayCD<=0&&A.q.vt==="danfo")convo(v,CALL_OUT[calls++%CALL_OUT.length]);return}
+  if(A.ph==="wait"&&v.x>-20&&sayCD<=0&&A.q.vt==="danfo")convo(v,callOut()[calls++%callOut().length]);return}
  if(A.ph==="dwell"){/* the danfo waits to fill up a little; people at the stop get in */
   if(!A.boarded&&STREET.board&&A.q.vt==="danfo"){A.boarded=1;try{STREET.board(v)}catch(e){}}
   if(A.t>(A.q.vt==="danfo"?1.6:.6)){A.ph="toDoor";A.t=0}return}
@@ -165,7 +167,7 @@ function inTick(A,dt){const v=A.veh;
  if(A.ph==="depart"){v.cs=Math.min(10,v.cs+dt*3);v.mesh.position.x+=v.cs*dt;const s=seatW(v);PI.x=s.x;PI.z=s.z;if(v.mesh.position.x>ISTOP.x1){v.mesh.parent&&v.mesh.parent.remove(v.mesh);A.veh=null;journey(A)}return}
  if(A.ph==="arrived"){if(A.t>.8){A.ph="out";A.t=0}return}
  if(A.ph==="out"){A.sw=Math.max(0,1-A.t/.6);if(A.t>.65){const d=doorW(v,.45);PI.x=d.x;PI.z=d.z;A.ph="off";A.t=0}return}
- if(A.ph==="off"){const w=walkTo(PI.x,PI.z,ISTOP.ox,ISTOP.oz,1.6,dt);PI.x=w.x;PI.z=w.z;PI.mv=!w.done;PI.f+=dt*9;if(w.done){finish("📍 Lagos Island · CMS. Balogun Market is through the yellow arch.")}}}
+ if(A.ph==="off"){const w=walkTo(PI.x,PI.z,ISTOP.ox,ISTOP.oz,1.6,dt);PI.x=w.x;PI.z=w.z;PI.mv=!w.done;PI.f+=dt*9;if(w.done){finish("📍 "+CT().dist+" · "+CT().stop+". "+CT().mk+" is through the arch.")}}}
 /* see-through body while you're inside, so you can see yourself sitting */
 function seeThrough(v,on){if(!v||!v.mesh)return;const m=v.mesh;if(on&&!m.userData.m0){m.userData.m0=m.material;const c=(Array.isArray(m.material)?m.material:[m.material]).map(x=>{const y=x.clone();y.transparent=true;y.opacity=.38;y.depthWrite=false;return y});m.material=Array.isArray(m.material)?c:c[0]}
  else if(!on&&m.userData.m0){m.material=m.userData.m0;m.userData.m0=null}}
@@ -177,9 +179,9 @@ function pose(){if(!TRIP)return false;const A=TRIP,v=A.veh;const by=MODE==="out"
  if(MODE==="out")animW(pl,X(P.x),Z(P.y),P.f,P.mv,0,null,by);else animW(pl,PI.x,PI.z,PI.f,PI.mv,0,null);return true}
 /* ---------- the journey: a short animated route you can watch or skip ---------- */
 function journey(A){A.ph="journey";A.jt=0;A.dur=7;const q=A.q,cfgV=CFG.veh[q.vt];let extra=0,st=0;const ev=[];
- CFG.events.forEach(e=>{if(e[5]&&e[5]!==q.vt)return;let ch=e[1];if(e[0]==="jam")ch*=q.tm>1.4?2:1;if(e[0]==="rain")ch=CFG.rain;if(Math.random()<ch&&ev.length<2){const m=Math.round(e[2][0]+Math.random()*(e[2][1]-e[2][0]));extra+=m;st+=e[3];ev.push({id:e[0],m,line:TT(e[4])})}});
+ CFG.events.forEach(e=>{if(e[5]&&e[5]!==q.vt)return;let ch=e[1];if(e[0]==="jam")ch*=q.tm>1.4?2:1;if(e[0]==="rain")ch=CFG.rain;if(Math.random()<ch&&ev.length<2){const m=Math.round(e[2][0]+Math.random()*(e[2][1]-e[2][0]));extra+=m;st+=e[3];ev.push({id:e[0],m,line:TT(e[4]).replace(/Third Mainland Bridge/g,CT().jam).replace(/Ojuelegba/g,CT().rain)})}});
  A.mins=q.ride+extra;A.evs=ev;A.st=st;
- const from=A.side==="out"?homeName():"CMS",to=A.dest==="island"?"CMS":homeName(),via=A.dest==="island"?["Ojuelegba","Costain","Third Mainland Bridge","Obalende"]:["Obalende","Third Mainland Bridge","Costain","Ojuelegba"];
+ const from=A.side==="out"?homeName():CT().stop,to=A.dest==="island"?CT().stop:homeName(),via=A.dest==="island"?CT().via.slice():CT().via.slice().reverse();
  A.view={from,to,via};cur={fn:jView};draw()}
 function jView(){const A=TRIP;if(!A||A.ph!=="journey")return{t:"",d:"",o:[]};const v=CFG.veh[A.q.vt],k=Math.min(1,A.jt/A.dur);
  const stops=[A.view.from].concat(A.view.via,[A.view.to]);
@@ -200,7 +202,7 @@ function applyOnce(A){if(G.trip&&G.trip.applied)return;const v=CFG.veh[A.q.vt],m
  if(typeof save==="function")save()}
 function arrive(A){applyOnce(A);cur=null;draw();
  if(A.dest==="island"){enterInt("island");const v=islandVeh(A.q.vt,ISTOP.x);v.cs=0;A.veh=v;A.side="in";A.ph="arrived";A.t=0;yaw=Math.PI;
-  toast("📍 Lagos Island · "+A.mins+" min ride")}
+  toast("📍 "+CT().dist+" · "+A.mins+" min ride")}
  else{exitInt();const v=streetVeh(A.q.vt,STOPX-30);v.y=STOPY;v.cs=0;A.veh=v;A.side="out";A.ph="arrived";A.t=0;yaw=Math.PI*.38;toast("📍 "+homeName()+" · "+A.mins+" min ride")}}
 function finish(msg){const A=TRIP;if(!A)return;seeThrough(A.veh,false);if(A.veh){if(A.side==="out"){A.veh.cs=0;LEAVERS.push(A.veh)}else{A.veh.cs=0;ILEAVERS.push(A.veh)}}
  TRIP=null;if(G.trip)G.trip.done=1;G.trip=null;P.mv=0;PI.mv=0;if(msg)toast(msg);if(typeof hud==="function")hud();if(typeof save==="function")save()}
@@ -316,7 +318,7 @@ function buildIslandOld(){const sc=new THREE.Scene();sc.background=new THREE.Col
  I.spot("CMS bus stop","🚏",sx,-2.3,()=>stopView(),1.5);
  return I}
 /* ---------- what the map shows while you're on the Island ---------- */
-function awayView(){return{t:"🗺️ Lagos Island",d:"You are at CMS, near Balogun Market. Your street in "+homeName()+" is about "+km("home")+" km away.<br>Take a danfo or a taxi from the 🚏 CMS bus stop to go back.",
+function awayView(){return{t:"🗺️ "+CT().dist,d:"You are at "+CT().stop+", near "+CT().mk+". Your street in "+homeName()+" is about "+km("home")+" km away.<br>Take a danfo or a taxi from the 🚏 "+CT().stop+" bus stop to go back.",
  o:[["🚏 Go to the bus stop","",()=>{cur={fn:stopView};return ""}],["Close","",()=>{cur=null;return ""}]]}}
 function frame(dt){leaveTick(dt);goTick(dt);if(TRIP&&TRIP.ph==="journey")jTick(dt)}
 return{CFG,DIST,stopView,offer,start,tick,pose,busy,frame,cancel,buildIsland,awayView,homeName,homeD,quote,get trip(){return TRIP},STOP}})();

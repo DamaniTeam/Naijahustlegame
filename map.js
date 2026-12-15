@@ -3,7 +3,7 @@ const MAP=(()=>{
 const TT=p=>typeof SOC!=="undefined"?SOC.t(p):p[1];
 const nm=v=>"₦"+Math.round(v).toLocaleString("en-NG");
 const BIG={lagos:["Balogun Market","Lagos Island"],abuja:["Wuse Market","Wuse"],ph:["Mile 1 Market","Diobu"],kano:["Kurmi Market","Kano old city"],enugu:["Ogbete Main Market","Ogbete"],ibadan:["Dugbe Market","Dugbe"]};
-const big=()=>BIG[G.rg]||BIG.lagos;
+const big=()=>{if(typeof MKTS!=="undefined"){const c=MKTS.cur();return[c.mk,c.dist]}return BIG[G.rg]||BIG.lagos};
 /* places across town: fare and minutes to get there */
 const AWAY=()=>[["bigmkt","🛍️",big()[0],big()[1]+" · fabrics, clothes, shoes at market prices",G.rg==="lagos"?1000:600,60],
  ["salon","💇🏾","Salon","Hair: braids, cornrows, locs, barbing, gele",300,15],

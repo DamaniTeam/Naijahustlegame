@@ -44,21 +44,26 @@ const SIGNS=[["Mama Titi Ankara Palace","Fabrics · Lace · Aso Ebi","#5b2a86","
  ["Oluwaseun Lace House","Swiss lace · George · Gele","#0f5132","#fef3c7"],["Ngozi Wrappers Ltd","Hollandis · Wax prints","#b45309","#fffbeb"],["Kola Electronics","Phones · Chargers · Fans","#111827","#facc15"],["Faith Provisions","Wholesale · Retail","#065f46","#ecfdf5"],
  ["Emeka & Sons Textiles","Since 1987","#1e3a8a","#fde047"],["Sister Joy Boutique","Gowns · Jumpsuits · Bags","#be185d","#fff1f2"],["Iya Ibeji Beads","Coral · Jewellery · Aso Oke","#92400e","#fef3c7"],["Uche Kiddies World","Children's wear","#0369a1","#e0f2fe"],
  ["Danladi Cosmetics","Creams · Perfumes · Hair","#701a75","#fdf4ff"],["Adunni Shoe Palace","Ladies' shoes · Slippers","#9a3412","#ffedd5"],["Kingdom Fabrics","Wholesale & retail","#4c1d95","#ede9fe"],["Bose Plastic & Kitchen","Buckets · Coolers · Pots","#047857","#d1fae5"]];
-let si=0;const nextSign=()=>SIGNS[(si++)%SIGNS.length];
+/* city theme (markets.js): Lagos uses the original Balogun look */
+const TH=()=>(typeof MKTS!=="undefined"?MKTS.cur():null)||{};
+let si=0;const nextSign=()=>{const L=TH().signs||SIGNS;return L[(si++)%L.length]};
 const PLASTER=["#c86b4a","#e3c58f","#9fb7c4","#e8dcc8","#c98f6b","#b4c49a","#d9a35f","#a8a0c9","#e6d2b5","#cf7f62"];
 
 function build(X){const C=mats();si=0;
- const sc=new THREE.Scene();sc.background=new THREE.Color(0xa9d3ee);sc.fog=new THREE.Fog(0xcfe3ee,55,120);
+ const sc=new THREE.Scene();sc.background=new THREE.Color(TH().sky||0xa9d3ee);sc.fog=new THREE.Fog(TH().fog||0xcfe3ee,55,120);
  const hl=new THREE.HemisphereLight(0xfff2dc,0x7a6a55,.75),dl=new THREE.DirectionalLight(0xfff0d2,.95);dl.position.set(-14,26,10);dl.target.position.set(0,0,2);dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);dl.shadow.bias=-.0006;dl.shadow.radius=3;
  Object.assign(dl.shadow.camera,{left:-30,right:30,top:28,bottom:-28,near:1,far:80});sc.add(hl,dl,dl.target);
- const I={k:"island",sc,w:44,d:36,sol:[],spots:[],npcs:[],exit:{x:999,z:999},spawn:{x:X.ISTOP.ox,z:X.ISTOP.oz},picks:[],tags:[],outdoor:1};
+ /* distant skyline per city: Enugu's green hills, Abuja's granite rocks */
+ {const T=TH();if(T.hills)[[-60,80,30,20],[-10,95,38,26],[50,85,32,18],[95,70,26,15]].forEach(([x,z,r,h])=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,10),new THREE.MeshLambertMaterial({color:0x5d8a4c}));m.position.set(x,h/2-1,z);sc.add(m)});
+  if(T.mk==="Wuse Market")[[-40,90,22,26],[35,95,16,18]].forEach(([x,z,r,h])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),new THREE.MeshLambertMaterial({color:0x8a8178}));m.scale.y=h/r;m.position.set(x,0,z);sc.add(m)})}
+ const I={k:"island",city:(typeof G!=="undefined"&&G.rg)||"lagos",sc,w:44,d:36,sol:[],spots:[],npcs:[],exit:{x:999,z:999},spawn:{x:X.ISTOP.ox,z:X.ISTOP.oz},picks:[],tags:[],outdoor:1};
  let CUR=null;const OCC=[];
  const add=(g,m,x,y,z,opt)=>{const o=new THREE.Mesh(g,m);if(CUR)CUR.push(o);o.position.set(x,y,z);if(opt&&opt.ry)o.rotation.y=opt.ry;o.castShadow=!(opt&&opt.noCast);o.receiveShadow=true;sc.add(o);return o};
  const box=(w,h,d,m,x,y,z,solid,opt)=>{const o=add(new THREE.BoxGeometry(w,h,d),m,x,y,z,opt);if(solid)I.sol.push([x-w/2,x+w/2,z-d/2,z+d/2]);return o};
  const plane=(w,h,m,x,y,z,ry,rx)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);if(CUR)CUR.push(o);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,0);o.receiveShadow=true;sc.add(o);return o};
- const ground=(x0,x1,z0,z1,t,y)=>{const w=x1-x0,d=z1-z0;const o=plane(w,d,M({map:rep(t,w/3,d/3)}),(x0+x1)/2,y||0,(z0+z1)/2,0,-Math.PI/2);o.castShadow=false;return o};
+ const ground=(x0,x1,z0,z1,t,y)=>{const w=x1-x0,d=z1-z0;const o=plane(w,d,M({map:rep(t,w/3,d/3),color:TH().dust&&t!==C.asph?0xf0c890:0xffffff}),(x0+x1)/2,y||0,(z0+z1)/2,0,-Math.PI/2);o.castShadow=false;return o};
  I.b=(w,h,d,c,x,y,z,solid)=>box(w,h,d,c&&c.isMaterial?c:M({color:c}),x,y,z,solid);
- I.npc=(look,x,z,ry,kind,solid)=>{const r=mkP(look,sc);r.g.position.set(x,0,z);r.g.rotation.y=ry||0;I.npcs.push({r,kind,ph:Math.random()*6,look,solid});if(solid!==0)I.sol.push([x-.3,x+.3,z-.3,z+.3]);return r};
+ I.npc=(look,x,z,ry,kind,solid)=>{if(TH().robes&&!look.fem)look=Object.assign({},look,{out:[2,3,3][(look.col||0)%3]});const r=mkP(look,sc);r.g.position.set(x,0,z);r.g.rotation.y=ry||0;I.npcs.push({r,kind,ph:Math.random()*6,look,solid});if(solid!==0)I.sol.push([x-.3,x+.3,z-.3,z+.3]);return r};
  I.spot=(n,i,x,z,f,r)=>{I.spots.push({n,i,x,z,f,r:r||1.1});I.tags.push(slab(i+" "+n,x,2.7,z,sc))};
 
  /* ---------- ground: road, kerb, drain, pavement, lanes ---------- */
@@ -78,12 +83,12 @@ function build(X){const C=mats();si=0;
  /* ---------- buildings: 2–4 storeys, open shopfronts on every lane side ---------- */
  const FL=3.0,G0=3.4,REC=1.5;
  function building(o){CUR=[];buildingIn(o);OCC.push({bb:new THREE.Box3(new THREE.Vector3(o.x0-.9,0,o.z0-.9),new THREE.Vector3(o.x1+.9,G0+FL*o.fl+2.2,o.z1+.9)),ms:CUR});CUR.forEach(m=>{m.userData.noFade=1});CUR=null}
- function buildingIn(o){const col=pick(PLASTER),H=G0+FL*o.fl,wm=M({map:winTex(col)}),pm=M({map:KIT.plasterTex(col)});
+ function buildingIn(o){const col=pick(TH().plaster||PLASTER),H=G0+FL*o.fl,wm=M({map:winTex(col)}),pm=M({map:KIT.plasterTex(col)});
   const fr=o.fronts;let mx0=o.x0,mx1=o.x1,mz0=o.z0,mz1=o.z1;if(fr.includes("W"))mx0+=REC;if(fr.includes("E"))mx1-=REC;if(fr.includes("N"))mz0+=REC;if(fr.includes("S"))mz1-=REC;
   /* main mass (solid) */
   box(mx1-mx0,H,mz1-mz0,pm,(mx0+mx1)/2,H/2,(mz0+mz1)/2,1);
   /* roof slab, parapet, black water tanks */
-  const rf=plane(o.x1-o.x0,o.z1-o.z0,M({map:rep(C.roof,(o.x1-o.x0)/4,(o.z1-o.z0)/4)}),(o.x0+o.x1)/2,H+.02,(o.z0+o.z1)/2,0,-Math.PI/2);rf.castShadow=false;
+  const rf=plane(o.x1-o.x0,o.z1-o.z0,M({map:rep(C.roof,(o.x1-o.x0)/4,(o.z1-o.z0)/4),color:TH().rust?0xc0703f:0xffffff}),(o.x0+o.x1)/2,H+.02,(o.z0+o.z1)/2,0,-Math.PI/2);rf.castShadow=false;
   [[o.x0,o.x1,o.z0,o.z0+.15],[o.x0,o.x1,o.z1-.15,o.z1],[o.x0,o.x0+.15,o.z0,o.z1],[o.x1-.15,o.x1,o.z0,o.z1]].forEach(([a,b,c,d])=>box(b-a,.6,d-c,pm,(a+b)/2,H+.3,(c+d)/2));
   for(let i=0;i<(o.fl>2?2:1);i++){const tx=R(o.x0+1.5,o.x1-1.5),tz=R(o.z0+1.5,o.z1-1.5);add(new THREE.CylinderGeometry(.55,.55,1.3,14),C.tank,tx,H+.95,tz);add(new THREE.CylinderGeometry(.12,.12,.25,8),C.tank,tx,H+1.7,tz)}
   if(Math.random()<.5){const d=add(new THREE.SphereGeometry(.45,12,8,0,Math.PI*2,0,Math.PI/2.2),C.metal,R(o.x0+1,o.x1-1),H+.7,R(o.z0+1,o.z1-1));d.rotation.x=-.9}
@@ -129,12 +134,12 @@ function build(X){const C=mats();si=0;
  B.forEach(building);
  /* the lane ends at a wholesale block; cross lane ends with buildings too (visual) */
  building({x0:-6,x1:6,z0:18,z1:24,fl:3,fronts:["N"]});
- [[-30,-22,-6.2,24],[22,30,-6.2,24]].forEach(([a,b,c,d])=>{const col=pick(PLASTER);CUR=[];box(b-a,10,d-c,M({map:rep(winTex(col),(d-c)/2.6,3)}),(a+b)/2,5,(c+d)/2,1);OCC.push({bb:new THREE.Box3(new THREE.Vector3(a,0,c),new THREE.Vector3(b,10,d)),ms:CUR});CUR=null});
+ [[-30,-22,-6.2,24],[22,30,-6.2,24]].forEach(([a,b,c,d])=>{const col=pick(TH().plaster||PLASTER);CUR=[];box(b-a,10,d-c,M({map:rep(winTex(col),(d-c)/2.6,3)}),(a+b)/2,5,(c+d)/2,1);OCC.push({bb:new THREE.Box3(new THREE.Vector3(a,0,c),new THREE.Vector3(b,10,d)),ms:CUR});CUR=null});
  /* skyline across the road (Marina / Broad Street feel) */
  [[-30,-40,8,18],[-19,-42,9,26],[-7,-39,7,15],[5,-43,10,30],[17,-40,8,21],[29,-41,9,24]].forEach(([x,z,w,h])=>{const col=pick(["#d8d2c4","#b9c4cc","#c9c2b0","#a6b3bd","#e1d6c0"]);box(w,h,7,M({map:rep(winTex(col),w/2.6,h/3)}),x,h/2,z)});
 
  /* ---------- arch ---------- */
- const archT=KIT.cv(1024,160,(q,w,h)=>{q.fillStyle="#f2b705";q.fillRect(0,0,w,h);q.fillStyle="#7a1f2b";for(let x=0;x<w;x+=40){q.beginPath();q.moveTo(x,0);q.lineTo(x+20,16);q.lineTo(x+40,0);q.fill();q.beginPath();q.moveTo(x,h);q.lineTo(x+20,h-16);q.lineTo(x+40,h);q.fill()}q.fillStyle="#3b1d0e";q.textAlign="center";q.font="bold 74px Georgia, serif";q.fillText("BALOGUN MARKET",w/2,92);q.font="bold 30px sans-serif";q.fillText("LAGOS ISLAND",w/2,134)});
+ const archT=KIT.cv(1024,160,(q,w,h)=>{const A2=TH().arch2,hx=n=>"#"+n.toString(16).padStart(6,"0");q.fillStyle=A2?hx(A2[1]):"#f2b705";q.fillRect(0,0,w,h);q.fillStyle=A2?hx(A2[0]):"#7a1f2b";for(let x=0;x<w;x+=40){q.beginPath();q.moveTo(x,0);q.lineTo(x+20,16);q.lineTo(x+40,0);q.fill();q.beginPath();q.moveTo(x,h);q.lineTo(x+20,h-16);q.lineTo(x+40,h);q.fill()}q.fillStyle="#3b1d0e";q.textAlign="center";q.font="bold 74px Georgia, serif";q.fillText((TH().arch||["BALOGUN MARKET"])[0],w/2,92,w-60);q.font="bold 30px sans-serif";q.fillText((TH().arch||[0,"LAGOS ISLAND"])[1],w/2,134,w-60)});
  [-4.2,4.2].forEach(x=>{box(.8,6.2,.8,C.gold,x,3.1,-6.0,1);box(1.0,.3,1.0,M({color:0x7a1f2b}),x,6.25,-6.0);for(let y=.8;y<5.6;y+=1.2)box(.84,.14,.84,M({color:0x7a1f2b}),x,y,-6.0)});
  {const beam=box(9.2,1.3,.5,M({map:archT}),0,6.0,-6.0);const top=box(9.6,.25,.7,M({color:0x7a1f2b}),0,6.78,-6.0)}
  /* direction sign */
@@ -145,9 +150,9 @@ function build(X){const C=mats();si=0;
  [-18,-9,2.2,18].forEach(x=>{box(.14,5.2,.14,C.pole,x,2.6,-8.9,1);box(1.4,.08,.1,C.pole,x,5.15,-9.5);box(.5,.16,.3,C.lamp,x,5.05,-10.1)});
  /* bus stop shelter and sign */
  {const S=X.ISTOP,sx=S.ox+1.8;[-1.3,1.3].forEach(dx=>box(.08,2.4,.08,C.pole,sx+dx,1.2,-7.2,1));box(3.0,.1,1.3,M({color:0x2c6e49}),sx,2.42,-7.6);box(2.2,.08,.42,C.wood,sx,.46,-7.0);
-  box(.08,2.7,.08,C.pole,S.bx-1.2,1.35,-9.15,1);box(.9,.5,.06,M({color:0xf6b800}),S.bx-1.2,2.55,-9.15);I.tags.push(slab("🚏 CMS BUS STOP",S.bx-1.2,3.2,-9.15,sc,1.4));
+  box(.08,2.7,.08,C.pole,S.bx-1.2,1.35,-9.15,1);box(.9,.5,.06,M({color:0xf6b800}),S.bx-1.2,2.55,-9.15);I.tags.push(slab("🚏 "+(TH().stop||"CMS").toUpperCase()+" BUS STOP",S.bx-1.2,3.2,-9.15,sc,1.4));
   [[sx-.6,-7.0,Math.PI],[sx+.5,-7.05,Math.PI],[sx+1.9,-8.0,-Math.PI/2]].forEach(([x,z,r],i)=>I.npc({fem:i%2,skin:(i*2)%6,hair:i%2?4:2,out:(i*3)%6,col:(i*2)%9},x,z,r,"idle",0));
-  I.spot("CMS bus stop","🚏",sx,-7.9,()=>X.stopView(),1.5)}
+  I.spot((TH().stop||"CMS")+" bus stop","🚏",sx,-7.9,()=>X.stopView(),1.5)}
  /* parked danfo */
  {const pd=X.mkVeh("danfo",sc);pd.mesh.position.set(-12,0,X.ISTOP.lane);pd.mesh.rotation.y=0}
  /* wheelbarrow with cartons, roadside display stands */
