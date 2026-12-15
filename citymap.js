@@ -117,10 +117,12 @@ function pick(p){sel=p;lab.querySelectorAll(".pin").forEach(el=>el.classList.tog
  if(here)go='<button disabled>📍 You are here</button>';
  else if(p.go==="market")go='<button class="go" data-a="mkt">🚌 Go there by bus</button>';
  else if(p.go==="home")go=MODE==="island"?'<button class="go" data-a="mkt">🚌 Ride home</button>':'<button class="go" data-a="home">🏠 Go to your street</button>';
+ else if(p.k==="airport")go=MODE==="airport"?'<button disabled>📍 You are here</button>':'<button class="go" data-a="air">✈️ Go to the airport</button>';
  else go='<button disabled>Not open to visit yet</button>';
- card.innerHTML="<h4>"+(p.k==="home"?"📍":ICON[p.k]||"📌")+" "+p.n+"</h4><p>"+p.note+(p.go?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p><div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
+ card.innerHTML="<h4>"+(p.k==="home"?"📍":ICON[p.k]||"📌")+" "+p.n+"</h4><p>"+p.note+(p.go||p.k==="airport"?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p><div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
  card.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="x"){card.style.display="none";return}
   close();if(a==="mkt"){if(typeof TRANS!=="undefined"){if(MODE==="island"){cur={fn:TRANS.stopView};draw()}else TRANS.offer("island")}}
+  else if(a==="air"){if(typeof AIR!=="undefined")AIR.trip()}
   else if(a==="home"){if(MODE!=="out"&&MODE!=="island"&&typeof exitInt==="function")exitInt()}})}
 
 function open(){if(on)return;if(typeof ACTV!=="undefined"&&ACTV){toast("Finish what you're doing first.");return}if(typeof MKTS==="undefined")return;

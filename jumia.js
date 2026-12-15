@@ -50,7 +50,8 @@ function newMate(){const fem=G.look&&G.look.fem?1:0,used=rms().map(x=>x.n),pool=
 function dropMate(n){G.rms=rms().filter(x=>x.n!==n);syncRm()}
 function share(){return G.house?1:1/(1+rms().length)}
 function rehome(){if(typeof rebuildHome==="function"&&typeof INT!=="undefined"){if(MODE==="home")rebuildHome();else delete INT.home}}
-function AREAS(){return G.rg==="lagos"?LAGOS:OTHER}
+/* while visiting another city (airport), home is still in the home city */
+function AREAS(r){const k=typeof r==="string"?r:(G.away&&G.away.rg)||G.rg;return k==="lagos"?LAGOS:OTHER}
 function area(){const A=AREAS();let a=A.find(x=>x.k===G.area);if(!a){a=A[0];if(G.hs){a=A[Math.min(A.length-1,G.hs===1?3:4)]}G.area=a.k}return a}
 function rentOf(a){const x=a||area();/* a landlord rent rise (life events) applies to the place it was agreed for */return Math.round(x.rent*share()*(G.rentX&&G.rentArea===x.k?G.rentX:1))}
 function moveFee(a){return a.rent*3}

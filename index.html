@@ -118,7 +118,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script>
+<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
@@ -535,7 +535,7 @@ tech(){const l=[],h=hr(),fuel=G.blk?1500:0;
  if(G.fans>=5000)l.push([G.bd?"Brand deal done for today":"Do a brand deal (2h)","Earn about "+money(Math.min(800000,G.fans*4)),()=>go({t:2,e:-8},"",()=>{G.bd=1;const v=Math.min(800000,Math.round(G.fans*4));G.cash+=v;return "A noodle brand paid you "+money(v)+" for one post. 💰"}),!!G.bd]);
  if(!G.ielts)l.push(["Write IELTS ("+money(250000)+")","Needs Smarts 50 · First step to japa",()=>go({c:-250000,t:4,e:-15,me:15},"",()=>{if(Math.random()<.4+G.sm/200){G.ielts=1;return "IELTS: Band 7.5! You can now apply for a visa. ✈️"}return "IELTS: Band 5.5. E no reach. Read more and try again."}),G.sm<50]);
  else if(!G.visa)l.push(["Apply for a visa ("+money(600000)+")","Needs a degree or Code 70, plus "+money(3000000)+" proof of funds",()=>go({c:-600000,t:3},"",()=>{if(Math.random()<.45+G.rep/300){G.visa=1;return "Visa APPROVED! 🛂 Now decide: board the plane, or stay in Naija."}return "Visa refused: “Insufficient ties to home country.” Try again."}),!((G.deg||G.code>=70)&&G.cash>=3600000)]);
- else l.push(["✈️ Board the plane and japa","This ends your Naija life",()=>{ending("japa");return ""}]);
+ else l.push(["✈️ Go to the airport to japa","Your visa is ready. Fly out from the international desk",()=>{if(typeof AIR!=="undefined"){AIR.trip();return ""}ending("japa");return ""}]);
  return{t:"💻 Tech Hub & Cyber Café",d:"Fast wifi (when light dey). Code, skits and japa plans."+(G.blk?" NEPA took light, so the gen is running.":""),o:l}},
 office(){const l=[],h=hr();
  if(G.job&&JOBS[G.job].at){l.push(["You work at the "+CAREERS.where(G.job),JOBS[G.job].n+" · do your shifts there",null,1]);l.push(["Resign","Leave "+JOBS[G.job].n,()=>{G.job=null;G.rank=0;G.perf=0;return "You resigned. HR: “We wish you well.”"}])}
@@ -1454,6 +1454,7 @@ bank(){return BANK.build()},
 island(){return TRANS.buildIsland()},
 home(){return buildHome()},
 salon(){return MAP.buildSalon()},
+airport(){return AIR.build()},
 campus(){const I=room("campus",14,10,0x9c9c94,0xe8e2d0),b=I.b;
  b(5.2,1.6,.08,0x5a3b22,0,1.6,-4.9);b(5,1.4,.06,0xffffff,0,1.6,-4.86);b(.1,1.6,.1,0x5a3b22,-2.5,.8,-4.86);b(.1,1.6,.1,0x5a3b22,2.5,.8,-4.86);
  b(2,.8,.8,0x7a5232,0,.4,-3.6,1);I.npc({fem:0,skin:1,hair:0,out:4,col:2},1.9,-4.2,0,"talk");I.spot("Lecturer","👨🏾‍🏫",2.9,-3.2,campLect);
@@ -1526,6 +1527,7 @@ function intStep(dt,vx,vy){if(typeof TRANS!=="undefined"&&TRANS.busy()&&TRANS.ti
  const de=Math.hypot(PI.x-I.exit.x,PI.z-I.exit.z);if(de>1.3)G.xl=0;else if(de<.7&&!G.xl){
   if(MODE==="super"&&bkCount()){G.bk={};PI.z-=1.3;TI=null;Q.push({t:"🛑 Security!",d:"The guard blocks the door: “Oga, Madam, you never pay for these things!” He takes your basket and returns everything to the shelves.",o:[["Sorry o",""]],pop:1});nextQ()}
   else if(MODE==="resto"&&RS.st){PI.z-=1.3;TI=null;toast("The waiter dey come with your bill!")}
+  else if(MODE==="airport"&&typeof AIR!=="undefined"){PI.z-=1.3;TI=null;TP=null;AIR.leave()}
   else if(MODE==="home"&&!ACTV&&typeof NEEDS!=="undefined"&&NEEDS.door()){G.xl=1;TI=null;TP=null}
   else exitInt()}}
 let lastRI=0;
@@ -1543,7 +1545,7 @@ function renderInt(){ydot();const I=INT[MODE],t=performance.now()/1000,dti=Math.
   else if(k==="talk")r.a1.rotation.x=-.7+s*.35;else{r.a1.rotation.x=s*.06;r.a2.rotation.x=-s*.06}});
  if(I.tiles)I.tiles.forEach((m,i)=>m.material.color.setHSL((t*.3+i*.137)%1,.9,.5));
  if(I.tv)I.tv.material.color.setHex(G.blk&&!JUMIA.power()?0x111111:Math.floor(t*1.5)%2?0x2a5a8a:0x2e6f5a).convertSRGBToLinear();
- if(I.fam)FAMILY.tv(t);const fw=MODE==="home"?(I.fam||PI.x<-4.8?1:.75):MODE==="island"?1:.4;camFollow(PI.x*fw,PI.z*fw);fillOn(I.sc,.3);R.render(I.sc,cam)}
+ if(I.fam)FAMILY.tv(t);const fw=MODE==="home"?(I.fam||PI.x<-4.8?1:.75):MODE==="island"||I.follow?1:.4;camFollow(PI.x*fw,PI.z*fw);fillOn(I.sc,.3);R.render(I.sc,cam)}
 
 let yaw=0,vd=12.5,vp=.58,vt=1.6,cd=12.5,cp=.58,ct=1.6;
 /* camera views: 0 = aerial (high, narrow lens, like a clean isometric view), 1 = close, 2 = portrait */
@@ -1624,7 +1626,7 @@ G.tt=Math.max(0,(G.tt||0)-dt);
 const hh=hr();if(!G.sleeping&&!(typeof TRANS!=="undefined"&&TRANS.busy())&&G.en<=0){if(ACTV){if(ACTV.seq){bubClear();ACTV.onEnd&&ACTV.onEnd(ACTV)}removeProp();ACTV=null;actUI();PI.sit=null;PI.sw=0}if(MODE!=="out")exitInt();P.x=36;P.y=170;G.lock="home";const m=sleep(1);Q.unshift({t:"😵 You collapsed",d:m+" Neighbours carried you home.",o:[["OK",""]],pop:1});nextQ()}
 G.as=(G.as||0)+dt;if(G.as>15){G.as=0;save()}
 hud()}
-if(typeof CROWD!=="undefined")CROWD.tick();if(typeof EVENTS!=="undefined")EVENTS.tick();if(typeof NEEDS!=="undefined")NEEDS.tick();if(typeof LS!=="undefined")LS.tick(dt);if(typeof SOC!=="undefined")SOC.tick(dt);JUMIA.tick();STREET.hawkTick();CAREERS.tick();FAMILY.tick(dt);BATH.tick(dt);LIFE.tick(dt);if(typeof HOUSE!=="undefined")HOUSE.tick(dt);if(typeof SUPER!=="undefined")SUPER.onMode();if(!GFXI){GFXI=1;applyGfx()}if(MODE==="out")render3d();else renderInt();ovUpd();actUpd();requestAnimationFrame(loop)}
+if(typeof CROWD!=="undefined")CROWD.tick();if(typeof EVENTS!=="undefined")EVENTS.tick();if(typeof AIR!=="undefined")AIR.tick();if(typeof NEEDS!=="undefined")NEEDS.tick();if(typeof LS!=="undefined")LS.tick(dt);if(typeof SOC!=="undefined")SOC.tick(dt);JUMIA.tick();STREET.hawkTick();CAREERS.tick();FAMILY.tick(dt);BATH.tick(dt);LIFE.tick(dt);if(typeof HOUSE!=="undefined")HOUSE.tick(dt);if(typeof SUPER!=="undefined")SUPER.onMode();if(!GFXI){GFXI=1;applyGfx()}if(MODE==="out")render3d();else renderInt();ovUpd();actUpd();requestAnimationFrame(loop)}
 const JS={x:0,y:0,on:false,block:false,id:null};let JSPD=1;
 {const joy=document.getElementById("joy"),knob=document.getElementById("knob"),RAD=46;
  const mv=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>RAD){dx*=RAD/m;dy*=RAD/m}knob.style.transform="translate("+dx+"px,"+dy+"px)";const n=Math.hypot(dx,dy)/RAD;if(n<.18){JS.x=0;JS.y=0}else{JS.x=dx/RAD;JS.y=dy/RAD}};
@@ -1633,7 +1635,7 @@ const JS={x:0,y:0,on:false,block:false,id:null};let JSPD=1;
  joy.addEventListener("pointermove",e=>{if(JS.on&&e.pointerId===JS.id)mv(e)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>joy.addEventListener(ev,end))}
 const M={ArrowUp:"u",w:"u",ArrowDown:"d",s:"d",ArrowLeft:"l",a:"l",ArrowRight:"r",d:"r"};
 addEventListener("keydown",e=>{if(e.target&&e.target.tagName==="INPUT")return;if((e.key==="e"||e.key==="E"||e.key==="Enter")&&actB.style.display==="block"){actB.click();e.preventDefault();return}if(M[e.key]){K[M[e.key]]=1;e.preventDefault()}});addEventListener("keyup",e=>{if(M[e.key])K[M[e.key]]=0});
-showSel();requestAnimationFrame(loop);
+showSel();if(typeof AIR!=="undefined")AIR.boot();requestAnimationFrame(loop);
 </script>
 </body>
 </html>

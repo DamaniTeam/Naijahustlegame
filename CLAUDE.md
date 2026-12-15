@@ -32,6 +32,17 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Market scenes merge static look-alike meshes after building (balogun.js mergeStatic; per building so the
   see-through fade still works): ~480 → ~236 draw calls on Low. window.NO_MERGE=1 turns it off for testing.
 - The bag reminder (NEEDS.door(after)) also shows when leaving home by the map list; the trip then continues.
+- Airport (airport.js, AIR; stage 2 of "interactive places"): walk-in terminal `INT.airport` in every city (BUILD.airport):
+  3 made-up airlines at check-in (deskView), departures board, International/Japa desk (needs G.visa; ticket ₦1.35M →
+  ending("japa"); the Tech Hub's old "Board the plane" now sends you to the airport), helicopter charter + city tour
+  (chopView), Naija Jet Centre (hire, or buy G.jet={at,owe}; hangar ₦150k/day, sold after 5 unpaid days), food kiosk,
+  waiting seats. Getting there: AIR.trip() (Trek ≤6 km / Keke / Bus / Cab / own car; km from the map layout) from the
+  city-map airport pin or the Tech Hub; the door asks how to ride back. Every flight asks "visiting or relocating":
+  visit keeps G.away={rg,d} (home, rent and G.area stay in the home city — JUMIA.AREAS uses G.away.rg; guest house
+  ₦15k a night), relocating picks a new area (not for students, house owners, or with rent owed; a city-only job ends).
+  Changing city sets G.land, saves and reloads; AIR.boot() continues the save and lands you in the arrival hall.
+  Ibadan got an airport pin (Alakia). Hospital, hotel, showroom, car wash, café, Tech Hub walk-in, banks everywhere:
+  later stages, awaiting approval.
 - Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
   districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
   to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
@@ -68,7 +79,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · airport.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·
