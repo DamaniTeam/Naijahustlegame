@@ -118,7 +118,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="crowd.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="perf.js"></script><script src="hudx.js"></script>
+<script src="crowd.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
@@ -590,7 +590,7 @@ const EV=[
 {w:()=>G.cash>=5000,t:"🙏 Thanksgiving",d:"Your place of worship is raising money for the community.",o:[["Donate ₦5,000","Rep +4",()=>{G.cash-=5000;G.rep=cl(G.rep+4);return "They announced your name. People dey hail you."}],["Next time","",()=>"You'll give next time, by God's grace."]]},
 {w:()=>G.job==="remote",t:"💵 Dollar don rise!",d:"The naira fell again, but you earn in dollars.",o:[["Smile small","",()=>{G.cash+=50000;return "Your savings jumped by ₦50,000. Your friends are asking for 'urgent 2k'."}]]},
 {w:()=>G.fans>=500,t:"📈 Trending!",d:"One of your old skits is trending again.",o:[["Enjoy am","",()=>{const g=Math.round(G.fans*.2);G.fans+=g;if(G.fans>=10000)ms("fans");return "+"+num(g)+" new fans!"}]]}];
-function maybeEvent(){if(Math.random()>.45)return;const c=EV.filter(e=>!e.w||e.w());if(c.length){const e=rnd(c);Q.push({t:e.t,d:e.d,o:e.o,pop:1})}}
+function maybeEvent(){if(typeof EVENTS!=="undefined")return EVENTS.morning();if(Math.random()>.45)return;const c=EV.filter(e=>!e.w||e.w());if(c.length){const e=rnd(c);Q.push({t:e.t,d:e.d,o:e.o,pop:1})}}
 function sleep(f){const a0=age(),h=hr();if(typeof NEEDS!=="undefined")NEEDS.sync();const t0=G.t;G.t=Math.max(G.t,(Math.floor(G.t/1440)+(h<6?0:1))*1440+360);if(typeof NEEDS!=="undefined")NEEDS.sleptTo(t0);else G.fd=Math.max(G.fd-20,5);
  G.en=f?40:100;G.mo=cl(G.mo+(f?-10:5));G.bd=0;G.cf=0;
  let m=f?"You collapsed from tiredness. Hospital bill: ₦5,000.":"You slept well. Cock don crow: new day, new hustle.";
@@ -1625,7 +1625,7 @@ G.tt=Math.max(0,(G.tt||0)-dt);
 const hh=hr();if(!G.sleeping&&!(typeof TRANS!=="undefined"&&TRANS.busy())&&G.en<=0){if(ACTV){if(ACTV.seq){bubClear();ACTV.onEnd&&ACTV.onEnd(ACTV)}removeProp();ACTV=null;actUI();PI.sit=null;PI.sw=0}if(MODE!=="out")exitInt();P.x=36;P.y=170;G.lock="home";const m=sleep(1);Q.unshift({t:"😵 You collapsed",d:m+" Neighbours carried you home.",o:[["OK",""]],pop:1});nextQ()}
 G.as=(G.as||0)+dt;if(G.as>15){G.as=0;save()}
 hud()}
-if(typeof CROWD!=="undefined")CROWD.tick();if(typeof NEEDS!=="undefined")NEEDS.tick();if(typeof LS!=="undefined")LS.tick(dt);if(typeof SOC!=="undefined")SOC.tick(dt);JUMIA.tick();STREET.hawkTick();CAREERS.tick();FAMILY.tick(dt);BATH.tick(dt);LIFE.tick(dt);if(typeof HOUSE!=="undefined")HOUSE.tick(dt);if(typeof SUPER!=="undefined")SUPER.onMode();if(!GFXI){GFXI=1;applyGfx()}if(MODE==="out")render3d();else renderInt();ovUpd();actUpd();requestAnimationFrame(loop)}
+if(typeof CROWD!=="undefined")CROWD.tick();if(typeof EVENTS!=="undefined")EVENTS.tick();if(typeof NEEDS!=="undefined")NEEDS.tick();if(typeof LS!=="undefined")LS.tick(dt);if(typeof SOC!=="undefined")SOC.tick(dt);JUMIA.tick();STREET.hawkTick();CAREERS.tick();FAMILY.tick(dt);BATH.tick(dt);LIFE.tick(dt);if(typeof HOUSE!=="undefined")HOUSE.tick(dt);if(typeof SUPER!=="undefined")SUPER.onMode();if(!GFXI){GFXI=1;applyGfx()}if(MODE==="out")render3d();else renderInt();ovUpd();actUpd();requestAnimationFrame(loop)}
 const JS={x:0,y:0,on:false,block:false,id:null};let JSPD=1;
 {const joy=document.getElementById("joy"),knob=document.getElementById("knob"),RAD=46;
  const mv=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>RAD){dx*=RAD/m;dy*=RAD/m}knob.style.transform="translate("+dx+"px,"+dy+"px)";const n=Math.hypot(dx,dy)/RAD;if(n<.18){JS.x=0;JS.y=0}else{JS.x=dx/RAD;JS.y=dy/RAD}};

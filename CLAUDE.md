@@ -20,6 +20,11 @@ Open `index.html` in a browser, or run any static file server in this folder.
   student at a chosen level, graduate with/without NYSC, working with experience and savings, own business,
   something else), then pick 1 main life goal + up to 2 others. Goals drive the objectives panel and give Mood
   when a step is reached. Master's degree is a later, separate step (not built yet).
+- Life events stage 1 (events.js): 27 events + 9 follow-ups (money, home/family, school, work, street, love,
+  goals), chosen by conditions, 2–3 per game day 7am–10pm, 3 h apart, cooldowns, never during menus/activities/
+  rides/conversations; follow-ups stored in G.ev.q (saved). The old wake-up EV list is the morning pool.
+  Landlord rise sets G.rentX/G.rentArea (JUMIA.rentOf applies it; cleared on moving). Stage 2 (50+ events,
+  city-specific, rarer big events) and stage 3 (balancing) await approval.
 - Fullscreen mobile HUD (hudx.js): profile, date/time + pause, cash, collapsible six-meter needs strip,
   objectives, Map/Phone/Inventory/Camera nav. Character creation is fullscreen too.
 - Phase 2 — Personal needs: **Stage A done** (needs.js). Stage B is next after the life-start work (physical eating, drinking,
@@ -49,7 +54,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · needs.js · lifestart.js (age, life stage, life goals) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·
