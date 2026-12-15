@@ -13,7 +13,7 @@ const L=c=>new THREE.MeshLambertMaterial({color:c});
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* ground colour per city: coastal green, savannah, sahel sand, hills */
 const LAND={lagos:0x9fbf7a,ph:0x8fb873,abuja:0xb5b27d,kano:0xd6b98a,enugu:0x8fae6e,ibadan:0xb39e72};
-const ICON={market:"🛍️",bridge:"🌉",theatre:"🎭",square:"🏟️",park:"🌳",beach:"🏖️",stadium:"⚽",uni:"🎓",airport:"✈️",govt:"🏛️",industry:"🏭",rock:"⛰️",mosque:"🕌",church:"⛪",palace:"👑",dye:"🎨",museum:"🏺",wall:"🧱",mall:"🛒",tower:"🏢",hall:"🏛️",junction:"🛣️"};
+const ICON={market:"🛍️",bridge:"🌉",theatre:"🎭",square:"🏟️",park:"🌳",beach:"🏖️",stadium:"⚽",uni:"🎓",airport:"✈️",hospital:"🏥",hotel:"🏨",showroom:"🚘",carwash:"🧽",cafe:"☕",govt:"🏛️",industry:"🏭",rock:"⛰️",mosque:"🕌",church:"⛪",palace:"👑",dye:"🎨",museum:"🏺",wall:"🧱",mall:"🛒",tower:"🏢",hall:"🏛️",junction:"🛣️"};
 function css(){const s=document.createElement("style");s.textContent=
  "#cmap{position:fixed;inset:0;z-index:80;background:#9cc6e3;touch-action:none;overscroll-behavior:none;font-family:system-ui,sans-serif}#cmap canvas{position:absolute;inset:0;width:100%;height:100%}"+
  "#cmap .tb{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;z-index:3;pointer-events:none}"+
@@ -78,6 +78,11 @@ function model(k,x,z,box,add,P,ax,az){
  case"stadium":{const r=add(new THREE.TorusGeometry(2.4,.55,6,22),L(0xd7d7d7),x,.5,z);r.rotation.x=Math.PI/2;r.scale.set(1,1.35,1);box(2.6,.04,3.6,0x4caf50,x,0,z);break}
  case"uni":for(let i=0;i<4;i++)box(1.5,1+(i%2),1.1,0xd7ccc8,x+(i%2)*2-1,0,z+(i>>1)*1.8-.9);box(.7,3.4,.7,0xbcaaa4,x+2.2,0,z);break;
  case"airport":box(9,.04,1.2,0x555555,x,0,z);box(3,.9,1.6,0xe0e0e0,x,0,z-2);box(1.8,.2,.4,0xffffff,x-2,.25,z);box(.4,.1,1.8,0xffffff,x-2,.3,z);break;
+ case"hospital":box(3,1.6,2.2,0xf5f5f5,x,0,z);box(.9,.25,.12,0xd32f2f,x,1.15,z+1.12);box(.25,.9,.12,0xd32f2f,x,.82,z+1.12);break;
+ case"hotel":box(2.4,3.4,2,0xd7c49e,x,0,z);for(let i=0;i<4;i++)box(2.42,.12,2.02,0x5b8dd6,x,.6+i*.7,z);break;
+ case"showroom":box(3.4,1.1,2.2,0xb3e5fc,x,0,z);box(3.42,.25,2.22,0xe53935,x,1.1,z);box(.8,.35,.5,0xc62828,x-.6,0,z+1.4);break;
+ case"carwash":box(3,.12,2.2,0x1e88e5,x,1.2,z);[-1.3,1.3].forEach(d=>box(.15,1.2,.15,0x1565c0,x+d,0,z+.9));box(.9,.4,.5,0x607d8b,x,0,z);break;
+ case"cafe":box(2,1,1.6,0x8d6e63,x,0,z);add(new THREE.ConeGeometry(.9,.4,10),L(0xffb300),x+1.6,1,z+.6);break;
  case"govt":box(3.2,1.3,2,0xfafafa,x,0,z);add(new THREE.SphereGeometry(.8,12,8,0,Math.PI*2,0,Math.PI/2),L(0x2e7d32),x,1.3,z);break;
  case"industry":for(let i=0;i<3;i++)box(1.8,.9,1.4,0x90a4ae,x+i*2-2,0,z);box(.3,2.6,.3,0x6d4c41,x+2.6,0,z-1);break;
  case"rock":{const m=add(new THREE.SphereGeometry(2.8,14,10),L(0x8a8178),x,0,z);m.scale.set(1.2,.9,1);break}
@@ -119,12 +124,14 @@ function pick(p){sel=p;lab.querySelectorAll(".pin").forEach(el=>el.classList.tog
  if(here)go='<button disabled>📍 You are here</button>';
  else if(p.go==="market")go='<button class="go" data-a="mkt">🚌 Go there by bus</button>';
  else if(p.go==="home")go=MODE==="island"?'<button class="go" data-a="mkt">🚌 Ride home</button>':'<button class="go" data-a="home">🏠 Go to your street</button>';
+ else if(p.go&&p.go.indexOf("pl:")===0)go=MODE===p.go.slice(3)?'<button disabled>📍 You are here</button>':'<button class="go" data-a="pl">🚶🏾 Go there</button>';
  else if(p.st)go='<button class="go" data-a="st">🚶🏾 Go there</button>';
  else if(p.k==="airport")go=MODE==="airport"?'<button disabled>📍 You are here</button>':'<button class="go" data-a="air">✈️ Go to the airport</button>';
  else go='<button disabled>Not open to visit yet</button>';
  card.innerHTML="<h4>"+(p.ic||(p.k==="home"?"📍":ICON[p.k]||"📌"))+" "+p.n+"</h4><p>"+p.note+(p.go||p.st||p.k==="airport"?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p>'+(p.k==="home"&&typeof TRAVEL!=="undefined"?'<div class="sg">'+TRAVEL.SPOTS.map(s=>'<button data-a="st" data-k="'+s[0]+'"'+(MODE===s[0]?' disabled':'')+'>'+s[1]+' '+s[2]+'</button>').join('')+'</div>':'')+'<div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
  card.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="x"){card.style.display="none";return}
   close();if(a==="mkt"){if(typeof TRANS!=="undefined"){if(MODE==="island"){cur={fn:TRANS.stopView};draw()}else TRANS.offer("island")}}
+  else if(a==="pl"){if(typeof PLC!=="undefined")PLC.trip(p.go.slice(3))}
   else if(a==="st"){if(typeof TRAVEL!=="undefined")TRAVEL.go(b.dataset.k||p.st)}
   else if(a==="air"){if(typeof AIR!=="undefined")AIR.trip()}
   else if(a==="home"){if(MODE!=="out"&&MODE!=="island"&&typeof exitInt==="function")exitInt()}})}

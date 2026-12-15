@@ -61,6 +61,15 @@ Open `index.html` in a browser, or run any static file server in this folder.
   Chat (chat.js, CHAT.pre) runs before social.js matching: good/bad news echo, hometown, fixed per-person
   tastes (food, artist, club, faith, language, plans), plans/opinions. Still pattern matching, not AI; a Claude-
   powered reply option (artifact "sample" capability) was offered to the owner, not built.
+- Interactive places stage 3 (places.js, PLC): Cedarcrest Hospital, Royal Palm Hotel, AutoKing Motors, Sparkle Car
+  Wash, Kola Café — one of each per city, as map pins (MKTS.PLACES go "pl:<key>", placed near the city's districts).
+  PLC.trip(k) → AIR.rides → enterInt(k); the main door → PLC.leave() ride back. Hospital: reception + HMO (G.hmo,
+  half price for 6 days), doctor (treats by Health), pharmacy, lab check-up report, blood donation (G.bd, every 3
+  days), ward admission (Health < 50). Hotel: room/suite from 6pm (sleep till 7am via NEEDS.sleptTo; replaces the
+  guest house fee, G.hotel), pool, bar/buffet, dinner for two, networking, host a party, reception shift. Showroom:
+  the 3 car tiers (JUMIA.CARS, 50% trade-in), test drive, sell, service. Car wash: G.dirt (+12 per drive, +10 a
+  morning, Rep −1 a morning at 80+), wash/detail, a shift job. Café: drinks/cake, laptop coding (needs G.lap),
+  reading, chat (meet()), coffee date, barista shift. Hours: showroom 9–6, car wash 7–7, café 7–10pm.
 - Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
   districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
   to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
@@ -97,7 +106,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·

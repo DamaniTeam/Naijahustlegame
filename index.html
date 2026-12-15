@@ -118,7 +118,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script>
+<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
@@ -1464,6 +1464,7 @@ home(){return buildHome()},
 salon(){return MAP.buildSalon()},
 airport(){return AIR.build()},
 tech(){return TECH.build()},
+hospital(){return PLC.build("hospital")},hotel(){return PLC.build("hotel")},showroom(){return PLC.build("showroom")},carwash(){return PLC.build("carwash")},cafe(){return PLC.build("cafe")},
 campus(){const I=room("campus",14,10,0x9c9c94,0xe8e2d0),b=I.b;
  b(5.2,1.6,.08,0x5a3b22,0,1.6,-4.9);b(5,1.4,.06,0xffffff,0,1.6,-4.86);b(.1,1.6,.1,0x5a3b22,-2.5,.8,-4.86);b(.1,1.6,.1,0x5a3b22,2.5,.8,-4.86);
  b(2,.8,.8,0x7a5232,0,.4,-3.6,1);I.npc({fem:0,skin:1,hair:0,out:4,col:2},1.9,-4.2,0,"talk");I.spot("Lecturer","👨🏾‍🏫",2.9,-3.2,campLect);
@@ -1537,6 +1538,7 @@ function intStep(dt,vx,vy){if(typeof TRANS!=="undefined"&&TRANS.busy()&&TRANS.ti
   if(MODE==="super"&&bkCount()){G.bk={};PI.z-=1.3;TI=null;Q.push({t:"🛑 Security!",d:"The guard blocks the door: “Oga, Madam, you never pay for these things!” He takes your basket and returns everything to the shelves.",o:[["Sorry o",""]],pop:1});nextQ()}
   else if(MODE==="resto"&&RS.st){PI.z-=1.3;TI=null;toast("The waiter dey come with your bill!")}
   else if(MODE==="airport"&&typeof AIR!=="undefined"){PI.z-=1.3;TI=null;TP=null;AIR.leave()}
+  else if(typeof PLC!=="undefined"&&PLC.has(MODE)){PI.z-=1.3;TI=null;TP=null;PLC.leave()}
   else if(MODE==="home"&&!ACTV&&typeof NEEDS!=="undefined"&&NEEDS.door()){G.xl=1;TI=null;TP=null}
   else exitInt()}}
 let lastRI=0;
@@ -1635,7 +1637,7 @@ G.tt=Math.max(0,(G.tt||0)-dt);
 const hh=hr();if(!G.sleeping&&!(typeof TRANS!=="undefined"&&TRANS.busy())&&G.en<=0){if(ACTV){if(ACTV.seq){bubClear();ACTV.onEnd&&ACTV.onEnd(ACTV)}removeProp();ACTV=null;actUI();PI.sit=null;PI.sw=0}if(MODE!=="out")exitInt();P.x=36;P.y=170;G.lock="home";const m=sleep(1);Q.unshift({t:"😵 You collapsed",d:m+" Neighbours carried you home.",o:[["OK",""]],pop:1});nextQ()}
 G.as=(G.as||0)+dt;if(G.as>15){G.as=0;save()}
 hud()}
-if(typeof CROWD!=="undefined")CROWD.tick();if(typeof EVENTS!=="undefined")EVENTS.tick();if(typeof AIR!=="undefined")AIR.tick();if(typeof NEEDS!=="undefined")NEEDS.tick();if(typeof LS!=="undefined")LS.tick(dt);if(typeof SOC!=="undefined")SOC.tick(dt);JUMIA.tick();STREET.hawkTick();CAREERS.tick();FAMILY.tick(dt);BATH.tick(dt);LIFE.tick(dt);if(typeof HOUSE!=="undefined")HOUSE.tick(dt);if(typeof SUPER!=="undefined")SUPER.onMode();if(!GFXI){GFXI=1;applyGfx()}if(MODE==="out")render3d();else renderInt();ovUpd();actUpd();requestAnimationFrame(loop)}
+if(typeof CROWD!=="undefined")CROWD.tick();if(typeof EVENTS!=="undefined")EVENTS.tick();if(typeof AIR!=="undefined")AIR.tick();if(typeof PLC!=="undefined")PLC.tick();if(typeof NEEDS!=="undefined")NEEDS.tick();if(typeof LS!=="undefined")LS.tick(dt);if(typeof SOC!=="undefined")SOC.tick(dt);JUMIA.tick();STREET.hawkTick();CAREERS.tick();FAMILY.tick(dt);BATH.tick(dt);LIFE.tick(dt);if(typeof HOUSE!=="undefined")HOUSE.tick(dt);if(typeof SUPER!=="undefined")SUPER.onMode();if(!GFXI){GFXI=1;applyGfx()}if(MODE==="out")render3d();else renderInt();ovUpd();actUpd();requestAnimationFrame(loop)}
 const JS={x:0,y:0,on:false,block:false,id:null};let JSPD=1;
 {const joy=document.getElementById("joy"),knob=document.getElementById("knob"),RAD=46;
  const mv=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>RAD){dx*=RAD/m;dy*=RAD/m}knob.style.transform="translate("+dx+"px,"+dy+"px)";const n=Math.hypot(dx,dy)/RAD;if(n<.18){JS.x=0;JS.y=0}else{JS.x=dx/RAD;JS.y=dy/RAD}};

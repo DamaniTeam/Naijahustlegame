@@ -42,7 +42,7 @@ function rides(k){const jam=G.rg==="lagos"?1.5:G.rg==="kano"||G.rg==="ibadan"?1:
  l.push({id:"cab",i:"🚕",n:"Cab",p:Math.max(2500,Math.round(k*450/100)*100),m:Math.round((k*2.5+5)*jam*rush)});
  if((G.car||0)>0)l.push({id:"car",i:"🚗",n:"Drive your car",p:Math.round(k*120/50)*50,m:Math.round((k*2.5+5)*jam*rush),fuel:1});
  return l}
-function rideRow(r,go,loc){return[r.i+" "+r.n+" · "+(r.p?nm(r.p):"free"),r.ok===false?r.why:"About "+r.m+" min"+(r.fuel?" · fuel":"")+(r.id==="cab"&&G.rg==="lagos"&&!loc?" · "+((typeof MKTS!=="undefined"&&MKTS.cur().jam)||"traffic"):""),()=>go(r),r.ok===false||(r.p>G.cash)]}
+function rideRow(r,go,loc){return[r.i+" "+r.n+" · "+(r.p?nm(r.p):"free"),r.ok===false?r.why:"About "+r.m+" min"+(r.fuel?" · fuel":"")+(r.id==="cab"&&G.rg==="lagos"&&!loc?" · "+((typeof MKTS!=="undefined"&&MKTS.cur().jam)||"traffic"):""),()=>{if(r.id==="car")G.dirt=Math.min(100,(G.dirt||0)+12);return go(r)},r.ok===false||(r.p>G.cash)]}
 
 /* ---------- getting to the airport (called from the city map, the Tech Hub, anywhere outside) ---------- */
 let busy=0;
@@ -135,7 +135,7 @@ function kioskView(){return{t:"🥧 Mama Put Express",d:"Airport prices. Everyth
 let lastDay=0,homeTold=0;
 function tick(){if(typeof G==="undefined"||!G||G.sel||G.end)return;const d=day();if(!lastDay)lastDay=d;
  if(d>lastDay){lastDay=d;const m=[];
-  if(G.away){if(pay(CFG.guest))m.push("Guest house: "+nm(CFG.guest)+".");else{G.mo=cl(G.mo-8);m.push("You couldn't pay the guest house, so you slept in a friend's parlour. Mood −8.")}}
+  if(G.away&&!(G.hotel>=d-1)){if(pay(CFG.guest))m.push("Guest house: "+nm(CFG.guest)+".");else{G.mo=cl(G.mo-8);m.push("You couldn't pay the guest house, so you slept in a friend's parlour. Mood −8.")}}
   if(G.jet){if(G.jet.owe)G.jet.owe+=CFG.hangar;else if(!pay(CFG.hangar))G.jet.owe=CFG.hangar;if(G.jet.owe&&pay(G.jet.owe))G.jet.owe=0;
    if(G.jet.owe>=CFG.hangar*5){const back=CFG.jetPrice*.5-G.jet.owe;G.jet=null;G.cash+=Math.max(0,back);m.push("😢 Unpaid hangar fees: the jet centre sold your jet. You got "+nm(Math.max(0,back))+".")}
    else if(G.jet.owe)m.push("⚠️ Hangar fees owed: "+nm(G.jet.owe)+".")}
