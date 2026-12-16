@@ -160,7 +160,8 @@ function choices(c){if(typeof BATH!=="undefined")BATH.convHook(c);if(c.w.fam&&ty
 /* ---------- exchanges: {pl, np, d (points), rev (profile facts), fx, end} ---------- */
 /* ---------- exchanges: {pl, np, d (points), rev (profile facts), fx, end, ask} ---------- */
 const tod=()=>hr()<12?["Good morning","Good morning"]:hr()<17?["Good afternoon","Good afternoon"]:["Good evening","Good evening"];
-function greetEx(c){c.said.greet=1;const p=c.p,L=lv(p),g=t(tod());
+function greetEx(c){const ex=greetEx0(c);return typeof CL!=="undefined"?CL.greet(ex):ex}
+function greetEx0(c){c.said.greet=1;const p=c.p,L=lv(p),g=t(tod());
  if(L===0)return p.k.n?{pl:g+", {n}!",np:t(["Ah, "+g.toLowerCase()+" o! How you dey?","Oh, "+g.toLowerCase()+"! How are you?"]),d:3,ask:"how"}
   :{pl:g+"! "+t(["How you dey?","How are you?"]),np:t(["I dey fine o. My name na {n}. And you, how you dey?","I'm fine, thanks. My name is {n}. And you, how are you?"]),d:4,rev:["n"],ask:Math.random()<.6?"how":null};
  if(L===1)return{pl:t(["Ah, {n}! How body?","Hey {n}! How are you?"]),np:t(rnd([["Body dey inside cloth!","I'm doing well!"],["I dey o, just dey manage.","I'm managing."]])),d:2};
@@ -185,7 +186,8 @@ function dateEx(c){c.said.date=1;const p=c.p,L=lv(p),ch=[p.pts>=8?.55:.15,.75,.9
  return{pl,np:t(["Okay o! I go meet you for Balkan Grill. Na you go pay, abi? 😄","Okay! I'll meet you at Balkan Grill. You're paying, right? 😄"]),d:3,ask:"pay",fx:c=>{G.date={sid:c.w.sid,day:day(),look:c.w.look};toast("🍽️ "+c.p.n+" will meet you at Balkan Grill until tomorrow night.")}}}
 function homeEx(c){c.said.home=1;return{pl:t(["You look hungry. Come my house make we chop!","You look hungry. Come to my place and eat!"]),np:t(["Food? I dey hungry well well! Make we go.","Food? I'm really hungry! Let's go."]),d:2,
  fx:c=>{G.guest={sid:c.w.sid,day:day(),look:c.w.look};toast("🏠 "+c.p.n+" is coming to your house. Go home and serve food from your fridge.")}}}
-function byeEx(c){return{pl:t(rnd([["I dey go. Take care!","I'm off. Take care!"],["Make I dey go, later!","I should go. See you later!"]])),np:lv(c.p)?t(["Later, {me}! Safe journey.","See you, {me}! Safe journey."]):t(["Okay, bye o.","Okay, bye."]),d:c.turn?1:0,end:1}}
+function byeEx(c){const ex=byeEx0(c);return typeof CL!=="undefined"?CL.bye(ex):ex}
+function byeEx0(c){return{pl:t(rnd([["I dey go. Take care!","I'm off. Take care!"],["Make I dey go, later!","I should go. See you later!"]])),np:lv(c.p)?t(["Later, {me}! Safe journey.","See you, {me}! Safe journey."]):t(["Okay, bye o.","Okay, bye."]),d:c.turn?1:0,end:1}}
 /* ---------- typed replies: understand what the player typed, answer THAT, and keep the thread going ---------- */
 const IN={rude:/\b(mind your|your business|stupid|fool|mumu|idiot|shut up|ode|useless|olodo|nonsense|get lost|foolish|dumb|ugly|bastard|werey|oloshi)\b/,
  look:/\b(find|finding|look|looking|search|searching|no work|jobless|unemployed|no job|job hunting|hunting)\b/,

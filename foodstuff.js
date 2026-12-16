@@ -48,7 +48,7 @@ function price(id,spec){const p=byId(id);if(!p)return 0;const base=typeof pz==="
 function buy(id,spec){const p=byId(id),pr=price(id,spec),nn=N(id);if(G.cash<pr)return "Not enough money.";G.cash-=pr;
  if(nn&&nn.k==="meal"){return go({t:.4,f:nn.f,mo:nn.mo},"You sat on a bench and ate your "+nn.n.toLowerCase()+". 😋")}
  if(nn&&(nn.k==="snack"||nn.k==="drink")&&typeof NEEDS!=="undefined"){const b=NEEDS.bag();b[id]=(b[id]||0)+1;if(typeof hud==="function")hud();return "🎒 "+nn.n+" is in your bag. Eat it any time from your Inventory."}
- G.inv[id]=(G.inv[id]||0)+1;G.t+=3;if(typeof hud==="function")hud();return "🧺 "+rnd(["Trader: “Fine fine "+p.n.toLowerCase()+" for you!”","You bargained small and the trader smiled.","Trader added a little extra. “Na dash!”"])+" It's in your kitchen at home."}
+ const wh=typeof SB!=="undefined"?SB.add(id,1):(G.inv[id]=(G.inv[id]||0)+1,"home");G.t+=3;if(typeof hud==="function")hud();return "🧺 "+rnd(["Trader: “Fine fine "+p.n.toLowerCase()+" for you!”","You bargained small and the trader smiled.","Trader added a little extra. “Na dash!”"])+(wh==="bag"?" It's in your backpack.":wh==="sb"?" It's in your shopping bag. Put it in the fridge when you get home.":" It's in your kitchen at home.")}
 function view(){init();const R=REG[G.rg]||REG.lagos,l=[];
  R.sp.forEach(id=>{const p=byId(id);if(!p)return;const nn=N(id);l.push(["⭐ "+p.e+" "+p.n+" · "+money(price(id,1)),nn&&nn.k==="meal"?"Eat it here · Energy +"+nn.f:nn&&(nn.k==="snack"||nn.k==="drink")?"Goes in your bag":"Local special · you have "+(G.inv[id]||0)+" at home",()=>buy(id,1)])});
  COMMON.filter(id=>!R.sp.includes(id)).forEach(id=>{const p=byId(id);if(!p)return;l.push([p.e+" "+p.n+" · "+money(price(id)),"You have "+(G.inv[id]||0)+" at home",()=>buy(id)])});

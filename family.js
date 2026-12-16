@@ -66,7 +66,7 @@ function stepPeople(dt){if(!F||!F.I||F.I!==INT.home)return;const I=F.I;
   else{p.mv=0;p.wait-=dt;if(p.wait<=0){p.idx=(p.idx+1+Math.floor(Math.random()*(p.way.length-1)))%p.way.length;const w=p.way[p.idx];p.path=findPath(I,p.x,p.z,w[0],w[1]);if(!p.path)p.wait=3}}
   if(!p.mv&&!p.talk&&Math.hypot(PI.x-p.x,PI.z-p.z)<3)p.r.tang=Math.atan2(PI.x-p.x,PI.z-p.z);
   animW(p.r,p.x,p.z,p.ph,p.mv)})}
-function say(p,line,sec){if(!p)return;const b=bubble(p.r,TT(line));b.until=performance.now()+(sec||4.2)*1000;b.yo=1.95}
+function say(p,line,sec){if(!p)return;const b=bubble(p.r,typeof CL!=="undefined"?CL.fam(line,p):TT(line));b.until=performance.now()+(sec||4.2)*1000;b.yo=1.95}
 const studied=()=>G.stD===day(),student=()=>(G.path==="uni"||G.path==="poly")&&!G.deg;
 const get=id=>F&&F.ppl.find(p=>p.id===id),par1=()=>get("mama")||get("papa"),par2=()=>get("papa")||get("mama"),sibR=()=>{const s=F.ppl.filter(p=>p.sib);return s[Math.floor(Math.random()*s.length)]||null};
 function lines(){const me=(G.nm||"").split(" ")[0]||"you",L=[],M=par1(),P=par2(),S=sibR();
@@ -78,6 +78,7 @@ function lines(){const me=(G.nm||"").split(" ")[0]||"you",L=[],M=par1(),P=par2()
  if(G.blk)L.push([P,["NEPA don take light. Who on that TV? Off am make gen fuel no finish!","Power is out. Who left the TV on? Turn it off so the generator fuel lasts!"]]);
  L.push([M,["Close that door! Mosquito go enter.","Close that door! Mosquitoes will come in."]],[P,["When I was your age, I trek go school every morning.","When I was your age, I walked to school every morning."]],[M,["Who finish the bread wey I buy yesterday?","Who finished the bread I bought yesterday?"]],[M,["You don eat? Food dey for the pot.","Have you eaten? There's food in the pot."]]);
  if(S)L.push([S,["Abeg borrow me your phone small.","Please lend me your phone for a bit."]],[S,["Na my turn for the TV o!","It's my turn on the TV!"]]);
+ if(typeof CL!=="undefined")L.push(...CL.extra(M,P,S),...CL.extra(M,P,S));
  return L.filter(l=>l[0])}
 let fd0=null,sm0=null,inside=false;
 function tick(dt){if(MODE!=="home"||!F||!INT.home||!INT.home.fam){inside=false;return}stepPeople(dt);

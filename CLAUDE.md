@@ -129,7 +129,19 @@ Open `index.html` in a browser, or run any static file server in this folder.
   the door, player hidden inside ~2.6 s, comes out; W.busy = inspector can't catch you inside). Food/drinks bought outside
   home via go() with f/th and ≤1h play the hand-to-mouth pose (NEEDS.mimic) with a cup/snack prop in the hand (indoors only;
   outdoors no prop), and the menu steps aside so you see it. Bag snacks also hold a prop indoors. Shower/home toilet/fridge
-  eating were already animated.
+  eating were already animated. Drinks from the fridge/cooler (FOODS kind "bottle", incl. tap water) are drunk standing at
+  the fridge (startDrink in index.html), food still goes to the table.
+- Shopping bag (shopbag.js, SB; Dec 16): food bought outside (supermarket checkout, street market, main-market stalls)
+  goes with you: FOODS snacks/drinks → backpack G.bag, everything else → shopping bag G.sb; G.sbT[id]={t,n} tracks
+  what's outside. Walking in at home shows "Put your shopping away" (walk to the fridge, open, put in, close → G.inv;
+  option to keep snacks in the bag; also in Inventory at home). Fresh food left out spoils: cold 4 h, short 8 h,
+  fresh/fruit 12 h (toast). Jumia deliveries still arrive at home.
+- City languages (citylang.js, CL; Dec 16): Kano Hausa, Enugu Igbo, Ibadan Yoruba for family lines (home city, G.away.rg
+  when visiting) and hawkers/new friends (city you're in), shown as "local (English)". Works by wrapping SOC.t and
+  matching the English text; family.js say() adds "Ɗana/Nwa m/Ọmọ mi," to other parent lines and lines() gets extra
+  local chatter; social.js greetEx/byeEx add local greeting/goodbye. PH: pidgin with a few PH words (Opor, Pitakwa,
+  bole and fish, my padi). Abuja and Lagos unchanged. G.loc===0 switches it off (no menu toggle yet). All Hausa/Igbo/
+  Yoruba/PH lines written from general knowledge — to be checked by native speakers.
   Stage C (reactions/consequences), D (mood/smarts), E (balancing) follow. Phase 3 (levels, XP,
   achievements) is NOT to be started; the "Lv." chip on the profile is only a placeholder.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
@@ -155,7 +167,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · wc.js · townhall.js · landmarks.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · shopbag.js · citylang.js · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · wc.js · townhall.js · landmarks.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·

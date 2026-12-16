@@ -100,7 +100,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script src="lang.js"></script>
-<script src="social.js"></script><script src="chat.js"></script><script src="toil.js"></script><script src="foodstuff.js"></script>
+<script src="social.js"></script><script src="chat.js"></script><script src="toil.js"></script><script src="foodstuff.js"></script><script src="citylang.js"></script>
 <script src="bank.js"></script>
 <script src="invest.js"></script>
 <script src="street.js"></script>
@@ -118,7 +118,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script><script src="office.js"></script><script src="townhall.js"></script><script src="landmarks.js"></script><script src="wc.js"></script>
+<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="shopbag.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script><script src="office.js"></script><script src="townhall.js"></script><script src="landmarks.js"></script><script src="wc.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
@@ -420,7 +420,7 @@ function homeBed(){/* how long to sleep: alarm for the morning, or a short nap *
 const MKT=["tomato","tatashe","rodo","onion","ugu","efo","bitter","ewedu","okra","gegg","carrot","cabbage","cucumber","potato","sweetpot","cocoyam","ginger","garlic","plantain","yam",
  "orange","banana","pine","wmelon","pawpaw","mango","agbalumo","avocado","garri","elubo","ofada","beans","gnut","palm","oil","egusi","crayfish","iru","stockfish","smoked","fish","goat","ponmo","egg","rice","cube"];
 function marketFood(){const l=MKT.map(id=>{const p=PROD.find(x=>x.id===id);if(!p)return null;const pr=Math.round(pz(p).p*.85/50)*50;
- return[p.e+" "+p.n+" · "+money(pr),"You have "+(G.inv[id]||0)+" at home",()=>{if(G.cash<pr)return "Not enough money.";G.cash-=pr;G.inv[id]=(G.inv[id]||0)+1;G.t+=5;hud();return "🧺 "+rnd(["Trader: “Fine fine "+p.n.toLowerCase()+" for you!”","You bargained small and the trader smiled.","Trader added a little extra. “Na dash!”"])+" It's in your kitchen at home."}]}).filter(Boolean);
+ return[p.e+" "+p.n+" · "+money(pr),"You have "+(G.inv[id]||0)+" at home",()=>{if(G.cash<pr)return "Not enough money.";G.cash-=pr;const wh=typeof SB!=="undefined"?SB.add(id,1):(G.inv[id]=(G.inv[id]||0)+1,"home");G.t+=5;hud();return "🧺 "+rnd(["Trader: “Fine fine "+p.n.toLowerCase()+" for you!”","You bargained small and the trader smiled.","Trader added a little extra. “Na dash!”"])+(wh==="bag"?" It's in your backpack.":wh==="sb"?" It's in your shopping bag. Put it in the fridge when you get home.":" It's in your kitchen at home.")}]}).filter(Boolean);
  l.push(["← Back to the Market","",()=>{cur={k:"market"};return null}]);
  return{t:"🧺 Foodstuff",d:"Market prices. Everything you buy goes straight to your kitchen at home.<br>🧺 Your stock: "+stockText(),o:l}}
 function homeKitchen(){const inv=G.inv;return{t:"🍳 Kitchen",d:"🧺 Your food stock: "+stockText()+"<br>Buy foodstuff at the Market or the Supermarket. Home cooking fills you more and costs less.",o:RECIPES.slice().sort((a,b)=>missOf(a).length-missOf(b).length).map(r=>{const miss=Object.keys(r.need).filter(k=>(inv[k]||0)<r.need[k]);
@@ -518,7 +518,7 @@ const bkLines=()=>linesOf(PROD.map(pz),G.bk),bkCount=()=>cntOf(bkLines());
 function shelf(cats,t,d){/* market foodstuff (mk) is sold in the markets, not the supermarket */return()=>orderView({t,d:d+" Add to your basket, then pay at the checkout.",items:PROD.filter(p=>!p.mk&&(cats.includes(p.a)||cats.includes(p.a2))).map(pz),all:PROD.filter(p=>!p.mk||(G.bk&&G.bk[p.id])).map(pz),cart:G.bk,cn:"🧺 Basket (all aisles)"})}
 function superTill(){const L=bkLines(),tot=totOf(L);
  if(!L.length)return{t:"🧾 Checkout",d:"Cashier: “Your basket empty o. Go pick something first.”",o:[]};
- const pay=tr=>()=>{if(G.cash<tot)return "Not enough money. Take some items out of your basket.";if(tr&&Math.random()<.25)return "“Network no go through. Abeg try again or pay cash.” 📶";use({c:-tot,t:.3});L.forEach(([i,q])=>G.inv[i.id]=(G.inv[i.id]||0)+q);G.bk={};return "Cashier: “Thank you, come again!” Your groceries are now in your kitchen at home. 🛍️"};
+ const pay=tr=>()=>{if(G.cash<tot)return "Not enough money. Take some items out of your basket.";if(tr&&Math.random()<.25)return "“Network no go through. Abeg try again or pay cash.” 📶";use({c:-tot,t:.3});const sbOn=typeof SB!=="undefined";L.forEach(([i,q])=>{if(sbOn)SB.add(i.id,q);else G.inv[i.id]=(G.inv[i.id]||0)+q});G.bk={};return "Cashier: “Thank you, come again!” "+(sbOn?"Your groceries are in your shopping bag (snacks and drinks in your backpack). Put them in the fridge when you get home, fresh food spoils. 🛍️":"Your groceries are now in your kitchen at home. 🛍️")};
  return{t:"🧾 Checkout",d:"Beep, beep, beep. The cashier scans everything.",html:'<div class="rc">'+L.map(([i,q])=>"<div><span>"+q+" × "+i.n+"</span><span>"+money(i.p*q)+"</span></div>").join("")+'<div class="rt"><span>Total</span><span>'+money(tot)+"</span></div></div>",
  o:[["Pay cash ("+money(tot)+")","",pay(0)],["Pay by transfer","Sometimes the network fails",pay(1)],["Put everything back","Empty your basket",()=>{G.bk={};return "You returned everything to the shelves."}]]}}
 
@@ -1333,7 +1333,22 @@ function fridgeItems(){const ks=Object.keys(FOODS).filter(k=>!FOODS[k].free&&(G.
  const tap=["🚰 Cup of drinking water · free · Thirst +20",()=>startEat("tap")];
  if(!ks.length)return[tap,["Empty. Buy food or drinks at the Supermarket",null,true]];
  return ks.map(k=>{const F=FOODS[k];return[F.e+(F.kind==="fruit"?" Eat ":" Get ")+F.n.toLowerCase()+" ×"+G.inv[k],()=>startEat(k)]}).concat([tap])}
-function startEat(k){const I=INT.home,F=FOODS[k],fr=I&&I.fr;if(ACTV||MODE!=="home"||!fr)return null;if(!F.free&&!((G.inv[k]||0)>0))return "You don't have any "+F.n.toLowerCase()+".";
+/* drinks: you drink standing at the fridge, then close it and put the bottle/cup down */
+function drinkOv(A,t){const c=(t%2.4)/2.4,up=c<.62?Math.sin(Math.PI*c/.62):0;A.cyc=c;A.up=up;return{aR:-.35-.45*up,eR:-1.15-1.0*up,oR:-.22*up,aL:-.15,eL:-.25,hd:-.24*up}}
+function startDrink(k){const I=INT.home,F=FOODS[k],fr=I&&I.fr;if(ACTV||MODE!=="home"||!fr)return null;if(!F.free&&!((G.inv[k]||0)>0))return "You don't have any "+F.n.toLowerCase()+".";
+ const nm=fr.kind==="cooler"?"cooler":"fridge",cup=k==="tap";
+ return startSeq({icon:F.e,label:"Drinking",data:{},
+  seq:[PH.walk(fr.stand,"Walking to the "+nm),PH.face(fr.face!=null?fr.face:Math.PI/2,"Facing the "+nm),
+   PH.anim(.8,"Opening the "+nm,(q,A)=>{fr.set(ease(q));A.data.open=1;A.ov=t=>reachOv(fr.kind,"open",q)}),
+   PH.anim(.9,cup?"Pouring a cup of water":"Taking out the "+F.n.toLowerCase(),(q,A)=>{A.ov=t=>reachOv(fr.kind,"take",q);if(q>.5&&!A.prop){A.prop=foodProp(F);A.held=1}}),
+   PH.act(F.min,"Drinking "+F.n.toLowerCase()+" at the "+nm,(f,A,t)=>{A.ov=tt=>drinkOv(A,tt)}),
+   PH.commit(A=>{if(!F.free)G.inv[k]--;const th=typeof NEEDS!=="undefined"?(NEEDS.HYD[k]||0):0;use({f:F.f||0,mo:F.mo||0,e:F.e2||0,hp:F.hp||0,th});toast("✅ "+F.verb+(F.f?" Energy +"+F.f+".":"")+(th?" Thirst +"+th+".":""))}),
+   PH.anim(.6,cup?"Putting the cup down":"Putting the empty bottle away",(q,A)=>{A.ov=t=>reachOv(fr.kind,"take",1-q);if(q>.6&&A.prop){A.prop.rm();A.prop=null}}),
+   PH.anim(.7,"Closing the "+nm,(q,A)=>{fr.set(1-ease(q));A.ov=t=>reachOv(fr.kind,"shut",q);if(q>=1)A.data.open=0})],
+  tick:A=>{A.focus={x:fr.stand.x,z:fr.stand.z};const P=A.prop;if(!P)return;const h=handPos("hR"),ry=pl.ang||0;P.g.position.set(h.x+Math.sin(ry)*.04,h.y-.08,h.z+Math.cos(ry)*.04);P.g.rotation.set(0,ry,0);if(A.step==="act")P.g.rotateX(-1.25*(A.up||0));if(P.lift)P.lift.visible=false},
+  onCancel:A=>{const c=[];c.push(PH.anim(.3,"Putting it back",(q,B)=>{if(q>.5&&B.prop){B.prop.rm();B.prop=null}}));if(A.data.open)c.push(PH.anim(.5,"Closing the "+nm,(q,B)=>{fr.set(1-q);B.ov=t=>reachOv(fr.kind,"shut",q)}));toast("Cancelled. Nothing was drunk.");return c},
+  onEnd:A=>{if(A.prop){A.prop.rm();A.prop=null}fr.set(0)}})}
+function startEat(k){const I=INT.home,F=FOODS[k],fr=I&&I.fr;if(F&&F.kind==="bottle")return startDrink(k);if(ACTV||MODE!=="home"||!fr)return null;if(!F.free&&!((G.inv[k]||0)>0))return "You don't have any "+F.n.toLowerCase()+".";
  const nm=fr.kind==="cooler"?"cooler":"fridge",drink=F.kind==="bottle";
  return startSeq({icon:F.e,label:drink?"Drinking":"Eating",data:{},
   seq:[PH.walk(fr.stand,"Walking to the "+nm),PH.face(fr.face!=null?fr.face:Math.PI/2,"Facing the "+nm),
