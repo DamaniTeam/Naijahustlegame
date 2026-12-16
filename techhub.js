@@ -12,7 +12,20 @@ const Z=[
 function opts(){try{return ACT.tech()}catch(e){console.warn("tech",e);return{t:"",d:"",o:[]}}}
 function zone(k){return()=>{const a=opts(),z=Z.find(x=>x.k===k);let o=a.o.filter(b=>z.re.test(b[0]));
   if(k==="content"&&typeof SU!=="undefined")o=o.concat(SU.actOpts());
+  if(k==="desk")o=o.concat([mentor()]);
   if(!o.length)o=[["Nothing to do here right now","",null,true]];return{t:z.t,d:a.d,o}}}
+/* ---------- new: mentor, events board, game corner ---------- */
+const nm=n=>"₦"+Math.round(n).toLocaleString("en-NG");
+const wk=()=>Math.floor((day()-1)/7),dow=()=>(day()-1)%7; /* 0 = Monday */
+function mentor(){const done=G.mtD===day(),free=(G.rep||0)>=30;return["🧑🏾‍🏫 Ask a senior developer for help (1h)",done?"Once a day · come back tomorrow":"Code +2 · "+(free?"free (they know you)":nm(5000)+" for their time"),()=>{if(!free&&G.cash<5000)return "You need "+nm(5000)+".";G.mtD=day();return go({t:1,c:free?0:-5000,e:-4},"",()=>{G.code=Math.min(100,(G.code||0)+2);return rnd(["She showed you how to debug properly. Code "+G.code+"/100.","He reviewed your code and found 7 mistakes. Painful, but you learned. Code "+G.code+"/100.","You paired on a real project for an hour. Code "+G.code+"/100."])})},done]}
+function events(){const l=[],d=dow(),h=hr();
+ const hk=G.hk===wk();l.push(["🏆 Weekend hackathon (6h)",d!==5?"Only on Saturdays · today is "+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][d]:hk?"You already joined this week's":(G.code||0)<20?"Needs Code 20":"Win "+nm(500000)+" · chance grows with your Code",()=>go({t:6,e:-30,f:-15,me:30},"",()=>{G.hk=wk();const ch=.1+(G.code||0)/150;if(Math.random()<ch){G.cash+=500000;G.rep=cl(G.rep+8);if(typeof ms==="function"&&G.cash>=1e6)ms("mil");return "🏆 Your team WON the hackathon! "+nm(500000)+" prize and everybody wants your number."}G.code=Math.min(100,(G.code||0)+3);G.rep=cl(G.rep+2);return "No prize this time, but you learned a lot. Code +3, Rep +2."}),d!==5||hk||(G.code||0)<20]);
+ const ev=h>=17&&h<21;l.push(["🤝 Tech meetup (2h)",ev?"Talks and networking · Rep +3":"Evenings, 5pm–9pm",()=>go({t:2,rep:3,mo:4,e:-6},"",()=>rnd(["A founder talked about raising money in Naija.","A talk on AI for African languages. You were inspired.","Free small chops and great people."])+(typeof meet==="function"?meet():"")),!ev]);
+ const dd=G.dd===wk(),su=G.su;l.push(["🚀 Demo day (2h)",!su?"For founders: start a startup first":d!==4?"Only on Fridays":dd?"You pitched this week already":"Pitch to angel investors · maybe "+nm(2000000)+" for 5%",()=>go({t:2,e:-10,me:10},"",()=>{G.dd=wk();const ch=.3+su.prod/200+(G.rep||0)/400;if(Math.random()<ch){su.bank+=2000000;su.own=Math.round(su.own*.95*1000)/1000;G.rep=cl(G.rep+5);return "🎉 An angel investor put "+nm(2000000)+" into "+su.n+" for 5%."}G.rep=cl(G.rep+1);return "“Interesting. Keep building.” No money yet, but they followed you on LinkedIn."}),!su||d!==4||dd]);
+ return{t:"📅 Events board",d:"This week at Hustle Hub: hackathon Saturday, demo day Friday, meetups every evening.",o:l}}
+function games(){return{t:"🎮 Game corner",d:"PS5, a table tennis table and loud trash talk.",o:[
+ ["🎮 FIFA on the PS5 (1h) · "+nm(1000),"Mood +8",()=>go({t:1,c:-1000,mo:8,st:-4},rnd(["You won 3–1. You're still talking about it.","You lost on penalties. Rematch tomorrow!","Your opponent rage-quit. 😂"]))],
+ ["🏓 Table tennis (30 min)","Free · Mood +4, Fitness +1",()=>go({t:.5,mo:4,fit:1},rnd(["Fast rally! You won the last point.","You lost 11–7 to the intern."]))]]}}
 function front(){const a=opts(),o=a.o.filter(b=>!Z.some(z=>z.re.test(b[0])));
  return{t:"🛎️ Front desk",d:"“Welcome to Hustle Hub! Wifi is free, light is "+(G.blk?"from the gen today":"from NEPA for now")+". Desks are at the back, the studio is on the right.”",o:o.length?o:[["Where is everything?","Coding desks · founders' desk · studio · content corner · japa desk · café",()=>"Coding desks in the middle (the 🚀 founders' desk is on the right of them), the recording booth on the right, the ring-light corner on the left, and the study-abroad desk at the back. Drinks at the café by the door."]]}}
 function cafe(){return{t:"☕ Hub café",d:"Coffee, cold drinks and small chops for long coding nights.",o:[
@@ -58,9 +71,15 @@ function build(){const W=16,D=11,I=room("tech",W,D,0x3b404a,0xe8edf2),b=I.b,sc=I
  b(2.4,1,.6,0x6b4f3a,-5.6,.5,3.4,1);b(2.5,.06,.7,0x2a2a2a,-5.6,1.03,3.4);b(.35,.45,.3,0x999,-6.2,1.28,3.45);
  [0,1,2].forEach(k=>I.c(.05,.18,[0xd94f70,0xf6b800,0x2e86de][k],-5.3+k*.3,1.15,3.4));I.npc({fem:1,skin:0,hair:3,out:5,col:2},-5.6,3.95,Math.PI,"talk",0);
  I.spot("Hub café","☕",-5.6,2.5,cafe,1.1);
+ /* events board (left wall) and game corner (right) */
+ plane(sc,tex((q,w,h)=>{q.fillStyle="#3e2723";q.fillRect(0,0,w,h);q.fillStyle="#ffd166";q.font="bold 40px system-ui";q.fillText("THIS WEEK",24,52);q.fillStyle="#fff";q.font="28px system-ui";["Fri · Demo day","Sat · Hackathon ₦500k","Daily 5–9pm · Meetup"].forEach((s2,i)=>q.fillText(s2,24,110+i*44))},512,256),1.8,.9,-7.9,1.5,.4,Math.PI/2);
+ I.spot("Events board","📅",-6.8,.4,events,1);
+ b(.08,.7,1.3,0x111111,7.9,1.3,.2);b(.04,.62,1.2,M(0x1565c0,{emissive:0x0d47a1,emissiveIntensity:.7}),7.85,1.3,.2);b(1.6,.4,.7,0x5d4037,6.6,.2,.2,1);b(1.6,.45,.12,0x5d4037,6.6,.5,-.13);
+ b(1.2,.06,.7,0x1565c0,5.6,.75,-1.15,1);b(.02,.12,.7,0xffffff,5.6,.84,-1.15);I.npc({fem:0,skin:1,hair:2,out:6,col:4},6.4,.9,Math.PI,"talk",0);
+ I.spot("Game corner","🎮",6,1.3,games,1);
  /* generator outside the window when NEPA takes light */
  const gen=new THREE.Group();gen.position.set(7.4,0,4.7);sc.add(gen);const gb=new THREE.Mesh(new THREE.BoxGeometry(.9,.6,.5),M(0xd62828));gb.position.y=.3;gen.add(gb);
  plants(I,M);const t0=I.tick;I.tick=(t,dt)=>{t0&&t0(t,dt);gen.visible=!!G.blk;if(G.blk)gb.position.y=.3+Math.sin(t*40)*.01;ring.material.emissiveIntensity=.8+Math.sin(t*2)*.2;scr.emissiveIntensity=.8+Math.sin(t*.7)*.1};
  return I}
 function plants(I,M){[[-7.4,-0.5],[7.4,1],[-1.2,4.6]].forEach(([x,z])=>{I.c(.25,.45,0xe0e0e0,x,.22,z,1);const p=new THREE.Mesh(new THREE.SphereGeometry(.42,10,8),M(0x2e7d32));p.position.set(x,.85,z);I.sc.add(p)})}
-return{build,zone,front,cafe}})();
+return{build,zone,front,cafe,events,games}})();

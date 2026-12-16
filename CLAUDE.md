@@ -49,7 +49,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
   matches no corner shows at the front desk). Getting around: city-map "Your street" card lists every street place,
   and street pins show when zoomed in; TRAVEL.go(k) offers Trek/Keke/Bus/Cab (AIR.rides, cheaper for short hops),
   checks bank (8am–4pm) and club (6pm) hours before you pay, then puts you at the door (walk-in places open).
-  Banks: the street Trust Bank exists in all six cities (tested Lagos and Kano). Office and Town Hall stay menus.
+  Banks: the street Trust Bank exists in all six cities (tested Lagos and Kano). Town Hall stays a menu.
 - Owner fixes (Dec 15): home choice is now "Live with family" or "Rent your own place" (roommates + places only
   under Rent; window.HRENT). Startups (startup.js, SU): G.su={k,n,stage,prod,users,team,bank,own,pd,neg,lic};
   fintech/crypto/marketplace/fashion label/film studio; Founders' desk in the Tech Hub + Career hub; SU.morning
@@ -82,6 +82,13 @@ Open `index.html` in a browser, or run any static file server in this folder.
   suite ₦80k/day or full floor ₦250k/day (G.su.off, rent each morning), map pin, reception/team lunch, CEO desk,
   board room (investors, every 3 days), client meetings (1/day, by business type), customer service, big screen
   value chart + IPO (Series A, ₦500M) and share sales, coffee bar. Goal step "Rent an office for your company".
+- Walk-in Office (office.js, OFFICE, "Zenith Towers"; B office in:1): every job choice still comes from ACT.office()
+  (apply, shift, promotion exam, resign, connection) sorted into HR desk / Your desk / Oga's office; new: Oga
+  feedback, staff canteen, tea point (G.ofT), notice board (your pay + vacancies), colleagues gist (G.ofG, meet()).
+  Tech Hub extras: mentor at the coding desks (Code +2 once a day, G.mtD), events board — Saturday hackathon
+  (Code 20+, ₦500k prize, G.hk week), evening meetups, Friday demo day for founders (G.dd), game corner (FIFA,
+  table tennis). The profile "Lv." badge is hidden until Phase 3. Next owner steps, in order: Town Hall walk-in,
+  landmarks, Needs Stage B, first-play guide.
 - Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
   districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
   to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
@@ -118,7 +125,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·
