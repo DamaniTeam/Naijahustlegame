@@ -51,7 +51,7 @@ body.fs .bub{font-size:12px;padding:4px 8px;max-width:min(56%,210px);border-radi
 #hx .nav button{width:66px;border:0;border-radius:14px;padding:6px 0 5px;background:linear-gradient(180deg,#5b3f86,#432d66);color:#fff;font-size:19px;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}#hx .nav button small{display:block;font-size:10.5px;margin-top:3px;font-weight:600}
 #hx .nav button .dot{position:absolute;margin:-6px 0 0 12px;width:9px;height:9px;border-radius:50%;background:#ff4d6d}
 #hx .cm{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));padding:8px;display:flex;flex-direction:column;gap:6px;min-width:150px}
-#hx .cm button{border:0;border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.1);color:#fff;font-size:13px;text-align:left}#hx .cm button.on{background:#e8c547;color:#2a1d07;font-weight:700}
+#hx .cm button{border:0;border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.1);color:#fff;font-size:13px;text-align:left}#hx .cm button.on{background:#e8c547;color:#2a1d07;font-weight:700}.cm button.cx{background:rgba(255,255,255,.22);text-align:center;font-weight:700}
 #hx.dim .nav,#hx.dim .ob,#hx.dim .ox,#hx.dim .wx,#hx.dim .cm{display:none!important}
 @media (max-width:410px) and (orientation:portrait){#hx .tc{top:calc(env(safe-area-inset-top,0px) + 58px);left:50%}#hx .wb,#hx .wbh{top:calc(env(safe-area-inset-top,0px) + 96px)}#hx .ob{top:calc(env(safe-area-inset-top,0px) + 58px)}
  #hx .wx,#hx .ox{top:calc(env(safe-area-inset-top,0px) + 136px)}body.fs #ov,body.fs #amenu,body.fs #actbar{top:calc(env(safe-area-inset-top,0px) + 140px)}#hx .wb .m{width:31px}}
@@ -101,6 +101,8 @@ function build(){if(el)return;addCss();
  $("hxPh").onclick=()=>{close();const b=document.getElementById("phB0");if(b)b.click()};
  $("hxInv").onclick=()=>{close();cur={fn:invView};G.pm="";draw()};
  $("hxCam").onclick=()=>{camMenu=!camMenu;exp=false;obj=false;paint(true)};
+ /* tap anywhere outside the camera menu to close it */
+ document.addEventListener("pointerdown",e=>{if(!camMenu)return;const c=document.getElementById("hxC"),b=document.getElementById("hxCam");if(c&&c.contains(e.target)||b&&b.contains(e.target))return;camMenu=false;paint(true)},true);
  /* the action button: icon in a circle + short label */
  const act=$("act");let busy=false;new MutationObserver(()=>{if(busy)return;const t=act.textContent||"";if(act.querySelector(".ai"))return;busy=true;const m=t.replace(/^👆\s*/,"").match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);
   act.innerHTML='<span class="ai">'+(m?m[1]:"👆")+'</span><span class="at">'+esc(m?m[2]:t.replace(/^👆\s*/,""))+'</span>';busy=false}).observe(act,{childList:true,characterData:true,subtree:true});
@@ -131,10 +133,12 @@ let lastB="";function paint(force){if(!el)return;const $=id=>document.getElement
  $("hxOx").style.display=obj?"block":"none";if(obj){const job=status(),where=MODE==="out"?rg().a:MODE==="island"?(typeof MKTS!=="undefined"?MKTS.cur().dist+" · "+MKTS.cur().mk:"Lagos Island · CMS"):"Inside "+((B.find(x=>x.k===MODE)||{n:"the salon"}).n.replace(/^\S+ /,""));
   const lg=typeof LS!=="undefined"?LS.next():[];$("hxOx").innerHTML=(lg.length?'<h5>Your life goals</h5>'+lg.map(g=>'<div class="lgx'+(g.main?' m':'')+'">'+(g.main?'⭐ ':'')+g.icon+' <b>'+g.name+'</b> <span>'+g.n+'/'+g.of+'</span><br>→ '+LANG.tr(g.step)+(g.hint?'<br><i>'+LANG.tr(g.hint)+'</i>':'')+'</div>').join(''):(typeof LS!=="undefined"&&G.nm?'<h5>Your life goals</h5><div>🌟 Not set yet: tap your picture → Pick my life goals</div>':''))+'<h5>Next step</h5><div>🎯 '+LANG.tr(goal())+'</div><h5>Now</h5><div>'+job+' · 📍 '+where+'</div>'+(G.crs&&!G.deg?'<h5>School</h5><div>🎓 '+COURSES[G.crs].n+', '+G.lvl+'00 level</div>':'')+(G.job?'<h5>Work</h5><div>💼 '+JOBS[G.job].n+'</div>':'')+(G.shop?'<h5>Business</h5><div>🏪 '+G.trade+' shop, level '+G.shop+'</div>':'')+'<div style="font-size:10.5px;color:#cbbfa6">Tap to close.</div>'}
  $("hxC").style.display=camMenu?"flex":"none";if(camMenu){const m=typeof CVM!=="undefined"?CVM:0,mu=typeof MUSIC!=="undefined"&&MUSIC.playing,so=document.getElementById("sndB");
-  $("hxC").innerHTML=[[0,"🛰️ Aerial view"],[1,"🔎 Close view"],[2,"🧍 Portrait"]].map(v=>'<button data-v="'+v[0]+'"'+(m===v[0]?' class="on"':'')+'>'+v[1]+'</button>').join("")+'<button data-mu="1">'+(mu?"🎵 Music: on":"🎵 Music: off")+'</button><button data-so="1">'+(so?so.textContent:"🔊 Sound")+'</button><button data-gx="1">⚙️ Graphics & settings</button><button data-pf="1">📊 Performance'+(typeof PERF!=="undefined"&&PERF.on?": on":"")+'</button>';
-  $("hxC").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.v!=null){vm(+b.dataset.v);camMenu=false}else if(b.dataset.mu)MUSIC.toggle();else if(b.dataset.so)STREET.toggleSound();else if(b.dataset.gx){camMenu=false;pauseGame()}else if(b.dataset.pf&&typeof PERF!=="undefined"){PERF.toggle();camMenu=false}paint(true)})}
+  $("hxC").innerHTML=[[0,"🛰️ Aerial view"],[1,"🔎 Close view"],[2,"🧍 Portrait"]].map(v=>'<button data-v="'+v[0]+'"'+(m===v[0]?' class="on"':'')+'>'+v[1]+'</button>').join("")+'<button data-mu="1">'+(mu?"🎵 Music: on":"🎵 Music: off")+'</button><button data-so="1">'+(so?so.textContent:"🔊 Sound")+'</button><button data-gx="1">⚙️ Graphics & settings</button><button data-pf="1">📊 Performance'+(typeof PERF!=="undefined"&&PERF.on?": on":"")+'</button><button data-cx="1" class="cx">✕ Close</button>';
+  $("hxC").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.v!=null){vm(+b.dataset.v);camMenu=false}else if(b.dataset.mu)MUSIC.toggle();else if(b.dataset.so)STREET.toggleSound();else if(b.dataset.gx){camMenu=false;pauseGame()}else if(b.dataset.pf&&typeof PERF!=="undefined"){PERF.toggle();camMenu=false}else if(b.dataset.cx)camMenu=false;paint(true)})}
  /* hide the floating HUD bits while a menu panel or the phone is open, so they don't cover it */
- const menu=!!(cur&&document.getElementById("pn").style.display!=="none");el.classList.toggle("dim",menu)}
+ /* the chat answer box (#amenu) sits at the bottom too: hide the Map/Phone/Inventory/Camera bar while it's open */
+ const am=document.getElementById("amenu"),chat=!!(am&&am.style.display!=="none"&&am.style.display!==""&&am.classList.contains("cv"));
+ const menu=!!(cur&&document.getElementById("pn").style.display!=="none")||chat;el.classList.toggle("dim",menu);{const j=document.getElementById("joy");if(j)j.style.visibility=chat?"hidden":""}}
 /* ---------- on/off with gameplay ---------- */
 /* character creation also fills the whole screen: character in the top half, options in a sheet below (or on the right in landscape) */
 let crOn=false,crKey="";
