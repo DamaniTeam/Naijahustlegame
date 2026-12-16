@@ -87,7 +87,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
   feedback, staff canteen, tea point (G.ofT), notice board (your pay + vacancies), colleagues gist (G.ofG, meet()).
   Tech Hub extras: mentor at the coding desks (Code +2 once a day, G.mtD), events board — Saturday hackathon
   (Code 20+, ₦500k prize, G.hk week), evening meetups, Friday demo day for founders (G.dd), game corner (FIFA,
-  table tennis). The profile "Lv." badge is hidden until Phase 3. Next owner steps, in order: landmarks, Needs Stage B, first-play guide.
+  table tennis). The profile "Lv." badge is hidden until Phase 3. Next owner steps, in order: Needs Stage B, first-play guide.
 - Public toilets (wc.js, WC): every walk-in public venue gets a 🚻 booth (auto-placed along a wall; Tech Hub has a
   door in the back wall). Free: airport, Tech Hub, hospital, university, your HQ; staff (office/job place), hotel
   guests, students (campus); everyone else must be a customer today (spent cash inside: G.cust[place]=day). Not
@@ -104,6 +104,16 @@ Open `index.html` in a browser, or run any static file server in this folder.
   (rally ₦50k Rep +10, posters ₦100k Rep +6, market women Rep +4 once a day, G.mkw), council chamber once
   elected (sitting Rep +2 a day G.sit, a motion Rep +3 G.mot), your office (fund borehole ₦2M / roads ₦5M /
   street lights ₦3M → same G.A town upgrades as protests, Rep +12), notice board. Toilet free here.
+- Landmarks open (landmarks.js, LMK; MODE "lmk", one scene rebuilt per place, at/G.lmAt): every landmark pin has
+  📍 Visit → AIR.rides. Scene types by kind (LMK.KIND): stadium (matches 4–9pm, bigger Fri/Sat, 5-a-side), beach
+  (relax, swim, horse, beach party after 6pm), park (jog, picnic, read, partner walk), theatre (film, play,
+  premiere for actors with 3+ roles), church (Sunday service), mosque (Jumat on Friday), palace (homage, tour,
+  horsemen), heritage (museum/dye pits/walls: tour, photos), sight (squares, bridges, towers, govt: photos,
+  walk, sunset), rock (hike), shop (Computer Village: used laptop ₦280k, phone fix; other markets → MKF.view),
+  mall (food court, cinema). Opening hours per type; daily limits in G.lmD. New "Naija Lights Film Studios" pin
+  in every city (made-up): audition/shoot (SU.actOpts), rehearse (G.act.reh → +10% audition chance that day),
+  work as an extra (₦7k, Fans +20), film-startup founders shoot episodes (₦300k company money, Product +10,
+  viewers +5%) and hold casting calls, makeup tour, catering. Toilets free at landmarks.
 - Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
   districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
   to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
@@ -140,7 +150,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · wc.js · townhall.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · wc.js · townhall.js · landmarks.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·
