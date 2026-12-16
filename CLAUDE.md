@@ -89,6 +89,13 @@ Open `index.html` in a browser, or run any static file server in this folder.
   (Code 20+, ₦500k prize, G.hk week), evening meetups, Friday demo day for founders (G.dd), game corner (FIFA,
   table tennis). The profile "Lv." badge is hidden until Phase 3. Next owner steps, in order: Town Hall walk-in,
   landmarks, Needs Stage B, first-play guide.
+- Public toilets (wc.js, WC): every walk-in public venue gets a 🚻 booth (auto-placed along a wall; Tech Hub has a
+  door in the back wall). Free: airport, Tech Hub, hospital, university, your HQ; staff (office/job place), hotel
+  guests, students (campus); everyone else must be a customer today (spent cash inside: G.cust[place]=day). Not
+  allowed → toilet inspector with a red floor "eyes" cone that turns away at random; reach the door unseen to use
+  it, then get 2.6 m away; caught near the door while in the cone = ₦5,000 fine (or all cash), Mood −6, thrown out.
+  Main markets: pay toilet ₦100. BUILD[k] is wrapped by WC.init (boot). Map: Home pin is "🏠 Home" (bigger,
+  purple beacon) and a 🏠 button centres the map on home.
 - Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
   districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
   to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
@@ -125,7 +132,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · wc.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·

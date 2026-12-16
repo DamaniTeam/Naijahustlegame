@@ -22,7 +22,7 @@ function css(){const s=document.createElement("style");s.textContent=
  "#cmap .lb{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}"+
  "#cmap .pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:rgba(255,255,255,.94);color:#2a1f38;border-radius:10px;padding:3px 7px 3px 5px;font:700 11px/1.15 system-ui;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);border:1.5px solid #fff}"+
  "#cmap .pin:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-5px;border:5px solid transparent;border-top-color:rgba(255,255,255,.94);border-bottom:0}"+
- "#cmap .pin.mk{background:#e8c547;border-color:#fff7d1}#cmap .pin.mk:after{border-top-color:#e8c547}#cmap .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}#cmap .sg button{font:600 12px/1.2 system-ui;padding:8px 4px;border-radius:10px;background:#e6f4ec;color:#0b4d2c;border:0}#cmap .sg button:disabled{opacity:.45}#cmap .pin.hosp{background:#d32f2f;color:#fff;border-color:#ffcdd2;font-size:13px!important}#cmap .pin.hosp:after{border-top-color:#d32f2f}#cmap .pin.st{background:#e6f4ec;color:#0b4d2c;border-color:#fff}#cmap .pin.st:after{border-top-color:#e6f4ec}#cmap .pin.me{background:#7e57c2;color:#fff;border-color:#e9ddff}#cmap .pin.me:after{border-top-color:#7e57c2}"+
+ "#cmap .pin.mk{background:#e8c547;border-color:#fff7d1}#cmap .pin.mk:after{border-top-color:#e8c547}#cmap .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}#cmap .sg button{font:600 12px/1.2 system-ui;padding:8px 4px;border-radius:10px;background:#e6f4ec;color:#0b4d2c;border:0}#cmap .sg button:disabled{opacity:.45}#cmap .pin.hosp{background:#d32f2f;color:#fff;border-color:#ffcdd2;font-size:13px!important}#cmap .pin.hosp:after{border-top-color:#d32f2f}#cmap .pin.st{background:#e6f4ec;color:#0b4d2c;border-color:#fff}#cmap .pin.st:after{border-top-color:#e6f4ec}#cmap .pin.me{background:#7e57c2;color:#fff;border-color:#e9ddff;z-index:6;font-size:14px!important;padding:6px 12px!important}#cmap .pin.me:after{border-top-color:#7e57c2}"+
  "#cmap .pin.sel{outline:3px solid #ff7a00}#cmap .ar{position:absolute;transform:translate(-50%,-50%);color:#fff;font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 8px rgba(0,0,0,.35);white-space:nowrap}"+
  "#cmap .cd{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:4;background:rgba(36,26,54,.95);color:#fff3d6;border:1px solid rgba(232,197,71,.5);border-radius:16px;padding:12px 14px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}"+
  "#cmap .cd h4{margin:0 0 4px;font:800 16px system-ui}#cmap .cd p{margin:0 0 10px;font:500 13px/1.4 system-ui;opacity:.9}#cmap .cd .rw{display:flex;gap:8px;flex-wrap:wrap}"+
@@ -63,7 +63,9 @@ function build(){const rgk=G.rg||"lagos",P=MKTS.places();sc=new THREE.Scene();sc
  (P.areas||[]).forEach(a=>pins.push({area:1,n:a[0],x:a[1],z:a[2]}));
  /* home: the district that matches where you live, else the first one */
  const ra=(typeof rg==="function"?rg().a:"")||"",ha=(P.areas||[]).find(a=>ra.toLowerCase().includes(a[0].toLowerCase().split(" ")[0]))||(P.areas||[])[0]||["",0,0];
- home={n:"Your street",k:"home",x:ha[1]+2.5,z:ha[2]+2,note:"Where you live"+(ra?": "+ra:""),go:"home"};box(1.4,1.2,1.4,0x7e57c2,home.x,0,home.z);add(new THREE.ConeGeometry(1.15,.8,4),L(0x5e35b1),home.x,1.6,home.z,Math.PI/4);pins.push(home);
+ home={n:"Home",k:"home",x:ha[1]+2.5,z:ha[2]+2,note:"Your street, where you live"+(ra?": "+ra:""),go:"home"};box(2.2,1.8,2.2,0x7e57c2,home.x,0,home.z);add(new THREE.ConeGeometry(1.8,1.2,4),L(0x5e35b1),home.x,2.4,home.z,Math.PI/4);
+ /* a tall purple beacon so you can always spot home */
+ add(new THREE.CylinderGeometry(.18,.18,7,8),new THREE.MeshBasicMaterial({color:0xb388ff,transparent:true,opacity:.75}),home.x,6.5,home.z);pins.push(home);
  /* your company office, when you rent one */
  if(G.su&&G.su.off&&typeof SU!=="undefined"){const hp=SU.HQ.pos();box(2.2,3,2.2,0x263238,hp[0],0,hp[1]);box(2.24,.3,2.24,0x7bd88f,hp[0],3,hp[1]);pins.push({n:G.su.n+" HQ",k:"hq",ic:"🏢",x:hp[0],z:hp[1],note:"Your company office",go:"hq"})}
  /* the places on your street, in a ring around your home pin (shown when zoomed in) */
@@ -102,7 +104,7 @@ function model(k,x,z,box,add,P,ax,az){
  default:box(1.5,1.5,1.5,0xcccccc,x,0,z)}}
 
 /* ---------- labels, camera, gestures ---------- */
-function labels(){lab.innerHTML=pins.map((p,i)=>p.area?'<div class="ar" data-i="'+i+'">'+p.n+"</div>":'<div class="pin'+(p.k==="home"?" me":p.go==="market"?" mk":p.st?" st":p.k==="hospital"?" hosp":"")+'" data-i="'+i+'">'+(p.ic||(p.k==="home"?"📍":ICON[p.k]||"📌"))+" "+p.n+"</div>").join("");
+function labels(){lab.innerHTML=pins.map((p,i)=>p.area?'<div class="ar" data-i="'+i+'">'+p.n+"</div>":'<div class="pin'+(p.k==="home"?" me":p.go==="market"?" mk":p.st?" st":p.k==="hospital"?" hosp":"")+'" data-i="'+i+'">'+(p.ic||(p.k==="home"?"🏠":ICON[p.k]||"📌"))+" "+p.n+"</div>").join("");
  lab.querySelectorAll(".pin").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();pick(pins[+el.dataset.i])}))}
 const V=new THREE.Vector3();
 function place(){const w=ov.clientWidth,h=ov.clientHeight,zoomed=dist<34,far=dist>60;
@@ -134,7 +136,7 @@ function pick(p){sel=p;lab.querySelectorAll(".pin").forEach(el=>el.classList.tog
  else if(p.st)go='<button class="go" data-a="st">🚶🏾 Go there</button>';
  else if(p.k==="airport")go=MODE==="airport"?'<button disabled>📍 You are here</button>':'<button class="go" data-a="air">✈️ Go to the airport</button>';
  else go='<button disabled>Not open to visit yet</button>';
- card.innerHTML="<h4>"+(p.ic||(p.k==="home"?"📍":ICON[p.k]||"📌"))+" "+p.n+"</h4><p>"+p.note+(p.go||p.st||p.k==="airport"||p.k==="uni"?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p>'+(p.k==="home"&&typeof TRAVEL!=="undefined"?'<div class="sg">'+TRAVEL.SPOTS.map(s=>'<button data-a="st" data-k="'+s[0]+'"'+(MODE===s[0]?' disabled':'')+'>'+s[1]+' '+s[2]+'</button>').join('')+'</div>':'')+'<div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
+ card.innerHTML="<h4>"+(p.ic||(p.k==="home"?"🏠":ICON[p.k]||"📌"))+" "+p.n+"</h4><p>"+p.note+(p.go||p.st||p.k==="airport"||p.k==="uni"?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p>'+(p.k==="home"&&typeof TRAVEL!=="undefined"?'<div class="sg">'+TRAVEL.SPOTS.map(s=>'<button data-a="st" data-k="'+s[0]+'"'+(MODE===s[0]?' disabled':'')+'>'+s[1]+' '+s[2]+'</button>').join('')+'</div>':'')+'<div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
  card.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="x"){card.style.display="none";return}
   close();if(a==="mkt"){if(typeof TRANS!=="undefined"){if(MODE==="island"){cur={fn:TRANS.stopView};draw()}else TRANS.offer("island")}}
   else if(a==="hq"){if(typeof SU!=="undefined")SU.HQ.trip()}
@@ -146,9 +148,9 @@ function pick(p){sel=p;lab.querySelectorAll(".pin").forEach(el=>el.classList.tog
   else if(a==="home"){if(MODE!=="out"&&MODE!=="island"&&typeof exitInt==="function")exitInt()}})}
 
 function open(){if(on)return;if(typeof ACTV!=="undefined"&&ACTV){toast("Finish what you're doing first.");return}if(typeof MKTS==="undefined")return;
- if(!ov){css();ov=document.createElement("div");ov.id="cmap";ov.innerHTML='<canvas></canvas><div class="lb"></div><div class="tb"><div class="tt"></div><button class="bt" data-a="turn" aria-label="Turn the map">⟲</button><button class="bt" data-a="list" aria-label="Places list">📋</button><button class="bt" data-a="x" aria-label="Close map">✕</button></div><div class="cd"></div><div class="hint">Drag to move · pinch to zoom · tap a place</div>';
+ if(!ov){css();ov=document.createElement("div");ov.id="cmap";ov.innerHTML='<canvas></canvas><div class="lb"></div><div class="tb"><div class="tt"></div><button class="bt" data-a="home" aria-label="Find my home">🏠</button><button class="bt" data-a="turn" aria-label="Turn the map">⟲</button><button class="bt" data-a="list" aria-label="Places list">📋</button><button class="bt" data-a="x" aria-label="Close map">✕</button></div><div class="cd"></div><div class="hint">Drag to move · pinch to zoom · tap a place</div>';
   document.body.appendChild(ov);cv=ov.querySelector("canvas");lab=ov.querySelector(".lb");card=ov.querySelector(".cd");gestures();
-  ov.querySelector(".tb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;if(a==="x")close();else if(a==="turn")yaw0+=Math.PI/4;else if(a==="list"){close();if(typeof MAP!=="undefined"&&MAP.open)MAP.open()}});
+  ov.querySelector(".tb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;if(a==="x")close();else if(a==="home"&&home){tgt={x:home.x,z:home.z};dist=Math.min(dist,40);pick(home)}else if(a==="turn")yaw0+=Math.PI/4;else if(a==="list"){close();if(typeof MAP!=="undefined"&&MAP.open)MAP.open()}});
   addEventListener("resize",()=>{if(on)resize()})}
  ov.style.display="block";on=true;
  if(!R2){R2=new THREE.WebGLRenderer({canvas:cv,antialias:true});R2.setPixelRatio(Math.min(2,devicePixelRatio||1));camM=new THREE.PerspectiveCamera(38,1,.5,400)}

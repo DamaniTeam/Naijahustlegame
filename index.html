@@ -118,7 +118,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script><script src="office.js"></script>
+<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script><script src="office.js"></script><script src="wc.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
@@ -1639,7 +1639,7 @@ G.tt=Math.max(0,(G.tt||0)-dt);
 const hh=hr();if(!G.sleeping&&!(typeof TRANS!=="undefined"&&TRANS.busy())&&G.en<=0){if(ACTV){if(ACTV.seq){bubClear();ACTV.onEnd&&ACTV.onEnd(ACTV)}removeProp();ACTV=null;actUI();PI.sit=null;PI.sw=0}if(MODE!=="out")exitInt();P.x=36;P.y=170;G.lock="home";const m=sleep(1);Q.unshift({t:"😵 You collapsed",d:m+" Neighbours carried you home.",o:[["OK",""]],pop:1});nextQ()}
 G.as=(G.as||0)+dt;if(G.as>15){G.as=0;save()}
 hud()}
-if(typeof CROWD!=="undefined")CROWD.tick();if(typeof EVENTS!=="undefined")EVENTS.tick();if(typeof AIR!=="undefined")AIR.tick();if(typeof PLC!=="undefined")PLC.tick();if(typeof NEEDS!=="undefined")NEEDS.tick();if(typeof LS!=="undefined")LS.tick(dt);if(typeof SOC!=="undefined")SOC.tick(dt);JUMIA.tick();STREET.hawkTick();CAREERS.tick();FAMILY.tick(dt);BATH.tick(dt);LIFE.tick(dt);if(typeof HOUSE!=="undefined")HOUSE.tick(dt);if(typeof SUPER!=="undefined")SUPER.onMode();if(!GFXI){GFXI=1;applyGfx()}if(MODE==="out")render3d();else renderInt();ovUpd();actUpd();requestAnimationFrame(loop)}
+if(typeof CROWD!=="undefined")CROWD.tick();if(typeof EVENTS!=="undefined")EVENTS.tick();if(typeof AIR!=="undefined")AIR.tick();if(typeof PLC!=="undefined")PLC.tick();if(typeof WC!=="undefined")WC.tick();if(typeof NEEDS!=="undefined")NEEDS.tick();if(typeof LS!=="undefined")LS.tick(dt);if(typeof SOC!=="undefined")SOC.tick(dt);JUMIA.tick();STREET.hawkTick();CAREERS.tick();FAMILY.tick(dt);BATH.tick(dt);LIFE.tick(dt);if(typeof HOUSE!=="undefined")HOUSE.tick(dt);if(typeof SUPER!=="undefined")SUPER.onMode();if(!GFXI){GFXI=1;applyGfx()}if(MODE==="out")render3d();else renderInt();ovUpd();actUpd();requestAnimationFrame(loop)}
 const JS={x:0,y:0,on:false,block:false,id:null};let JSPD=1;
 {const joy=document.getElementById("joy"),knob=document.getElementById("knob"),RAD=46;
  const mv=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const m=Math.hypot(dx,dy);if(m>RAD){dx*=RAD/m;dy*=RAD/m}knob.style.transform="translate("+dx+"px,"+dy+"px)";const n=Math.hypot(dx,dy)/RAD;if(n<.18){JS.x=0;JS.y=0}else{JS.x=dx/RAD;JS.y=dy/RAD}};
@@ -1649,7 +1649,7 @@ const JS={x:0,y:0,on:false,block:false,id:null};let JSPD=1;
 const M={ArrowUp:"u",w:"u",ArrowDown:"d",s:"d",ArrowLeft:"l",a:"l",ArrowRight:"r",d:"r"};
 addEventListener("keydown",e=>{if(e.target&&e.target.tagName==="INPUT")return;if((e.key==="e"||e.key==="E"||e.key==="Enter")&&actB.style.display==="block"){actB.click();e.preventDefault();return}if(M[e.key]){K[M[e.key]]=1;e.preventDefault()}});addEventListener("keyup",e=>{if(M[e.key])K[M[e.key]]=0});
 /* toiletries and market foodstuff join the product list now that everything exists */
-if(typeof TOIL!=="undefined")TOIL.init();if(typeof MKF!=="undefined")MKF.init();
+if(typeof TOIL!=="undefined")TOIL.init();if(typeof MKF!=="undefined")MKF.init();if(typeof WC!=="undefined")WC.init();
 showSel();if(typeof AIR!=="undefined")AIR.boot();requestAnimationFrame(loop);
 </script>
 </body>
