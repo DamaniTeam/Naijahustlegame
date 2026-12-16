@@ -150,7 +150,8 @@ function morning(){if(!on())return "";const inv=G.inv;let m=" 🏠 The cooler wa
  if(student()&&G.stD!==day()-1&&day()>2){G.mo=cl(G.mo-3);m+=" At breakfast: “You no read yesterday. I dey watch you o!” Mood −3."}return m}
 function starter(){const inv=G.inv;fam();Object.assign(inv,{tk:(inv.tk||0)+2,bread:1,malt:2,water:4,banana:2,noodle:2,egg:4,plantain:1,oil:1,yam:1,tomato:1});
  const X=G.famx,who=X.mama?"Mama":"Papa";
- return TT(on()?["Na only ₦20k I get for hand. But for family house, food dey always: "+who+"'s pot and the cooler.","I only have ₦20k. But at the family house there's always food: "+who+"'s pot and the cooler."]
-  :["Na only ₦20k I get for hand. "+who+" drop small foodstuff and drinks for my cooler make I no hungry.","I only have ₦20k. "+who+" dropped off some groceries and drinks so I won't go hungry."])}
+ const m=money(G.cash),few=G.cash<=60000; /* say the real amount in hand, not a fixed ₦20k */
+ return TT(on()?[(few?"Na only "+m+" I get for hand. But":"I get "+m+" for hand, and")+" for family house, food dey always: "+who+"'s pot and the cooler.",(few?"I only have "+m+". But":"I have "+m+", and")+" at the family house there's always food: "+who+"'s pot and the cooler."]
+  :[(few?"Na only "+m+" I get for hand. ":"I get "+m+" for hand. ")+who+" drop small foodstuff and drinks for my cooler make I no hungry.",(few?"I only have "+m+". ":"I have "+m+". ")+who+" dropped off some groceries and drinks so I won't go hungry."])}
 let tvT=0;function tv(t){const dtt=Math.min(.1,Math.max(0,t-(tvT||t)));tvT=t;if(F&&F.anim&&F.I===INT.home)F.anim(t,dtt);if(F&&F.tv&&!F.tvTex&&F.I===INT.home)F.tv.material.color.setHex(G.blk&&!JUMIA.power()?0x111111:Math.floor(t*1.3)%2?0x2a5a8a:0x6a3a5a).convertSRGBToLinear();if(F&&F.steam)F.steam.position.y=1.2+Math.sin(t*2)*.04}
 return{on,build,tick,potView,morning,starter,tv,fam,choices,reply,freeze,get F(){return F}}})();

@@ -89,7 +89,7 @@ const EARN=["teach","bank","media","acct","dev","law","doc","civil","oil","remot
 const better=()=>EARN.filter(k=>JOBS[k]&&(!JOBS[k].rg||JOBS[k].rg===G.rg)&&JOBS[k].ok());
 function think(){const now=performance.now();if(typeof cur!=="undefined"&&cur&&cur.pop)return;if(!G||G.sel||G.end||(typeof ACTV!=="undefined"&&ACTV)||(typeof SOC!=="undefined"&&SOC.CV))return;
  if(!boot){boot=now;if(!G.qual)G.qual=better();return}
- if(G.starterSay&&now-boot>1500){const t0=G.starterSay;G.starterSay=null;lastT=now;bubClear();const b=bubble(pl,t0);b.until=now+7000;toast(t0);return}if((now-boot<4000||now-lastT<22000)&&!G.starterSay)return;
+ if(G.starterSay&&now-boot>1500){const t0=G.starterSay;G.starterSay=null;lastT=now;bubClear();const b=bubble(pl,t0);b.until=now+7000;return} /* bubble only: the same line as a toast showed it twice */if((now-boot<4000||now-lastT<22000)&&!G.starterSay)return;
  const say=(key,p,note,every)=>{const d=day();if(CD[key]&&now-CD[key]<(every||90000))return false;CD[key]=now;lastT=now;bubClear();const b=bubble(pl,TT(p));b.until=now+5200;if(note)toast(TT(note));return true};
  const p=G.path,h=hr();
  /* urgent body needs first */
