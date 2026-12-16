@@ -49,7 +49,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
   matches no corner shows at the front desk). Getting around: city-map "Your street" card lists every street place,
   and street pins show when zoomed in; TRAVEL.go(k) offers Trek/Keke/Bus/Cab (AIR.rides, cheaper for short hops),
   checks bank (8am–4pm) and club (6pm) hours before you pay, then puts you at the door (walk-in places open).
-  Banks: the street Trust Bank exists in all six cities (tested Lagos and Kano). Town Hall stays a menu.
+  Banks: the street Trust Bank exists in all six cities (tested Lagos and Kano). Town Hall is walk-in too.
 - Owner fixes (Dec 15): home choice is now "Live with family" or "Rent your own place" (roommates + places only
   under Rent; window.HRENT). Startups (startup.js, SU): G.su={k,n,stage,prod,users,team,bank,own,pd,neg,lic};
   fintech/crypto/marketplace/fashion label/film studio; Founders' desk in the Tech Hub + Career hub; SU.morning
@@ -87,8 +87,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
   feedback, staff canteen, tea point (G.ofT), notice board (your pay + vacancies), colleagues gist (G.ofG, meet()).
   Tech Hub extras: mentor at the coding desks (Code +2 once a day, G.mtD), events board — Saturday hackathon
   (Code 20+, ₦500k prize, G.hk week), evening meetups, Friday demo day for founders (G.dd), game corner (FIFA,
-  table tennis). The profile "Lv." badge is hidden until Phase 3. Next owner steps, in order: Town Hall walk-in,
-  landmarks, Needs Stage B, first-play guide.
+  table tennis). The profile "Lv." badge is hidden until Phase 3. Next owner steps, in order: landmarks, Needs Stage B, first-play guide.
 - Public toilets (wc.js, WC): every walk-in public venue gets a 🚻 booth (auto-placed along a wall; Tech Hub has a
   door in the back wall). Free: airport, Tech Hub, hospital, university, your HQ; staff (office/job place), hotel
   guests, students (campus); everyone else must be a customer today (spent cash inside: G.cust[place]=day). Not
@@ -100,6 +99,11 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - City map opens spread out (fitAll: whole city on one screen, portrait turns long side up, fog follows zoom);
   labels are pushed apart each frame (warm-started relaxation) with leader lines to a dot on the real spot;
   ⤢ re-fits the whole city, 🏠 jumps home. Street pins still appear when zoomed in.
+- Walk-in Town Hall (townhall.js, HALL; B hall in:1): ACT.hall() choices sorted into speaker's podium, community
+  desk, protest corner, electoral desk (contest results now show a made-up vote count). New: campaign office
+  (rally ₦50k Rep +10, posters ₦100k Rep +6, market women Rep +4 once a day, G.mkw), council chamber once
+  elected (sitting Rep +2 a day G.sit, a motion Rep +3 G.mot), your office (fund borehole ₦2M / roads ₦5M /
+  street lights ₦3M → same G.A town upgrades as protests, Rep +12), notice board. Toilet free here.
 - Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
   districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
   to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
@@ -136,7 +140,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · wc.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · wc.js · townhall.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·

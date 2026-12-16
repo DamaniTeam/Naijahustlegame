@@ -118,7 +118,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script><script src="office.js"></script><script src="wc.js"></script>
+<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script><script src="office.js"></script><script src="townhall.js"></script><script src="wc.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
@@ -146,7 +146,7 @@ const NH_T=NH_TIER();
 </script>
 <script type="text/plain" id="main">
 const W=360,H=480,cv=document.getElementById("c"),selEl=document.getElementById("sel"),pn=document.getElementById("pn"),KEY="naija-hustle-v2";
-const B=[{k:"home",n:"🏠 Home",x:4,y:40,c:"#e07a5f",in:1},{k:"campus",n:"🎓 Campus",x:76,y:40,c:"#8e5572",in:1},{k:"tech",n:"💻 Tech Hub",x:148,y:40,c:"#3d5a80",in:1},{k:"hall",n:"🏛️ Town Hall",x:220,y:40,c:"#2a9d8f"},{k:"club",n:"🎶 Club",x:292,y:40,c:"#5b2a86",in:1},
+const B=[{k:"home",n:"🏠 Home",x:4,y:40,c:"#e07a5f",in:1},{k:"campus",n:"🎓 Campus",x:76,y:40,c:"#8e5572",in:1},{k:"tech",n:"💻 Tech Hub",x:148,y:40,c:"#3d5a80",in:1},{k:"hall",n:"🏛️ Town Hall",x:220,y:40,c:"#2a9d8f",in:1},{k:"club",n:"🎶 Club",x:292,y:40,c:"#5b2a86",in:1},
 {k:"office",n:"💼 Office",x:2,y:330,c:"#6c757d",in:1},{k:"market",n:"🧺 Market",x:61.6,y:330,c:"#f4a261"},{k:"super",n:"🛒 Supermarket",x:121.2,y:330,c:"#2e8b57",in:1},{k:"resto",n:"🍽️ Balkan Grill",x:180.8,y:330,c:"#c0392b",in:1},{k:"gym",n:"🏋️ Gym",x:240.4,y:330,c:"#577590",in:1},{k:"bank",n:"🏦 Bank",x:300,y:330,c:"#1f6f5c",in:1}];
 B.forEach(b=>{b.w=b.y<200?64:56;b.h=90;b.dx=b.x+b.w/2;b.dy=b.y<200?144:316});
 const COURSES={med:{n:"Medicine",d:"MBBS",y:6,j:260,f:120000},law:{n:"Law",d:"LLB",y:5,j:240,f:100000},cs:{n:"Computer Science",d:"BSc",y:4,j:220,f:80000},acc:{n:"Accounting",d:"BSc",y:4,j:200,f:70000},mc:{n:"Mass Communication",d:"BSc",y:4,j:190,f:70000},bf:{n:"Banking & Finance",d:"BSc",y:4,j:195,f:70000},eng:{n:"Civil Engineering",d:"BEng",y:5,j:230,f:90000},mech:{n:"Mechanical Engineering",d:"BEng",y:5,j:230,f:90000},cheme:{n:"Chemical Engineering",d:"BEng",y:5,j:230,f:90000},ceng:{n:"Computer Engineering",d:"BEng",y:5,j:230,f:90000},pharm:{n:"Pharmacy",d:"BPharm",y:5,j:250,f:110000},econ:{n:"Economics",d:"BSc",y:4,j:200,f:70000},edu:{n:"Education",d:"BEd",y:4,j:180,f:55000},nurs:{n:"Nursing",d:"BNSc",y:5,j:230,f:90000},poly:{n:"Business Admin (Poly)",d:"HND",y:4,j:160,f:40000}};
@@ -1464,7 +1464,7 @@ home(){return buildHome()},
 salon(){return MAP.buildSalon()},
 airport(){return AIR.build()},
 tech(){return TECH.build()},
-hospital(){return PLC.build("hospital")},hotel(){return PLC.build("hotel")},showroom(){return PLC.build("showroom")},carwash(){return PLC.build("carwash")},cafe(){return PLC.build("cafe")},univ(){return UNI.build()},office(){return OFFICE.build()},hq(){return SU.HQ.build()},
+hospital(){return PLC.build("hospital")},hotel(){return PLC.build("hotel")},showroom(){return PLC.build("showroom")},carwash(){return PLC.build("carwash")},cafe(){return PLC.build("cafe")},univ(){return UNI.build()},office(){return OFFICE.build()},hall(){return HALL.build()},hq(){return SU.HQ.build()},
 campus(){const I=room("campus",14,10,0x9c9c94,0xe8e2d0),b=I.b;
  b(5.2,1.6,.08,0x5a3b22,0,1.6,-4.9);b(5,1.4,.06,0xffffff,0,1.6,-4.86);b(.1,1.6,.1,0x5a3b22,-2.5,.8,-4.86);b(.1,1.6,.1,0x5a3b22,2.5,.8,-4.86);
  b(2,.8,.8,0x7a5232,0,.4,-3.6,1);I.npc({fem:0,skin:1,hair:0,out:4,col:2},1.9,-4.2,0,"talk");I.spot("Lecturer","👨🏾‍🏫",2.9,-3.2,campLect);

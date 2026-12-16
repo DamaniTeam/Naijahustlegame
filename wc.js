@@ -10,8 +10,8 @@
    The main markets have a pay toilet (₦100). Booths are placed automatically in a free spot along a wall. */
 const WC=(function(){
 const nm=n=>"₦"+Math.round(n).toLocaleString("en-NG");
-const VEN=["tech","office","super","resto","gym","club","campus","bank","airport","hospital","hotel","showroom","carwash","cafe","univ","hq"];
-const FREE=["airport","tech","hospital","univ","hq"];
+const VEN=["hall","tech","office","super","resto","gym","club","campus","bank","airport","hospital","hotel","showroom","carwash","cafe","univ","hq"];
+const FREE=["hall","airport","tech","hospital","univ","hq"];
 const FINE=5000,R=3,HALF=.6; /* cone radius, half-angle (rad) */
 function allowed(k){k=k||MODE;if(FREE.includes(k))return true;
  if(G.job&&typeof JOBS!=="undefined"&&JOBS[G.job]){const J=JOBS[G.job];if(J.at===k)return true;if(k==="office"&&!J.at&&G.job!=="remote")return true}
