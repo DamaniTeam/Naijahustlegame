@@ -92,10 +92,14 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Public toilets (wc.js, WC): every walk-in public venue gets a 🚻 booth (auto-placed along a wall; Tech Hub has a
   door in the back wall). Free: airport, Tech Hub, hospital, university, your HQ; staff (office/job place), hotel
   guests, students (campus); everyone else must be a customer today (spent cash inside: G.cust[place]=day). Not
-  allowed → toilet inspector with a red floor "eyes" cone that turns away at random; reach the door unseen to use
+  allowed → the toilet inspector patrols the room (route out-and-back between free points, pauses to look
+  around; walk pose via npcs[].ov) with a red floor "eyes" cone in front of them; reach the door unseen to use
   it, then get 2.6 m away; caught near the door while in the cone = ₦5,000 fine (or all cash), Mood −6, thrown out.
   Main markets: pay toilet ₦100. BUILD[k] is wrapped by WC.init (boot). Map: Home pin is "🏠 Home" (bigger,
   purple beacon) and a 🏠 button centres the map on home.
+- City map opens spread out (fitAll: whole city on one screen, portrait turns long side up, fog follows zoom);
+  labels are pushed apart each frame (warm-started relaxation) with leader lines to a dot on the real spot;
+  ⤢ re-fits the whole city, 🏠 jumps home. Street pins still appear when zoomed in.
 - Bird's-eye city map (citymap.js, CMAP): Map button opens a 3D miniature of your city (own renderer, game paused):
   districts, water, roads, instanced buildings/trees, landmarks from MKTS.PLACES (written without web search —
   to be checked), tap → card with Go (home street / market bus trip) or "not open to visit yet". 📋 opens the old list.
