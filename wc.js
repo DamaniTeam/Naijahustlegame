@@ -52,8 +52,17 @@ function add(I,k){if(!I||!I.sol||I.wc)return;if(OV[k])return addWall(I,k,OV[k]);
  const t0=I.tick;I.tick=(t,dt)=>{t0&&t0(t,dt);step(I,dt)}}
 function view(k){const ok=allowed(k);if(ok)return{t:"🚻 Toilet",d:FREE.includes(k)?"Free for everyone here.":"You're one of the "+why(k)+", so the inspector lets you in.",o:[["🚽 Use the toilet (5 min)","Bladder relief, wash your hands",()=>useIt(false)]]};
  return{t:"🚻 Toilet",d:"Toilet inspector: “Na only for "+why(k)+"! You buy anything?” 👀<br>Buy something here first, or wait until the inspector walks away with their back to you (watch the red light) and sneak in and out. Caught = "+nm(FINE)+" fine and you're out.",raw:1,o:[["OK","",()=>{cur=null;draw();return null}]]}}
-function useIt(sneak){cur=null;draw();go({t:5/60},"");if(typeof LIFE!=="undefined"&&LIFE.toilet)LIFE.toilet();else G.bl=100;G.hy=Math.min(100,(G.hy||0)+2);
- toast(sneak?"🤫 You sneaked in and did your business. Now get out before the inspector looks back!":"🚽 Relief! Hands washed. Bladder 100.");hud();return null}
+function relief(sneak){go({t:5/60},"");if(typeof LIFE!=="undefined"&&LIFE.toilet)LIFE.toilet();else G.bl=100;G.hy=Math.min(100,(G.hy||0)+2);
+ toast(sneak?"🤫 Done! Now get out before the inspector looks your way.":"🚽 Relief! Hands washed. Bladder 100.");hud()}
+/* you walk to the door, go inside (you disappear behind the closed door) and come back out */
+function useIt(sneak){cur=null;draw();const I=INT[MODE],W=I&&I.wc;
+ if(!W||typeof startSeq!=="function"||typeof PH==="undefined"){relief(sneak);return null}
+ const inside=W.door,face=()=>Math.atan2(W.door.x-PI.x,W.door.z-PI.z);W.busy=1;
+ startSeq({icon:"🚽",label:"Using the toilet",seq:[sneak?PH.face(face,"Slipping in"):PH.walk({x:inside.x,z:inside.z},"Walking to the toilet"),
+   PH.anim(.35,"Opening the door",()=>{}),PH.anim(.2,"Going in",q=>{if(q>=1)pl.g.visible=false}),
+   PH.anim(2.6,"In the toilet 🚽",()=>{pl.g.visible=false}),PH.commit(()=>{relief(sneak)}),
+   PH.anim(.3,"Coming out",q=>{if(q>0)pl.g.visible=true}),PH.commit(()=>{})],
+  onCancel:()=>{pl.g.visible=true;W.busy=0;return[]},onEnd:()=>{pl.g.visible=true;W.busy=0}});return null}
 /* ---------- the sneak game, every frame ---------- */
 /* ---------- the inspector walks around the room inspecting ---------- */
 function clear(I,x,z,r){return !I.sol.some(q=>x+r>q[0]&&x-r<q[1]&&z+r>q[2]&&z-r<q[3])&&Math.abs(x)<I.w/2-.6&&Math.abs(z)<I.d/2-.6}
@@ -76,6 +85,7 @@ function step(I,dt){const W=I.wc;if(!W||!W.cone||MODE!==W.k)return;dt=Math.min(.
  if(allowed(W.k))return;const pn=document.getElementById("pn");if(!W.out&&pn&&pn.style.display!=="none")return; /* reading a menu: no catching */
  const px=PI.x,pz=PI.z,dd=Math.hypot(px-W.door.x,pz-W.door.z);
  /* reach the door unseen → you're in */
+ if(W.busy)return; /* inside the toilet: nobody can see you */
  if(!W.out&&dd<.75&&!seen(W,px,pz)){W.out=true;useIt(true);return}
  const near=W.out?dd<2.6:dd<1.4;if(!near){if(W.out&&dd>=2.6){W.out=false;toast("😅 In and out. Nobody saw you!")}return}
  if(seen(W,px,pz))caught(W)}

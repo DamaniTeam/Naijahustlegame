@@ -87,7 +87,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
   feedback, staff canteen, tea point (G.ofT), notice board (your pay + vacancies), colleagues gist (G.ofG, meet()).
   Tech Hub extras: mentor at the coding desks (Code +2 once a day, G.mtD), events board — Saturday hackathon
   (Code 20+, ₦500k prize, G.hk week), evening meetups, Friday demo day for founders (G.dd), game corner (FIFA,
-  table tennis). The profile "Lv." badge is hidden until Phase 3. Next owner steps, in order: Needs Stage B, first-play guide.
+  table tennis). The profile "Lv." badge is hidden until Phase 3. Next owner step: first-play guide.
 - Public toilets (wc.js, WC): every walk-in public venue gets a 🚻 booth (auto-placed along a wall; Tech Hub has a
   door in the back wall). Free: airport, Tech Hub, hospital, university, your HQ; staff (office/job place), hotel
   guests, students (campus); everyone else must be a customer today (spent cash inside: G.cust[place]=day). Not
@@ -123,8 +123,13 @@ Open `index.html` in a browser, or run any static file server in this folder.
   G.sel) hides the street during creation and is removed when play starts.
 - Fullscreen mobile HUD (hudx.js): profile, date/time + pause, cash, collapsible six-meter needs strip,
   objectives, Map/Phone/Inventory/Camera nav. Character creation is fullscreen too.
-- Phase 2 — Personal needs: **Stage A done** (needs.js). Stage B is next after the life-start work (physical eating, drinking,
-  sleep-duration choices, showering, toilet) — awaiting the owner's go-ahead.
+- Phase 2 — Personal needs: **Stage A done** (needs.js). **Stage B done (Dec 16)**: bed offers alarm 6am / 7am / sleep in
+  till 9am, power nap 30 min, nap 1h, nap 2h (LIFE.sleepSeq(opt): true/false old forms, {mins}, {wake}); sleep end is clamped
+  to 5:58am so a slow frame can no longer skip a whole day (old bug). Public toilet use is a sequence (wc.js useIt: walk to
+  the door, player hidden inside ~2.6 s, comes out; W.busy = inspector can't catch you inside). Food/drinks bought outside
+  home via go() with f/th and ≤1h play the hand-to-mouth pose (NEEDS.mimic) with a cup/snack prop in the hand (indoors only;
+  outdoors no prop), and the menu steps aside so you see it. Bag snacks also hold a prop indoors. Shower/home toilet/fridge
+  eating were already animated.
   Stage C (reactions/consequences), D (mood/smarts), E (balancing) follow. Phase 3 (levels, XP,
   achievements) is NOT to be started; the "Lv." chip on the profile is only a placeholder.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;

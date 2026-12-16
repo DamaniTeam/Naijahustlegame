@@ -102,13 +102,18 @@ function door(after){if(!G||MODE!=="home"||G.trip)return false;const out=after||
 /* eat or drink from the bag, anywhere: stop, lift it to the mouth, then the meter goes up */
 let SN=null;
 function consume(k){const b=bag(),F=FOODS[k];if(!F||!(b[k]>0))return "That's not in your bag.";if(SN)return "You're already eating.";if(typeof ACTV!=="undefined"&&ACTV)return "Finish what you're doing first.";
- const drink=isDrink(k),dur=drink?CFG.snack.drink:CFG.snack.eat;SN={k,t0:performance.now()/1000,dur,drink};hookPose();
+ const drink=isDrink(k),dur=drink?CFG.snack.drink:CFG.snack.eat;SN={k,t0:performance.now()/1000,dur,drink};SN.prop=holdProp(drink,k);hookPose();
  try{bubClear();const bb=bubble(pl,drink?TT(["Make I drink small water…","Just a quick drink…"]):TT(["Make I chop small…","A quick snack…"]));bb.until=performance.now()+dur*1000}catch(e){}
  setTimeout(()=>{if(!SN||SN.k!==k)return;b[k]--;if(b[k]<=0)delete b[k];const th=HYD[k]||0;use({f:F.f||0,mo:F.mo||0,hp:F.hp||0,th,t:drink?.05:.1});
-  toast("✅ "+(drink?"You drank the ":"You ate the ")+F.n.toLowerCase()+" from your bag."+(F.f?" Energy +"+F.f+".":"")+(th?" Thirst +"+th+".":""));SN=null;if(typeof draw==="function")draw()},dur*1000);return null}
+  dropProp();toast("✅ "+(drink?"You drank the ":"You ate the ")+F.n.toLowerCase()+" from your bag."+(F.f?" Energy +"+F.f+".":"")+(th?" Thirst +"+th+".":""));SN=null;if(typeof draw==="function")draw()},dur*1000);return null}
 /* hand-to-mouth pose, blended in over the walk/stand animation */
 let hooked=false;function hookPose(){if(hooked||typeof studyOverlay!=="function")return;hooked=true;const base=studyOverlay;
- window.studyOverlay=t=>{if(SN){const q=Math.min(1,(t-SN.t0)/SN.dur),up=q<.2?q/.2:q>.85?(1-q)/.15:1,sip=Math.sin(t*6)*.06*up;return{aR:-.15-.4*up,eR:-.3-1.8*up+sip,oR:-.28*up,hd:(SN.drink?-.22:.05)*up}}return base(t)}}
+ window.studyOverlay=t=>{if(SN){if(SN.prop){try{if(!SN.prop.g.parent||SN.prop.g.parent!==INT[MODE].sc){dropProp()}else{const h=handPos("hR"),ry=pl.ang||0;SN.prop.g.position.set(h.x+Math.sin(ry)*.03,h.y-.1,h.z+Math.cos(ry)*.03);SN.prop.g.rotation.set(0,ry,0)}}catch(e){}}const q=Math.min(1,(t-SN.t0)/SN.dur),up=q<.2?q/.2:q>.85?(1-q)/.15:1,sip=Math.sin(t*6)*.06*up;return{aR:-.15-.4*up,eR:-.3-1.8*up+sip,oR:-.28*up,hd:(SN.drink?-.22:.05)*up}}return base(t)}}
 function bagOpts(){const b=bag(),ks=Object.keys(b).filter(k=>b[k]>0&&FOODS[k]);return ks.map(k=>{const F=FOODS[k],dr=isDrink(k),th=HYD[k]||0;
  return[F.e+(dr?" Drink ":" Eat ")+F.n.toLowerCase()+" ×"+b[k],(F.f?"Energy +"+F.f:"")+(F.f&&th?" · ":"")+(th?"Thirst +"+th:""),()=>{cur=null;draw();const e=consume(k);if(e)toast(e);return null}]})}
-return{CFG,KEYS,HYD,tick,sync,sleptTo,adjust,applyTh,drink,band,migrate,charge,resting,door,pack,bag,bagText,bagOpts,consume,get snacking(){return !!SN}}})();
+/* a cup/bottle or a snack in your right hand while you eat or drink (indoors, where props can be placed) */
+function holdProp(drink,k){try{if(typeof foodProp!=="function"||!INT[MODE]||!INT[MODE].sc)return null;const F=k&&FOODS[k]||{kind:drink?"bottle":"bread",col:drink?0x7a1030:0xd99a50};const P=foodProp(F);if(P.lift)P.lift.visible=false;return P}catch(e){return null}}
+function dropProp(){if(SN&&SN.prop){SN.prop.rm();SN.prop=null}}
+/* show eating or drinking (hand to mouth) for food bought and eaten on the spot: same pose as the bag snack */
+function mimic(drink){if(SN)return;const dur=drink?CFG.snack.drink:CFG.snack.eat;SN={k:"_",t0:performance.now()/1000,dur,drink};SN.prop=holdProp(drink);hookPose();try{bubClear();const bb=bubble(pl,drink?"🥤":"😋");bb.until=performance.now()+dur*1000}catch(e){}setTimeout(()=>{if(SN&&SN.k==="_"){dropProp();SN=null}},dur*1000)}
+return{mimic,CFG,KEYS,HYD,tick,sync,sleptTo,adjust,applyTh,drink,band,migrate,charge,resting,door,pack,bag,bagText,bagOpts,consume,get snacking(){return !!SN}}})();

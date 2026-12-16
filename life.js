@@ -23,15 +23,17 @@ function post(){if(pl.cs)pl.cs.visible=!LIE;if(!LIE||MODE!=="home")return;const 
  pp.sp+=br;pp.aR+=br*.6;pp.smile=.2;humanPose(pl,pp);
  if(k>=1){if(t-zT>2.4){zT=t;const bb=bubble({g:{position:new THREE.Vector3(b.x,b.y,b.z-.6)}},"💤 Zzz…");bb.until=performance.now()+1800;bb.yo=.6}}}
 function unlie(){LIE=0;pl.g.rotation.set(0,pl.ang||0,0)}
-function sleepSeq(nap){if(typeof ACTV!=="undefined"&&ACTV)return null;if(MODE!=="home")return sleep(0);
- const h=hr(),toMorning=(h<6?(6-h):(30-h))*60-2,mins=nap?120:Math.max(30,toMorning),S=edgeSeat();
+/* opt: true = 2h nap (old), false = until 6am (old), {mins:N} = nap of N minutes, {wake:H} = sleep with the alarm at H am */
+function sleepSeq(opt){if(typeof ACTV!=="undefined"&&ACTV)return null;const nap=opt===true||!!(opt&&opt.mins),napM=opt===true?120:opt&&opt.mins||120,wake=opt&&opt.wake||6;
+ if(MODE!=="home"){if(nap){use({t:napM/60});return null}return sleep(0)}
+ const h=hr(),toMorning=(h<6?(6-h):(30-h))*60-2,mins=nap?napM:Math.max(30,toMorning),tEnd=nap?0:(Math.floor(G.t/1440)+(h<6?0:1))*1440+358,S=edgeSeat();
  return startSeq({icon:"🛏️",label:nap?"Napping":"Sleeping",cam:{vd:4.4,vp:.7,vt:.6},
   seq:[PH.walk({x:S.x+.42,z:S.z},"Walking to your bed"),PH.face(Math.PI/2,"Turning round"),PH.sit(S,"Sitting on the bed"),
    PH.anim(.5,"Sitting on the bed",()=>{}),
    PH.anim(2.0,"Lying down",q=>{LIE=Math.max(.001,q);PI.mv=0}),
    PH.anim(.5,"Getting comfortable",()=>{LIE=1}),
    PH.act(mins,nap?"Napping":"Sleeping",(f,A)=>{LIE=1;A.spd=Math.max(A.spd,nap?8:40);G.sleeping=1}),
-   PH.commit(A=>{G.sleeping=0;if(nap){use({mo:2});toast("😴 You slept small. Sleep is now "+Math.round(G.en)+".")}else{const m=sleep(0);Q.unshift({t:"🌅 Good morning!",d:m,o:[["Oya, let's go!",""]],pop:1});A.morning=1}}),
+   PH.commit(A=>{G.sleeping=0;/* a slow frame can overshoot the sleep (past 6am = a skipped day): stop exactly at the end */G.t=Math.min(G.t,nap?A.t0+A.mins:tEnd);if(nap){use({mo:2});toast("😴 You slept "+(napM<60?napM+" minutes":napM/60+" hour"+(napM>60?"s":""))+". Sleep is now "+Math.round(G.en)+".")}else{const m0=sleep(0);let m=m0;if(wake>6){const t1=G.t;G.t+=(wake-6)*60;if(typeof NEEDS!=="undefined")NEEDS.sleptTo(t1);m=m0+" ⏰ You slept in till "+wake+"am."}Q.unshift({t:"🌅 Good morning!",d:m,o:[["Oya, let's go!",""]],pop:1});A.morning=1}}),
    PH.anim(1.8,"Waking up and sitting up",q=>{LIE=Math.max(.001,1-q)}),PH.commit(()=>unlie()),PH.anim(.4,"Sitting on the bed",()=>{}),PH.stand("Getting up"),PH.commit(()=>{})],
   onCancel:A=>{G.sleeping=0;const k0=LIE;toast("You got up early.");return k0>0?[PH.anim(1.4,"Sitting up",q=>{LIE=Math.max(.001,k0*(1-q))}),PH.commit(()=>unlie()),PH.stand("Getting up")]:[PH.stand("Getting up")]},
   onEnd:A=>{G.sleeping=0;unlie();if(A.morning&&typeof nextQ==="function"){cur=null;nextQ()}},tick:A=>{A.focus={x:-3.4,z:-2.4}}})}
