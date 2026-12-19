@@ -169,9 +169,15 @@ Open `index.html` in a browser, or run any static file server in this folder.
   only when free (no activity/seat/chat/map/ride); pose via a studyOverlay wrapper (game overlays win). Hygiene<25:
   flies + green smell lines on the player, nearby people (NP outdoors, INT[MODE].npcs indoors) say a smell line every
   14–24 s, daily tip toast. window.bubFor(who,text,sec) = self-removing bubble (needs.js now uses it; the old
-  b.until was never read). Part 2 (consequences: work/study penalties, slower walk, bladder accident, health) waits
-  for owner approval.
-  Stage C part 2, D (mood/smarts), E (balancing) follow. Phase 3 (levels, XP,
+  b.until was never read).
+  Stage C part 2 DONE (Dec 19, reactions.js): use() saves NSNAP (needs at the start of any timed action). Work income
+  (mf(), used by every shift/trade) × Sleep<40 .85, Energy<20 .85, Thirst<20 .9 (min .6) + 35% mistake (perf −1 net),
+  explained in the result (RX.note appended by go()). Uni exam pass −8/−6/−3% (RX.examMinus); JAMB −6/−5/−3 marks a
+  paper + warning toast (jamb.js J.tired). Walk slower (RX.walk, down to 70%) at Sleep<12 / Energy<10, not driving.
+  Health<10 awake → faint: 4 h at Damani Hospital, ₦15,000 (₦7,500 with HMO, capped at cash), wake on your street.
+  Already existed and unchanged: bladder accident at 0 (life.js), Sleep collapse, morning clinic at Health<20,
+  health drain at 0 needs, and the old "too tired" block (Sleep<30 can't start a shift).
+  Stage D (mood/smarts) and E (balancing) follow. Phase 3 (levels, XP,
   achievements) is NOT to be started; the "Lv." chip on the profile is only a placeholder.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining phases await approval (dormant `MK` code in transport.js).

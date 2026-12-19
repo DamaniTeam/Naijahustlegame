@@ -6,7 +6,14 @@
    - Bladder low (<20): the "pee dance" (shifting from leg to leg, 😬).
    - Hygiene low (<25): flies circle your head and green smell lines rise; people near you react
      ("Who dey smell like this?"). A short tip the first time each day.
-   Only looks and bubbles here: no money, stat or job changes (those are part 2, after the owner sees this).
+   Part 2 (consequences, Dec 19): the state you STARTED an activity in counts (NSNAP, saved by use()):
+   - work pay (mf() in index.html): Sleep<40 x0.85 (below 30 you can't start a shift at all, old rule), Energy<20
+     x0.85, Thirst<20 x0.9 (at most x0.6); tired or hungry: 35% chance of a mistake (Performance -1 instead of +1),
+     explained in the result message;
+   - uni exams: pass chance -8% exhausted, -6% hungry, -3% thirsty; JAMB: -6/-5/-3 marks per paper (jamb.js);
+   - walking: Sleep<12 or Energy<10 -> slower (down to 70%); not when driving;
+   - Health<10 while awake: you faint and wake up at Damani Hospital (4 h, bill N15,000, half with HMO,
+     never more than your cash); the existing bladder accident (life.js) and Sleep collapse stay as they were.
    ===================================================================== */
 const RX=(()=>{
 const LOW=25;let G0=null,next=performance.now()/1000+8,last={};
@@ -50,11 +57,25 @@ function npcReact(){if((G.hy??100)>=LOW||now()<npcT||G.sleeping)return;const P=p
  people().forEach(r=>{if(!r||!r.g)return;const d=Math.hypot(r.g.position.x-P.x,r.g.position.z-P.z);if(d<bd){bd=d;best=r}});
  if(best){npcT=now()+14+Math.random()*10;const l=SAY[Math.floor(Math.random()*SAY.length)];bub(best,typeof SOC!=="undefined"&&SOC.t?SOC.t(l):l[1],2.8)}}
 let tipD=0;function tip(){if((G.hy??100)<LOW&&tipD!==day()&&typeof toast==="function"){tipD=day();toast("🪰 Flies are following you and people can smell you. Time for a bath (home shower, or a hotel/gym).")}}
+/* ---------- consequences ---------- */
+const snap=()=>{const S=typeof NSNAP!=="undefined"&&NSNAP&&G.t-NSNAP.t<12*60?NSNAP:null;return S||{en:G.en,fd:G.fd,th:G.th}};
+let slip=0;
+function workMul(){const S=snap();let m=1;const why=[];if(S.en<40){m*=.85;why.push("tired")}if(S.fd<20){m*=.85;why.push("hungry")}if(S.th<20){m*=.9;why.push("thirsty")}m=Math.max(.6,m);
+ if(why.length){slip=(S.en<40||S.fd<20)&&Math.random()<.35;API.note="("+why.join(", ")+": pay cut to "+Math.round(m*100)+"%"+(slip?". You made mistakes too: Performance −1":"")+".)"}return m}
+function after(){if(slip){G.perf=Math.max(0,(G.perf||0)-2);slip=0}}
+function examMinus(){const S=snap();return(S.en<20?.08:0)+(S.fd<20?.06:0)+(S.th<20?.03:0)}
+function walk(){if(typeof G==="undefined"||!G)return 1;let w=1;if((G.en??100)<12)w*=.75+((G.en??0)/12)*.15;if((G.fd??100)<10)w*=.9;return Math.max(.7,w)}
+let faintT=0;function faint(){if((G.hp??100)>=10||G.sleeping||G.sel||G.end||now()<faintT)return;if(typeof ACTV!=="undefined"&&ACTV)return;faintT=now()+20;
+ const hmo=G.hmo&&G.hmo>=day(),bill=Math.min(G.cash||0,hmo?7500:15000);
+ if(typeof NEEDS!=="undefined")NEEDS.sync();G.t+=240;G.nt=G.t;G.cash-=bill;G.hp=45;G.fd=Math.max(G.fd||0,45);G.th=Math.max(G.th||0,55);G.en=Math.max(G.en||0,35);G.st=Math.max(0,(G.st||0)-10);G.mo=Math.max(0,(G.mo||50)-8);
+ try{cur=null;if(MODE!=="out")exitInt();P.x=36;P.y=170;G.lock="home";T=null}catch(e){}
+ Q.unshift({t:"🚑 You fainted",d:"Your body gave up: no proper food, water or sleep for too long. People rushed you to Damani Hospital. You spent 4 hours on a drip"+(bill?" and paid "+money(bill)+(hmo?" (HMO paid half)":"")+".":", and they let you go without paying.")+" Eat, drink and sleep before it happens again.",o:[["OK",""]],pop:1});
+ if(typeof nextQ==="function")nextQ();if(typeof hud==="function")hud();if(typeof save==="function")save()}
 /* ---------- tick ---------- */
-function tick(){try{wrap();if(!free()){return}const t=now();
+function tick(){try{wrap();if(typeof G!=="undefined"&&G&&!G.sel)faint();if(!free()){return}const t=now();
  if(!cur0&&t>next){const w=want().filter(k=>!(last[k]&&t-last[k]<18));if(w.length){start(w[0]);next=t+9+Math.random()*8}else next=t+3}
  npcReact();tip()}catch(e){}}
 setInterval(tick,400);
 (function raf(){try{fxTick(now())}catch(e){}requestAnimationFrame(raf)})();
-return{GEST,start,LOW,get cur(){return cur0}};
+const API={GEST,start,LOW,get cur(){return cur0},workMul,after,examMinus,walk,faint,note:""};return API;
 })();

@@ -288,8 +288,8 @@ function intro(mode){const k=courseKey(),c=COURSES[k],ss=subjects(k);
   o:[["★ Easy","Simpler questions · fewer marks for each correct answer",go(1)],["★★ Medium","Standard JAMB level",go(2)],["★★★ Hard","Tough questions · most marks for each correct answer",go(3)],["← Back","",()=>{cur={fn:J0};return null}]]}}
 let J0=null;
 function choose(mode){J0=cur&&cur.fn;cur={fn:()=>intro(mode)};draw();return null}
-function begin(lv){const e=chk({c:-FEE,me:15});if(e){toast(e);return null}use({c:-FEE,t:3,e:-15});J={lv,i:0,sc:[],ok:[],subs:subjects(courseKey()),back:J0};paper();return null}
-function paperScore(ok,n,lv){const K=[0,40,50,62][lv];return Math.max(0,Math.min(100,Math.round(12+G.sm*.35+ok/n*K+Math.random()*6)))}
+function begin(lv){const e=chk({c:-FEE,me:15});if(e){toast(e);return null}/* sitting JAMB tired or hungry costs marks on every paper */const tired=(G.en<20?6:0)+(G.fd<20?5:0)+(G.th<20?3:0);if(tired)toast("😩 You came to the exam "+[G.en<20?"exhausted":"",G.fd<20?"hungry":"",G.th<20?"thirsty":""].filter(Boolean).join(" and ")+": you lose about "+tired+" marks on every paper.");use({c:-FEE,t:3,e:-15});J={lv,i:0,sc:[],ok:[],subs:subjects(courseKey()),back:J0,tired};paper();return null}
+function paperScore(ok,n,lv){const K=[0,40,50,62][lv];return Math.max(0,Math.min(100,Math.round(12+G.sm*.35+ok/n*K+Math.random()*6-(J&&J.tired||0))))}
 function paper(){const s=J.subs[J.i];
  run("📝 JAMB paper "+(J.i+1)+" of 4: "+SUB[s].n+" ("+LVN[J.lv]+")",pick(subPool(s),5,J.lv),ok=>{J.ok.push(ok);J.sc.push(paperScore(ok,5,J.lv));return{go:J.i<3?between:result}})}
 function between(){const s=J.subs[J.i],nx=J.subs[J.i+1];

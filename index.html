@@ -184,12 +184,12 @@ const money=n=>"₦"+Math.round(n).toLocaleString("en-NG"),num=n=>Math.round(n).
 function clock(){const h=Math.floor(hr()),m=Math.floor(G.t%60),a=h>=12?"pm":"am",x=h%12||12;return x+":"+(m<10?"0":"")+m+a}
 function hit(x,y){return (typeof STREET!=="undefined"&&STREET.hit(x,y))||(typeof JUMIA!=="undefined"&&JUMIA.hit(x,y))||B.some(b=>x>b.x-8&&x<b.x+b.w+8&&y>b.y-6&&y<b.y+b.h+8)||[[72,166],[288,166],[119,294],[136,162]].some(s=>Math.abs(x-s[0])<10&&Math.abs(y-s[1])<8)}
 function chk(o){if(o.c&&G.cash+o.c<0)return "You don't have enough cash. Abeg go hustle first.";if(o.me&&G.en<o.me)return "You're too tired. Eat or sleep first.";return null}
-function use(o){const o0=o;if(typeof NEEDS!=="undefined"){NEEDS.sync();o=NEEDS.adjust(o)}if(typeof BATH!=="undefined")BATH.afterUse(o0);if(typeof LIFE!=="undefined")LIFE.drank(o);if(typeof NEEDS!=="undefined")NEEDS.applyTh(o);G.st=cl((G.st||0)+(o.st||0)+Math.max(0,-(o0.e||0))*.35-Math.max(0,o.mo||0)*.5);G.hp=cl((G.hp==null?100:G.hp)+(o.hp||0)+Math.max(0,o.fit||0)*.6+((o.f||0)>=40?2:0));G.cash+=o.c||0;G.en=cl(G.en+(o.e||0));G.fd=cl(G.fd+(o.f||0));G.mo=cl(G.mo+(o.mo||0));G.sm=cl(G.sm+(o.sm||0));G.fit=cl(G.fit+(o.fit||0));G.rep=cl(G.rep+(o.rep||0));G.fam=cl(G.fam+(o.fam||0));G.t+=(o.t||0)*60;if(G.cash>=1e6)ms("mil")}
-function go(o,m,after){const e=chk(o);if(e)return e;use(o);/* food or a drink bought outside: you see yourself eat or drink it */let mim=0;if(typeof NEEDS!=="undefined"&&NEEDS.mimic&&MODE!=="home"&&(o.f>0||o.th>0)&&(!o.t||o.t<=1)){NEEDS.mimic((o.th||0)>(o.f||0));mim=1}const x=after&&after(),r=x||m;
+function use(o){const o0=o;if(o&&o.t>=1)NSNAP={en:G.en,fd:G.fd,th:G.th,t:G.t};if(typeof NEEDS!=="undefined"){NEEDS.sync();o=NEEDS.adjust(o)}if(typeof BATH!=="undefined")BATH.afterUse(o0);if(typeof LIFE!=="undefined")LIFE.drank(o);if(typeof NEEDS!=="undefined")NEEDS.applyTh(o);G.st=cl((G.st||0)+(o.st||0)+Math.max(0,-(o0.e||0))*.35-Math.max(0,o.mo||0)*.5);G.hp=cl((G.hp==null?100:G.hp)+(o.hp||0)+Math.max(0,o.fit||0)*.6+((o.f||0)>=40?2:0));G.cash+=o.c||0;G.en=cl(G.en+(o.e||0));G.fd=cl(G.fd+(o.f||0));G.mo=cl(G.mo+(o.mo||0));G.sm=cl(G.sm+(o.sm||0));G.fit=cl(G.fit+(o.fit||0));G.rep=cl(G.rep+(o.rep||0));G.fam=cl(G.fam+(o.fam||0));G.t+=(o.t||0)*60;if(G.cash>=1e6)ms("mil")}
+var NSNAP=null;function go(o,m,after){const e=chk(o);if(e)return e;if(typeof RX!=="undefined")RX.note="";use(o);/* food or a drink bought outside: you see yourself eat or drink it */let mim=0;if(typeof NEEDS!=="undefined"&&NEEDS.mimic&&MODE!=="home"&&(o.f>0||o.th>0)&&(!o.t||o.t<=1)){NEEDS.mimic((o.th||0)>(o.f||0));mim=1}let x=after&&after(),r=x||m;if(typeof RX!=="undefined"&&RX.note&&typeof r==="string"){r=r+" "+RX.note;RX.after();RX.note=""}
  /* the menu steps aside so you can see yourself eat; the message stays as a toast */if(mim)setTimeout(()=>{if(cur&&!ACTV&&NEEDS.snacking){cur=null;draw();if(r)toast(r)}},700);return r}
 function toast(m){G.tm=m;G.tt=4}
 function ms(k){if(!G.ms[k]){G.ms[k]=1;toast("🏆 Milestone: "+MS.find(x=>x[0]===k)[1])}}
-const mf=()=>G.mo<25?.75:1;
+const mf=()=>(G.mo<25?.75:1)*(typeof RX!=="undefined"?RX.workMul():1);
 /* ===== Life Chapters merge: story chapters, relationship status, career hub, stress & health ===== */
 const LCPLACE={lagos:"Victoria Island",abuja:"Maitama",kano:"Nassarawa GRA",ph:"Old GRA",enugu:"Independence Layout",ibadan:"Bodija"};
 function relStatus(){if(!G.pt)return "Single";if(G.wed)return "Married to "+G.pt;if(G.intro)return "Engaged to "+G.pt;return (G.rel<50?"Getting to know ":"Dating ")+G.pt}
@@ -452,7 +452,7 @@ function homeWard(){const l=G.look;return{t:"👕 Wardrobe and mirror",d:"Change
  bind:el=>el.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{l[b.dataset.f]=+b.dataset.v;applyLook(l);draw()})}}
 {homeWard=function(){setTimeout(()=>{cur=null;draw();WARD.open("home",G.look,ok=>{if(ok){applyLook(G.look);if(typeof save==="function")save();toast("👕 New look saved.")}else applyLook(G.look)})},0);return{t:"👕 Wardrobe",d:"Opening your wardrobe…",o:[]}}}
 /* ---------- campus classroom ---------- */
-function examResult(ok){const C=COURSES[G.crs],p=Math.min(.95,.1+G.sm/200+ok*.11+(G.mo>50?.05:0)+(G.ho?.1:0)-(G.st>75?.08:0));G.ho=0;
+function examResult(ok){const C=COURSES[G.crs],p=Math.min(.95,.1+G.sm/200+ok*.11+(G.mo>50?.05:0)+(G.ho?.1:0)-(G.st>75?.08:0)-(typeof RX!=="undefined"?RX.examMinus():0));G.ho=0;
  if(Math.random()<p){G.lvl++;G.lp=0;G.paid=0;G.sm=cl(G.sm+3);if(G.lvl>C.y){G.deg=C.d;ms("grad");G.fam=cl(G.fam+20);return "You scored "+ok+"/5. 🎓 You graduated with your "+C.d+" in "+C.n+"! Mama danced from the gate. Next: NYSC camp at the Admissions desk."}return "You scored "+ok+"/5 and PASSED! Welcome to Level "+G.lvl+"00. Pay your fees at the Admissions desk."}
  G.lp=1;use({mo:-10});return "You scored "+ok+"/5. Carry-over! Attend more lectures, then rewrite the exam."}
 function campDesk(){const h=hr(),C=G.crs&&COURSES[G.crs],l=[];let d="Wooden desk, plastic chair and a ceiling fan that works sometimes.";
@@ -1546,7 +1546,7 @@ function intStep(dt,vx,vy){if(typeof TRANS!=="undefined"&&TRANS.busy()&&TRANS.ti
  if(ACTV){if((vx||vy)&&!ACTV.cancel)cancelActivity();if(ACTV){actStep(dt);if(ACTV&&ACTV.step!=="walk"){NEAR=null;return}}}
  if(PI.sit){if((vx||vy)&&PI.sd)standUp();NEAR=PI.sd?STAND:null;return}
  const auto=!(vx||vy);if(!auto){TI=null;TP=null;MOVE.hideMarker()}else if(TP&&TP.length){const q=TP[0],dx=q.x-PI.x,dz=q.z-PI.z,m=Math.hypot(dx,dz);if(m<(TP.length>1?.16:.1)){TP.shift();if(!TP.length)TP=null}else{vx=dx/m;vy=dz/m}}else if(TI){const dx=TI.x-PI.x,dz=TI.z-PI.z,m=Math.hypot(dx,dz);if(m<.12)TI=null;else{vx=dx/m;vy=dz/m}}
- {const m=Math.hypot(vx,vy)||1,sp=(auto?1:JSPD)*2.3*(1+G.fit/300);MOVE.stepIn(I,dt,vx?vx/m:0,vy?vy/m:0,sp);
+ {const m=Math.hypot(vx,vy)||1,sp=(auto?1:JSPD)*2.3*(1+G.fit/300)*(typeof RX!=="undefined"?RX.walk():1);MOVE.stepIn(I,dt,vx?vx/m:0,vy?vy/m:0,sp);
   /* walking on a path but blocked: find a new route, then step aside to the nearest safe spot */
   if(auto&&(TP||TI)&&MOVE.stuck()>.6){const g=TP&&TP.length?TP[TP.length-1]:TI;MOVE.clearStuck();if(g){const np=findPath(I,PI.x,PI.z,g.x,g.z);if(np&&np.length){TP=np;TI=null}else{TP=null;TI=null}}}
   else if(!auto&&MOVE.stuck()>2.2){MOVE.unstuck();toast("🧭 You were stuck, so you stepped to a free spot.")}}
@@ -1619,7 +1619,7 @@ cv.addEventListener("pointermove",e=>{if(!dr)return;if(!dr.m&&Math.abs(e.clientX
 cv.addEventListener("pointerup",e=>{if(dr&&!dr.m){const r=cv.getBoundingClientRect();rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-((e.clientY-r.top)/r.height*2-1)},cam);if(rc.ray.intersectPlane(pl0,hv)){if(MODE==="out"){if(ACTV){}else if(SOC.pickOut(rc)){}else if(amenu.style.display==="flex")closeOpts();else MOVE.goOut(hv.x*10+180,hv.z*10+240)}else if(ACTV){}else if(pickInterior(rc)){}else if(amenu.style.display==="flex")closeOpts();else if(PI.sit)standUp();else{TP=findPath(INT[MODE],PI.x,PI.z,hv.x,hv.z);TI=TP?null:{x:hv.x,z:hv.z};MOVE.marker(MODE,hv.x,hv.z)}}}dr=null});
 cv.addEventListener("pointercancel",()=>{dr=null});
 let last=0;
-function outStep(dt,vx,vy){const TB=typeof TRANS!=="undefined"&&TRANS.busy()&&TRANS.tick(dt,vx,vy);if(TB){vx=0;vy=0}if(ACTV&&ACTV.seq){if((vx||vy)&&!ACTV.cancel)cancelActivity();if(ACTV){runSeq(ACTV,dt);if(!ACTV||ACTV.step!=="walk")T=null}vx=0;vy=0}else if((vx||vy)&&amenu.style.display==="flex")closeOpts();const sp=JSPD*(G.A.road?33:28)*(1+G.fit/300)*(G.car?1.6:1);
+function outStep(dt,vx,vy){const TB=typeof TRANS!=="undefined"&&TRANS.busy()&&TRANS.tick(dt,vx,vy);if(TB){vx=0;vy=0}if(ACTV&&ACTV.seq){if((vx||vy)&&!ACTV.cancel)cancelActivity();if(ACTV){runSeq(ACTV,dt);if(!ACTV||ACTV.step!=="walk")T=null}vx=0;vy=0}else if((vx||vy)&&amenu.style.display==="flex")closeOpts();const sp=JSPD*(G.A.road?33:28)*(1+G.fit/300)*(G.car?1.6:(typeof RX!=="undefined"?RX.walk():1));
 if(!TB){const autoO=!(vx||vy);if(!autoO){T=null;MOVE.cancelOut()}else if(T&&MOVE.ref()!==T){MOVE.goOut(T.x,T.y,T)}else if(!T&&MOVE.ref())MOVE.cancelOut();
 if(autoO){const f=MOVE.followOut();if(f){vx=f.x;vy=f.y}}
 {const m2=Math.hypot(vx,vy)||1,sp2=autoO?sp/JSPD:sp;MOVE.stepOut(dt,vx?vx/m2:0,vy?vy/m2:0,sp2);if(MOVE.stuck()>(autoO?.8:2.2)){MOVE.clearStuck();if(autoO){MOVE.cancelOut();T=null}else{MOVE.unstuck();toast("🧭 You were stuck, so you stepped to a free spot.")}}}}
