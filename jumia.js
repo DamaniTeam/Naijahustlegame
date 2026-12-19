@@ -1,4 +1,4 @@
-/* Naija Hustle · ordering from the home computer (Jumia: food, groceries, home & electronics) and life upgrades (cars, housing).
+/* Naija Hustle · ordering from the home computer (Damani Online: food, groceries, home & electronics) and life upgrades (cars, housing).
    Loaded before the main script; uses its globals lazily. */
 const JUMIA=(()=>{
 const FOOD=[
@@ -21,13 +21,17 @@ const ITEMS=[
  {k:"laptop",c:"ele",n:"Laptop",e:"💻",t:["Fairly used laptop","New laptop","Laptop + 24-inch monitor"],p:[0,420000,620000],fx:"Unlocks online courses at home and remote jobs"}];
 const CATS2=[["app","🔌 Appliances","Refrigerators, fans, AC, kettles, iron, gas cooker, inverter"],["fur","🛋️ Furniture","Bed and sofa"],["ele","📺 TVs & laptops","TV and laptop"]];
 /* phones: t = class (1 basic … 4 flagship); a better phone makes your skits spread further */
-const PHONES={"iPhone":[["iPhone 11 (UK used)",180000,3],["iPhone 13",320000,3],["iPhone 15 Pro",650000,4],["iPhone 16 Pro Max",900000,4],["iPad (10th gen)",350000,3]],
- "Samsung":[["Galaxy A06",45000,1],["Galaxy A16",70000,2],["Galaxy A56",180000,3],["Galaxy S25 Ultra",780000,4],["Galaxy Tab A9",90000,2]],
- "itel":[["itel A70",25000,1],["itel P55",38000,1],["itel S25",52000,2],["itel Pad 1",45000,1]],
- "Poco":[["Poco C75",48000,1],["Poco X7",120000,3],["Poco F7 Pro",240000,3]],
- "Oppo":[["Oppo A3",62000,2],["Oppo Reno 13",210000,3],["Oppo Find X8",520000,4]],
- "Xiaomi":[["Redmi 14C",45000,1],["Redmi Note 14",85000,2],["Xiaomi 15",480000,4],["Redmi Pad SE",80000,2]]};
-const BRANDE={"iPhone":"🍏","Samsung":"📱","itel":"📱","Poco":"📱","Oppo":"📱","Xiaomi":"📱"};
+const PHONES={"Damani Pro":[["Damani Pro 11 (UK used)",180000,3],["Damani Pro 13",320000,3],["Damani Pro 15 Max",650000,4],["Damani Pro 16 Ultra",900000,4],["Damani Pad 10",350000,3]],
+ "Damani Star":[["Damani Star A6",45000,1],["Damani Star A16",70000,2],["Damani Star A56",180000,3],["Damani Star S25 Ultra",780000,4],["Damani Star Tab",90000,2]],
+ "Damani Lite":[["Damani Lite 70",25000,1],["Damani Lite 55",38000,1],["Damani Lite S25",52000,2],["Damani Lite Pad",45000,1]],
+ "Damani Go":[["Damani Go C75",48000,1],["Damani Go X7",120000,3],["Damani Go F7",240000,3]],
+ "Damani Vibe":[["Damani Vibe A3",62000,2],["Damani Vibe 13",210000,3],["Damani Vibe X8",520000,4]],
+ "Damani Max":[["Damani Max 14C",45000,1],["Damani Max Note 14",85000,2],["Damani Max 15",480000,4],["Damani Max Pad",80000,2]]};
+const BRANDE={"Damani Pro":"📱","Damani Star":"📱","Damani Lite":"📱","Damani Go":"📱","Damani Vibe":"📱","Damani Max":"📱"};
+/* phones bought before the Damani rename keep working: old model name → new name (saves and orders) */
+const OLDPH={"iPhone 11 (UK used)":"Damani Pro 11 (UK used)","iPhone 13":"Damani Pro 13","iPhone 15 Pro":"Damani Pro 15 Max","iPhone 16 Pro Max":"Damani Pro 16 Ultra","iPad (10th gen)":"Damani Pad 10","Galaxy A06":"Damani Star A6","Galaxy A16":"Damani Star A16","Galaxy A56":"Damani Star A56","Galaxy S25 Ultra":"Damani Star S25 Ultra","Galaxy Tab A9":"Damani Star Tab","itel A70":"Damani Lite 70","itel P55":"Damani Lite 55","itel S25":"Damani Lite S25","itel Pad 1":"Damani Lite Pad","Poco C75":"Damani Go C75","Poco X7":"Damani Go X7","Poco F7 Pro":"Damani Go F7","Oppo A3":"Damani Vibe A3","Oppo Reno 13":"Damani Vibe 13","Oppo Find X8":"Damani Vibe X8","Redmi 14C":"Damani Max 14C","Redmi Note 14":"Damani Max Note 14","Xiaomi 15":"Damani Max 15","Redmi Pad SE":"Damani Max Pad"};
+function migPhones(){try{if(G.fon&&OLDPH[G.fon.n])G.fon.n=OLDPH[G.fon.n];(G.jo||[]).forEach(o=>{if(o.ph&&OLDPH[o.ph.n])o.ph.n=OLDPH[o.ph.n]})}catch(e){}}
+setInterval(()=>{if(typeof G!=="undefined"&&G&&!G.sel)migPhones()},2000);
 const CARS=[[0,"No car"],[2500000,"Tokunbo saloon"],[6500000,"Tokunbo SUV"],[16000000,"Brand-new jeep"]];
 /* where you live: rent is due every morning (each game day is 2 months), transport depends on the area */
 const LAGOS=[
@@ -58,9 +62,9 @@ function moveFee(a){return a.rent*3}
 function areaName(a){return a.n+(a.w?", "+a.w:"")}
 const money2=v=>"₦"+Math.round(v).toLocaleString("en-NG");
 let reg=0;
-function regFoods(){if(reg||typeof FOODS==="undefined")return;reg=1;FOOD.forEach(f=>{FOODS[f.id]={n:f.n,e:f.e,f:f.f,mo:f.mo,min:25,kind:"pack",col:0xc8461e,verb:"You ate your "+f.n.toLowerCase()+" from Jumia Food at the table."};PN[f.id]=f.n;PE[f.id]=f.e})}
+function regFoods(){if(reg||typeof FOODS==="undefined")return;reg=1;FOOD.forEach(f=>{FOODS[f.id]={n:f.n,e:f.e,f:f.f,mo:f.mo,min:25,kind:"pack",col:0xc8461e,verb:"You ate your "+f.n.toLowerCase()+" from Damani Online Food at the table."};PN[f.id]=f.n;PE[f.id]=f.e})}
 function S(){if(!G.fur)G.fur={};if(!G.jo)G.jo=[];if(!G.jfc)G.jfc={};if(!G.jgc)G.jgc={};return G}
-/* item level = whatever you bought on Jumia, or what the old room upgrades already gave you (old saves keep their furniture) */
+/* item level = whatever you bought on Damani Online, or what the old room upgrades already gave you (old saves keep their furniture) */
 function lvl(k){const hl=Math.min(2,G.hl||0),f=(G.fur&&G.fur[k])||0;if(k==="ac"||k==="inv")return Math.max(f,hl>=2?1:0);if(k==="laptop"||k==="fan"||k==="kettle"||k==="iron")return f;return Math.max(f,hl)}
 function power(){return lvl("inv")>0}
 function comfort(){return ITEMS.reduce((s,i)=>s+lvl(i.k),0)}
@@ -68,16 +72,16 @@ function comfortMax(){return ITEMS.reduce((s,i)=>s+i.t.length-1,0)}
 function phone(){return G.fon||{n:"Your old phone",t:0}}
 function phoneBoost(){return 1+.15*phone().t}
 function eta(o){const m=Math.max(0,o.due-G.t);return m<60?m+" min":m<1440?Math.round(m/60)+" h":"tomorrow"}
-function header(){const L=S().jo.filter(o=>!o.done);return'<div class="ds" style="background:#f68b1e;color:#1b1206;border-radius:10px;padding:8px 10px;font-weight:700">Jumia · delivered to No. 12, '+rg().a+'</div>'+
+function header(){const L=S().jo.filter(o=>!o.done);return'<div class="ds" style="background:#f68b1e;color:#1b1206;border-radius:10px;padding:8px 10px;font-weight:700">Damani Online · delivered to No. 12, '+rg().a+'</div>'+
  (L.length?'<div class="inv">'+L.map(o=>"<span>🛵 "+o.lbl+" · "+(o.pay==="pod"?"pay on delivery":"paid")+" · arrives in "+eta(o)+"</span>").join("")+"</div>":"")}
 function pay(how,amt){/* card: from your bank account. pay on delivery: cash when the rider comes */
  if(how==="card"){const b=G.bank;if(!b||!b.acct)return "Open an account at the Bank first to pay with your card.";if(b.bal<amt)return "Card declined: your bank balance is "+money2(b.bal)+".";b.bal-=amt;return null}
  if(G.cash<amt)return "You don't have "+money2(amt)+" cash for the rider. Pay with your card or take something out.";return null}
 function place(o){S().jo.push(o);if(typeof save==="function")save()}
-function back(){return["← Back to Jumia","",()=>{cur={fn:view};return ""}]}
+function back(){return["← Back to Damani Online","",()=>{cur={fn:view};return ""}]}
 /* ---------- main page ---------- */
-function view(){regFoods();S();return{t:"🛒 Jumia",d:"Order from your laptop. A rider brings it to your gate.",html:header(),o:[
- ["🛵 Jumia Food","Hot meals from restaurants near you · about 45 min",()=>{cur={fn:foodView};return ""}],
+function view(){regFoods();S();return{t:"🛒 Damani Online",d:"Order from your laptop. A rider brings it to your gate.",html:header(),o:[
+ ["🛵 Damani Online Food","Hot meals from restaurants near you · about 45 min",()=>{cur={fn:foodView};return ""}],
  ["🥬 Groceries","Everything from the market list · delivered in about 3 hours",()=>{cur={fn:grocMenu};return ""}],
  ["📱 Phones & tablets","iPhone, Samsung, itel, Poco, Oppo, Xiaomi",()=>{cur={fn:brands};return ""}],
  ["🔌 Appliances, furniture & TVs","Refrigerators, fans, AC, kettles, iron, sofa, bed, TV, laptop",()=>{cur={fn:homeView};return ""}],
@@ -88,14 +92,14 @@ function checkout(kind,L,tot,cart,fee,mins,lbl){const amt=tot+fee;return[["💳 
   const jam=G.rg==="lagos"&&Math.random()<.35?Math.round(20+Math.random()*30):0;
   place({kind,items,amt:t2,pay:how,due:G.t+mins+jam,lbl:lbl+" ("+cntOf(L2)+" item"+(cntOf(L2)===1?"":"s")+")",jam});
   return "✅ Order placed! "+(how==="card"?"Paid "+money2(t2)+" from your account.":"Keep "+money2(t2)+" cash ready for the rider.")+(jam?" The rider is stuck in go-slow, so it may take longer.":"")}}
-function foodView(){S();const L=linesOf(FOOD,G.jfc),tot=totOf(L);const v=orderView({t:"🛵 Jumia Food",d:"Pick your meals. Delivery fee ₦1,000. Your food comes to the fridge, then you eat at the table.",items:FOOD,cart:G.jfc,acts:checkout("food",L,tot,G.jfc,1000,45,"Jumia Food"),o:[back()]});v.html=header()+v.html;return v}
+function foodView(){S();const L=linesOf(FOOD,G.jfc),tot=totOf(L);const v=orderView({t:"🛵 Damani Online Food",d:"Pick your meals. Delivery fee ₦1,000. Your food comes to the fridge, then you eat at the table.",items:FOOD,cart:G.jfc,acts:checkout("food",L,tot,G.jfc,1000,45,"Damani Online Food"),o:[back()]});v.html=header()+v.html;return v}
 const CATS=[["fresh","🥬 Fresh vegetables & leaves"],["fruit","🍊 Fruits"],["grain","🍚 Grains, swallow & pasta"],["pantry","🧂 Pantry, oils & spices"],["cold","🍗 Meat, fish & cold room"]];
-function grocMenu(){S();const L=linesOf(PROD,G.jgc),n=cntOf(L);return{t:"🥬 Jumia groceries",d:"Pick an aisle. Delivery fee ₦1,500.",html:header()+'<div class="tot">🧺 Cart: '+n+" item"+(n===1?"":"s")+" · <b>"+money2(totOf(L))+"</b></div>",
+function grocMenu(){S();const L=linesOf(PROD,G.jgc),n=cntOf(L);return{t:"🥬 Damani Online groceries",d:"Pick an aisle. Delivery fee ₦1,500.",html:header()+'<div class="tot">🧺 Cart: '+n+" item"+(n===1?"":"s")+" · <b>"+money2(totOf(L))+"</b></div>",
  o:CATS.filter(c=>PROD.some(p=>p.a===c[0])).map(c=>[c[1],PROD.filter(p=>p.a===c[0]).length+" items",()=>{cur={fn:()=>aisle(c)};return ""}]).concat([["🧾 Check out ("+n+" item"+(n===1?"":"s")+")","",()=>{cur={fn:grocCheckout};return ""},!n],back()])}}
 function aisle(c){const items=PROD.filter(p=>p.a===c[0]);const v=orderView({t:c[1],d:"Same prices as the Supermarket. Tap + to add.",items,all:PROD,cart:G.jgc,cn:"🧺 Cart (all aisles)",acts:[],o:[["🧾 Go to checkout","",()=>{cur={fn:grocCheckout};return ""}],["← Aisles","",()=>{cur={fn:grocMenu};return ""}]]});return v}
-function grocCheckout(){const L=linesOf(PROD,G.jgc),tot=totOf(L);const v=orderView({t:"🧾 Jumia checkout",d:"Delivery fee ₦1,500. It arrives in about 3 hours and goes into your kitchen.",items:L.map(l=>l[0]),all:PROD,cart:G.jgc,acts:checkout("groc",L,tot,G.jgc,1500,180,"Groceries"),o:[["← Aisles","",()=>{cur={fn:grocMenu};return ""}]]});v.html=header()+v.html;return v}
+function grocCheckout(){const L=linesOf(PROD,G.jgc),tot=totOf(L);const v=orderView({t:"🧾 Damani Online checkout",d:"Delivery fee ₦1,500. It arrives in about 3 hours and goes into your kitchen.",items:L.map(l=>l[0]),all:PROD,cart:G.jgc,acts:checkout("groc",L,tot,G.jgc,1500,180,"Groceries"),o:[["← Aisles","",()=>{cur={fn:grocMenu};return ""}]]});v.html=header()+v.html;return v}
 function pendingOf(k){return G.jo.some(o=>!o.done&&o.kind==="item"&&o.item===k)}
-function homeView(){S();return{t:"🛍️ Shop on Jumia",d:"Free delivery. Orders arrive tomorrow morning; furniture and appliances are installed in your room.",html:header(),
+function homeView(){S();return{t:"🛍️ Shop on Damani Online",d:"Free delivery. Orders arrive tomorrow morning; furniture and appliances are installed in your room.",html:header(),
  o:[["📱 Phones & tablets","iPhone, Samsung, itel, Poco, Oppo, Xiaomi · You have: "+phone().n,()=>{cur={fn:brands};return ""}]].concat(CATS2.map(c=>[c[1],c[2],()=>{cur={fn:()=>catView(c)};return ""}]),[back()])}}
 function catView(c){const l=ITEMS.filter(i=>i.c===c[0]).map(it=>{const cl0=lvl(it.k),max=it.t.length-1;return[it.e+" "+it.n,(cl0>=max?"✔ ":"You have: ")+it.t[cl0]+(pendingOf(it.k)?" · 🛵 one is on the way":""),()=>{cur={fn:()=>itemView(it,c)};return ""}]});
  return{t:c[1],d:"Tap a product to see the options and prices.",html:header(),o:l.concat([["← All categories","",()=>{cur={fn:homeView};return ""}]])}}
@@ -111,7 +115,7 @@ function brands(){return{t:"📱 Phones & tablets",d:"You have: <b>"+phone().n+"
 const TIERN=["","Basic","Mid-range","Premium","Flagship"];
 function brandView(b){const pend=G.jo.some(o=>!o.done&&o.kind==="phone");
  return{t:BRANDE[b]+" "+b,d:"Pick a model. "+(pend?"🛵 Your phone order is on the way.":"Delivered tomorrow morning."),html:header(),
- o:PHONES[b].map(m=>[m[0]+" · "+money2(m[1]),TIERN[m[2]]+(phone().n===m[0]?" · ✔ You have this":"")+(/Pad|iPad|Tab/.test(m[0])?" tablet":" phone")+" · Skits get "+Math.round(15*m[2])+"% more fans",()=>{cur={fn:()=>buyPhone(b,m)};return ""},pend||phone().n===m[0]]).concat([["← Brands","",()=>{cur={fn:brands};return ""}]])}}
+ o:PHONES[b].map(m=>[m[0]+" · "+money2(m[1]),TIERN[m[2]]+(phone().n===m[0]?" · ✔ You have this":"")+(/Pad|Tab/.test(m[0])?" tablet":" phone")+" · Skits get "+Math.round(15*m[2])+"% more fans",()=>{cur={fn:()=>buyPhone(b,m)};return ""},pend||phone().n===m[0]]).concat([["← Brands","",()=>{cur={fn:brands};return ""}]])}}
 function buyPhone(b,m){const amt=m[1],go2=how=>()=>{const e=pay(how,how==="pod"?0:amt);if(e)return e;if(how==="pod"&&G.cash<amt)return pay("pod",amt);
   const due=(Math.floor(G.t/1440)+1)*1440+420;place({kind:"phone",ph:{n:m[0],t:m[2]},amt,pay:how,due,lbl:m[0]});cur={fn:()=>brandView(b)};
   return "✅ "+m[0]+" ordered. "+(how==="card"?"Paid "+money2(amt)+" from your account.":"Keep "+money2(amt)+" cash ready for the rider.")+" It comes tomorrow morning."};
@@ -126,8 +130,8 @@ function ironItem(){if(!lvl("iron"))return null;const done=G.irD===day();
 let pend=null;
 function tick(){carOut();if(!G||!G.jo||!G.jo.length)return;regFoods();for(const o of G.jo){if(o.done||G.t<o.due)continue;
   if(o.kind==="item"&&MODE==="home"&&(typeof ACTV!=="undefined"&&ACTV))continue;/* don't rebuild the room in the middle of an action */
-  o.done=1;if(o.pay==="pod"){if(G.cash<o.amt){toast("🛵 The Jumia rider came, but you didn't have "+money2(o.amt)+" cash. He took the order back.");continue}G.cash-=o.amt}
-  if(o.kind==="food"||o.kind==="groc"){Object.keys(o.items).forEach(k=>G.inv[k]=(G.inv[k]||0)+o.items[k]);toast("🛵 Your Jumia "+(o.kind==="food"?"Food order":"groceries")+" arrived"+(o.jam?" (late, go-slow!)":"")+". It's in your "+(o.kind==="food"?"fridge":"kitchen")+".")}
+  o.done=1;if(o.pay==="pod"){if(G.cash<o.amt){toast("🛵 The Damani Online rider came, but you didn't have "+money2(o.amt)+" cash. He took the order back.");continue}G.cash-=o.amt}
+  if(o.kind==="food"||o.kind==="groc"){Object.keys(o.items).forEach(k=>G.inv[k]=(G.inv[k]||0)+o.items[k]);toast("🛵 Your Damani Online "+(o.kind==="food"?"Food order":"groceries")+" arrived"+(o.jam?" (late, go-slow!)":"")+". It's in your "+(o.kind==="food"?"fridge":"kitchen")+".")}
   else if(o.kind==="phone"){G.fon=o.ph;G.mo=cl(G.mo+5+o.ph.t*2);toast("📱 Your new "+o.ph.n+" has arrived! Mood up.")}
   else{G.fur[o.item]=Math.max(G.fur[o.item]||0,o.lv);if(o.item==="laptop")G.lap=1;toast("📦 Your "+(/^[A-Z][a-z]/.test(o.lbl)?o.lbl[0].toLowerCase()+o.lbl.slice(1):o.lbl)+" has been delivered and installed at home!");if(typeof rebuildHome==="function")rebuildHome()}
   if(typeof hud==="function")hud();if(typeof save==="function")save()}
@@ -142,7 +146,7 @@ function life(){S();const c=Math.min(3,G.car||0),inc=G.job?money2(JOBS[G.job].p)
  if((G.house||0)<2){const own=G.house?{n:"Lekki duplex",p:35000000,d:"4-bedroom duplex with a compound in Lekki"}:{n:"Your own house",p:10000000,d:"Duplex with BQ. No more rent, ever"};
   l.push(["🏡 Buy: "+own.n+" · "+money2(own.p),own.d,()=>{if(G.cash<own.p)return "You need "+money2(own.p)+" cash. Save up from your salary or business.";G.cash-=own.p;G.house=(G.house||0)+1;G.owe=0;G.rm=null;G.rms=[];G.mo=cl(G.mo+25);G.rep=cl(G.rep+10);if(typeof ms==="function")ms("house");if(typeof rebuildHome==="function")rebuildHome();save();cur={fn:life};return "🏡 The keys are yours: "+own.n+"! Mama cried for joy at the house-warming."}])}
  else l.push(["🏡 Lekki duplex ✔","You own the best home",null,true]);
- l.push(["🛋️ Upgrade your furniture on Jumia","Comfort "+comfort()+" of "+comfortMax(),()=>{cur={fn:homeView};return ""}]);
+ l.push(["🛋️ Upgrade your furniture on Damani Online","Comfort "+comfort()+" of "+comfortMax(),()=>{cur={fn:homeView};return ""}]);
  l.push(["⬅ Back to the desk","",()=>{cur={fn:homeDesk};return ""}]);
  return{t:"🚀 Upgrade my life",d:(inc?"You earn from "+inc+". Save up and spend it on a better life.":"Get a job at the Office or start a business at the Tech Hub, then save up for a better life.")+"<br>🚗 Car: <b>"+CARS[c][1]+"</b> · 🏠 Home: <b>"+(G.house?"Your own house":areaName(area()))+"</b> · 🛋️ Comfort: <b>"+comfort()+"/"+comfortMax()+"</b>",o:l}}
 function morning(){S();let m="";const a=area(),rent=G.house?0:rentOf(a);
@@ -170,7 +174,7 @@ function homes(){S();const a=area(),l=[];
   const fee=moveFee(x);l.push(["🚚 Move to "+areaName(x),(x.rent?"Rent "+money2(x.rent)+" a day · move-in fee "+money2(fee):"No rent")+(x.tr?" · transport "+money2(x.tr):"")+". "+x.fx,()=>{if(G.owe>0)return "Pay the rent you owe first.";if(G.cash<fee)return "You need "+money2(fee)+" for the agent and caution fee.";G.cash-=fee;G.area=x.k;G.rentX=0;if(!x.rent){G.rms=[];G.rm=null}G.late=0;if(G.rm&&!x.rent)G.rm=null;if(typeof rebuildHome==="function")rebuildHome();save();cur={fn:homes};return "🚚 You moved to "+areaName(x)+"!"}])});
  return{t:"🏠 Where you live",d:(G.house?"You own your house, so there is no rent.":"Rent is due every morning (each day is 2 months).")+(G.rm?" You share with "+G.rm+".":""),o:l.concat([["⬅ Back","",()=>{cur={fn:life};return ""}]])}}
 function goal(){if(G&&G.owe>0)return "🏠 Pay your rent ("+money2(G.owe)+") at your home desk";return null}
-function deskItems(){const l=[...(G.owe>0?[["💵 Pay rent · "+money2(G.owe),"Rent owed",()=>{cur={fn:homes};return ""}]]:[]),["🛒 Order on Jumia","Food, groceries, furniture and electronics, delivered",()=>{cur={fn:view};return ""}],["🚀 Upgrade my life","Car, house and comfort",()=>{cur={fn:life};return ""}]];
+function deskItems(){const l=[...(G.owe>0?[["💵 Pay rent · "+money2(G.owe),"Rent owed",()=>{cur={fn:homes};return ""}]]:[]),["🛒 Order on Damani Online","Food, groceries, furniture and electronics, delivered",()=>{cur={fn:view};return ""}],["🚀 Upgrade my life","Car, house and comfort",()=>{cur={fn:life};return ""}]];
  if(lvl("laptop")>0)l.push(["🎓 Online course (2h)","Your new laptop · Smarts +"+(4+lvl("laptop")*2)+", Code +3",()=>go({t:2,e:-10,mo:-2,me:10},"",()=>{G.sm=cl(G.sm+4+lvl("laptop")*2);G.code=Math.min(100,(G.code||0)+3);return "You finished a module on your laptop. Certificate loading! 🎓"})]);
  return l}
 /* your car, parked by the kerb outside your gate */

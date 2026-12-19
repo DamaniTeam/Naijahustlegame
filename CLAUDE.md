@@ -109,6 +109,15 @@ Open `index.html` in a browser, or run any static file server in this folder.
   Shoprite, FIFA, Netflix/Instagram/TikTok/WhatsApp mentions) contradict ASSET_REGISTER's "every brand invented";
   three.js loads from cdnjs/jsDelivr (bundle locally + add its MIT licence file); README lists only 6 files; no
   credits screen; unverified languages/landmarks/recipes/uni fees; no real-phone test yet.
+- Dec 19 owner decisions: (1) Club is 18+ (enterInt, TRAVEL closed, bouncer/DJ ok() need age()>=18; a club job held
+  under 18 ends at the door). Beer is only sold at the club bar, so it is 18+ too. Romance was already 18+/19+
+  (Alex story age()>=18, meet() age()<19 returns nothing). (2) Real brands renamed to the owner's brand "Damani"
+  (visible text only; code names like JUMIA/jumia.js kept): Damani Online (was Jumia), Damani Hospital, Damani Palms
+  Hotel, Damani Towers, Damani Choco, Damani Noodles, Damani Mart, Damani Orange, Damani tea/coffee, Damani Football,
+  DamaniFlix/Damanigram/DamaniTok/DamaniChat/DamaniTalk/DamaniTube, Game console, taxi; phones are Damani Pro/Star/
+  Lite/Go/Vibe/Max (jumia.js OLDPH migrates owned phones and pending orders). Real artist names in chat (Burna Boy,
+  Wizkid…) and real universities/landmarks were left as they are.
+  Owner's next list, in order: Needs Stage C → D → E, then AI chat (needs a paid API + small server: owner approval).
 - City map opens spread out (fitAll: whole city on one screen, portrait turns long side up, fog follows zoom);
   labels are pushed apart each frame (warm-started relaxation) with leader lines to a dot on the real spot;
   ⤢ re-fits the whole city, 🏠 jumps home. Street pins still appear when zoomed in.

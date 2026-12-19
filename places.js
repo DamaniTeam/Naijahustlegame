@@ -8,8 +8,8 @@
 const PLC=(function(){
 const nm=n=>"₦"+Math.round(n).toLocaleString("en-NG");
 const D={
- hospital:{i:"🏥",n:"Cedarcrest Hospital",note:"Doctors, pharmacy, lab and wards · open 24 hours",kind:"hospital",open:[0,24],a:1,dx:3,dz:-2},
- hotel:{i:"🏨",n:"Royal Palm Hotel",note:"Rooms, pool, buffet and event hall · open 24 hours",kind:"hotel",open:[0,24],a:2,dx:-3,dz:2},
+ hospital:{i:"🏥",n:"Damani Hospital",note:"Doctors, pharmacy, lab and wards · open 24 hours",kind:"hospital",open:[0,24],a:1,dx:3,dz:-2},
+ hotel:{i:"🏨",n:"Damani Palms Hotel",note:"Rooms, pool, buffet and event hall · open 24 hours",kind:"hotel",open:[0,24],a:2,dx:-3,dz:2},
  showroom:{i:"🚘",n:"AutoKing Motors",note:"Car showroom · 9am–6pm",kind:"showroom",open:[9,18],a:3,dx:3,dz:2},
  carwash:{i:"🧽",n:"Sparkle Car Wash",note:"Wash and detailing · 7am–7pm",kind:"carwash",open:[7,19],a:4,dx:-2,dz:-3},
  cafe:{i:"☕",n:"Damani Cafe",note:"Coffee, cake and wifi · 7am–10pm",kind:"cafe",open:[7,22],a:0,dx:4,dz:-3}};

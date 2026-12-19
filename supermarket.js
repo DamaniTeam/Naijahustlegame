@@ -258,7 +258,7 @@ function build(){seed=7;ENV=null;envMap();const C=catalogue(),IN=Inst(),dens=Q()
  /* interaction spots (same shopping as before) */
  const need=f=>()=>{if(!SM.carry&&!bkCount())return noBasket(f);return f()};
  I.spot("Rice & grains","🍚",-3.5,-1.3,need(shelf(["grain"],"🍚 Aisle 1 · Rice & grains","Bagged rice, semo, poundo, spaghetti, custard, oats and noodles. (Garri, beans, ofada and elubo are at the market.)")),.95);
- I.spot("Pantry","🫗",-.5,-1.3,need(shelf(["pantry"],"🫗 Aisle 2 · Pantry","Vegetable oil, tomato paste, seasoning, curry, bread, butter, milk, Milo and sugar. (Egusi, crayfish, iru and stockfish are at the market.)")),.95);
+ I.spot("Pantry","🫗",-.5,-1.3,need(shelf(["pantry"],"🫗 Aisle 2 · Pantry","Vegetable oil, tomato paste, seasoning, curry, bread, butter, milk, Damani Choco and sugar. (Egusi, crayfish, iru and stockfish are at the market.)")),.95);
  I.spot("Drinks fridge","🥤",-4.6,-4.65,need(shelf(["drink"],"🥤 Chilled drinks","Malt, zobo, juice and pure water.")),1);
  I.spot("Toiletries & skincare","🧴",-6.95,-1.4,need(shelf(["toilet"],"🧴 Toiletries & skincare","Shower gel, soap, shampoo, toothpaste, deodorant, perfume, sanitary pads, face cleanser, moisturiser and body lotion.")),1);
  I.spot("Gifts","🎁",2.0,-1.3,need(shelf(["gift"],"🎁 Gifts & snacks","Chocolate, perfume and hampers for the people you love.")),.95);

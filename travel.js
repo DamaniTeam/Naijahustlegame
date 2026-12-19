@@ -7,7 +7,7 @@ const TRAVEL=(function(){
 const SPOTS=[["tech","💻","Tech Hub","walk in: desks, studio, japa desk"],["bank","🏦","Bank","Trust Bank · 8am–4pm"],["super","🛒","Supermarket",""],["resto","🍽️","Balkan Grill","restaurant"],
  ["gym","🏋️","Gym",""],["club","🎶","Club","opens 6pm"],["campus","🎓","Campus",""],["market","🧺","Market","street market"],["office","💼","Office",""],["hall","🏛️","Town Hall",""],["salon","💇🏾","Salon","keke ride"]];
 const bk=k=>B.find(b=>b.k===k);
-function closed(k){const h=hr();if(k==="bank"&&(h<8||h>=16))return "The bank is closed now (8am–4pm).";if(k==="club"&&!(h>=18||h<2))return "The club opens at 6pm.";return null}
+function closed(k){const h=hr();if(k==="bank"&&(h<8||h>=16))return "The bank is closed now (8am–4pm).";if(k==="club"&&age()<18)return "The club is 18 and above.";if(k==="club"&&!(h>=18||h<2))return "The club opens at 6pm.";return null}
 function km(k){if(MODE==="airport"&&typeof AIR!=="undefined")return AIR.roadKm();if(typeof PLC!=="undefined"&&PLC.has(MODE))return PLC.backKm();const b=bk(k),s=MODE==="out"?{dx:P.x,dy:P.y}:(bk(MODE)||{dx:P.x,dy:P.y});
  return Math.max(.2,Math.round(Math.hypot(s.dx-b.dx,s.dy-b.dy)*.005*10)/10)}
 function rides(k,d){return AIR.rides(d).map(r=>{if(d<3){r.m=Math.max(3,Math.round(r.m*(r.id==="trek"?1:.5)));if(r.id!=="trek")r.p=Math.round(r.p*(r.id==="cab"?.6:.4)/50)*50}return r})}

@@ -33,7 +33,7 @@ const PG2EN={
  "Uncle dey call":"Uncle is calling","Na emergency!”":"It's an emergency!”","I go pay back.”":"I'll pay you back.”","Uncle, e no dey o":"Sorry Uncle, I don't have it",
  "E go double in one week, guaranteed!”":"It will double in one week, guaranteed!”",
  "The app don disappear. Na scam. Your friend no dey pick call again.":"The app has disappeared. It was a scam. Your friend no longer picks up.",
- "Abeg, I no dey do MMM":"No thanks, I don't do Ponzi schemes","Danfo fares don double.":"Bus fares have doubled.","Your legs don become Uber.":"Your legs are your Uber now.",
+ "Abeg, I no dey do MMM":"No thanks, I don't do Ponzi schemes","Danfo fares don double.":"Bus fares have doubled.","Your legs don become taxi.":"Your legs are your taxi now.",
  "“My pikin don grow!”":"“My child has grown!”","Na wa o":"Wow","People dey hail you.":"People are cheering you.","Dollar don rise!":"The dollar has risen!",
  "Cock don crow: new day, new hustle.":"The cock has crowed: new day, new hustle.","NEPA don take light again.":"The power is out again.","NEPA don take light":"The power is out",
  "You don japa!":"You've moved abroad!","“So wetin you wan do with your life?”":"“So what do you want to do with your life?”",

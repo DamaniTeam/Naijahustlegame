@@ -6,7 +6,7 @@
    (promotion exam, how you're doing), plus new places to pass time at work: the staff canteen, the tea point,
    the notice board and colleagues to gist with. Company name is made up. */
 const OFFICE=(function(){
-const NAME="Zenith Towers";
+const NAME="Damani Towers";
 const nm=n=>"₦"+Math.round(n).toLocaleString("en-NG");
 function opts(){try{return ACT.office()}catch(e){console.warn("office",e);return{t:"",d:"",o:[]}}}
 const isShift=b=>/work a shift/i.test(b[0]),isPromo=b=>/promotion/i.test(b[0]);
@@ -23,7 +23,7 @@ function canteen(){return{t:"🍛 Staff canteen",d:"Lunch time is busy. Everybod
  ["Moi moi and pap · "+nm(1500),"Energy +30",()=>go({c:-1500,f:30,t:.4},"Hot moi moi with egg. Correct.")],
  ["Bottle of water · "+nm(300),"Thirst +30",()=>go({c:-300,th:30},"Cold water.")]]}}
 function tea(){const c=(G.ofT||0)>G.t;return{t:"☕ Tea point",d:"Free tea, coffee and sugar for staff.",o:[
- ["Make tea or coffee",c?"You just had one":"Free · Sleep +5, Thirst +4",()=>{G.ofT=G.t+120;return go({e:5,th:4,t:.1},rnd(["Lipton with plenty sugar.","Nescafé, strong.","Somebody finished the milk again."]))},c||!G.job]]}}
+ ["Make tea or coffee",c?"You just had one":"Free · Sleep +5, Thirst +4",()=>{G.ofT=G.t+120;return go({e:5,th:4,t:.1},rnd(["Damani tea with plenty sugar.","Damani coffee, strong.","Somebody finished the milk again."]))},c||!G.job]]}}
 function board(){const J=G.job&&JOBS[G.job];const v=Object.keys(JOBS).filter(k=>k!=="remote"&&!JOBS[k].at&&(!JOBS[k].rg||JOBS[k].rg===G.rg)).map(k=>"• "+JOBS[k].n+" · "+money(JOBS[k].p)+" a shift");
  return{t:"📌 Notice board",raw:1,d:(J&&!J.at&&G.job!=="remote"?"<b>Your pay:</b> about "+money(Math.round(J.p*(1+.3*G.rank)*wm()))+" a shift · rank "+(RANKS[G.rank]||"")+"<br><br>":"")+"<b>Vacancies:</b><br>"+v.join("<br>")+"<br><br>📢 Staff party Friday 6pm · 🔌 Gen goes off at 7pm",o:[]}}
 function gist(){const c=(G.ofG||0)>G.t;return{t:"🗣️ Colleagues",d:"Two colleagues are gisting by the window.",o:[

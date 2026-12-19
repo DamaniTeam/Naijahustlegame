@@ -36,7 +36,7 @@ const CITY={
   via:["Mokola","Sabo","Adamasingba","Dugbe"],jam:"Mokola roundabout",rain:"Sabo",near:"Mokola",
   call:[["Dugbe! Dugbe! Wole pelu change!","Dugbe! Dugbe! Get in with your change!"],["Mokola, Dugbe! Wole wole!","Mokola, Dugbe! Get in, get in!"]],
   sky:0xb6cfe0,plaster:["#c9a27e","#d7b996","#b78c68","#e1c9a6","#c4a588","#a57e5e","#d9bf9a","#bf9874"],arch2:[0x7a1f2b,0xfde68a],rust:1,
-  signs:[["Iya Basira Adire House","Adire · Kampala · Aso-oke","#1e3a8a","#e0f2fe"],["Baba Rasaki Foodstuff","Gari · Elubo · Beans","#78350f","#fef3c7"],["Oluyole Shoes & Bags","Shoes · Bags · Belts","#111827","#fde68a"],["Ibadan Electronics Hub","Phones · Fans · TVs","#0c4a6e","#e0f2fe"],["Mama Bisi Kitchen Wares","Pots · Coolers · Buckets","#065f46","#d1fae5"],["Alhaja Kudi Fabrics","Lace · Ankara · Aso-ebi","#5b2a86","#ede9fe"],["Dugbe Provisions Store","Rice · Indomie · Oil","#7a1f2b","#fff1d6"],["Akin Spare Parts","Okada parts · Tyres","#1f2937","#facc15"]]}};
+  signs:[["Iya Basira Adire House","Adire · Kampala · Aso-oke","#1e3a8a","#e0f2fe"],["Baba Rasaki Foodstuff","Gari · Elubo · Beans","#78350f","#fef3c7"],["Oluyole Shoes & Bags","Shoes · Bags · Belts","#111827","#fde68a"],["Ibadan Electronics Hub","Phones · Fans · TVs","#0c4a6e","#e0f2fe"],["Mama Bisi Kitchen Wares","Pots · Coolers · Buckets","#065f46","#d1fae5"],["Alhaja Kudi Fabrics","Lace · Ankara · Aso-ebi","#5b2a86","#ede9fe"],["Dugbe Provisions Store","Rice · Damani Noodles · Oil","#7a1f2b","#fff1d6"],["Akin Spare Parts","Okada parts · Tyres","#1f2937","#facc15"]]}};
 
 /* landmarks for the bird's-eye map: [name, kind, x, z, short note, go] */
 const PLACES={
