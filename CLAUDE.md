@@ -184,6 +184,12 @@ Open `index.html` in a browser, or run any static file server in this folder.
   Inventory display line not yet seen in a screenshot. NEXT (owner's order): Stage E balancing → first-play guide →
   bundle three.js + licence, README, credits, language switch. Owner's session budget was low on Dec 19. Phase 3 (levels, XP,
   achievements) is NOT to be started; the "Lv." chip on the profile is only a placeholder.
+- Money nudges (nudge.js, NUDGE; Stage E, Dec 19): when cash+bank < 3 days of living costs (rent + transport from
+  JUMIA.area().tr + ~₦4,000 food) or rent is owed, a small green chat box appears once a game day (7am–9pm, only when
+  free): a better job you qualify for (highest-paying JOBS ok()), a Trust Bank loan "if you can risk it", grow fans at
+  the Tech Hub content corner (brand deals at 5,000 fans), move back to the family house. Each tip has Go → TRAVEL.go.
+  G.ntD day shown, G.ntOff turns it off. Stage E findings: need drain fine; Lagos family house has ₦2,000/day
+  transport (tr); student with no income is broke in ~5 days. Other cities, business and politics weeks not tested yet.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining phases await approval (dormant `MK` code in transport.js).
 - Civic/political information (stage 8) needs verified sources; not started.
@@ -207,7 +213,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · reactions.js · mood.js · shopbag.js · citylang.js · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · wc.js · townhall.js · landmarks.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · nudge.js · reactions.js · mood.js · shopbag.js · citylang.js · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · wc.js · townhall.js · landmarks.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·
