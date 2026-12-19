@@ -177,7 +177,12 @@ Open `index.html` in a browser, or run any static file server in this folder.
   Health<10 awake → faint: 4 h at Damani Hospital, ₦15,000 (₦7,500 with HMO, capped at cash), wake on your street.
   Already existed and unchanged: bladder accident at 0 (life.js), Sleep collapse, morning clinic at Health<20,
   health drain at 0 needs, and the old "too tired" block (Sleep<30 can't start a shift).
-  Stage D (mood/smarts) and E (balancing) follow. Phase 3 (levels, XP,
+  Stage D DONE (Dec 19, mood.js MOOD): feelings G.ml (timed: 😴 Well rested 6h, 💸 Just got paid 8h on a ₦5k+ jump,
+  🏠 Family love 12h at Family 70+; state: 🚿 Fresh Hy85+, 😋 Belly full Energy85+, 🪫 Broke cash<₦3k) move Mood by
+  their value per game hour (low needs not double-counted; needs.js handles those); toast when one starts; listed in
+  Inventory ("😊 Feelings"). Smarts −1 each morning after 3 days without study (use() with sm>0 sets G.smT), floor 10.
+  Inventory display line not yet seen in a screenshot. NEXT (owner's order): Stage E balancing → first-play guide →
+  bundle three.js + licence, README, credits, language switch. Owner's session budget was low on Dec 19. Phase 3 (levels, XP,
   achievements) is NOT to be started; the "Lv." chip on the profile is only a placeholder.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining phases await approval (dormant `MK` code in transport.js).
@@ -202,7 +207,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - Saves: localStorage; `loadGame` merges into `fresh()` so new fields get defaults.
 
 ## Files (main ones)
-index.html (engine, world, interiors, UI, save) · reactions.js · shopbag.js · citylang.js · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · wc.js · townhall.js · landmarks.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
+index.html (engine, world, interiors, UI, save) · reactions.js · mood.js · shopbag.js · citylang.js · airport.js · techhub.js · travel.js · startup.js · chat.js · places.js · toil.js · foodstuff.js · uni.js · office.js · wc.js · townhall.js · landmarks.js · needs.js · lifestart.js (age, life stage, life goals) · events.js (life events) · markets.js (city markets + map places) · citymap.js (bird's-eye map) · create.js (green-white creation, studio) · hudx.js (fullscreen HUD) · perf.js (Camera → Performance: FPS meter + 30 s phone test) · wardrobe.js ·
 transport.js + balogun.js (bus/taxi trips, Lagos Island) · jamb.js · invest.js · bank.js · life.js
 (sleep, bladder) · bath.js (hygiene) · family.js/house.js/homekit.js (home life) · map.js · street.js
 (traffic, hawkers) · supermarket.js · jumia.js · careers.js · social.js · lang.js (English/Pidgin/Mixed) ·
