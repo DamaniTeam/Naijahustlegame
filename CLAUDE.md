@@ -96,6 +96,10 @@ Open `index.html` in a browser, or run any static file server in this folder.
   it, then get 2.6 m away; caught near the door while in the cone = ₦5,000 fine (or all cash), Mood −6, thrown out.
   Main markets: pay toilet ₦100. BUILD[k] is wrapped by WC.init (boot). Map: Home pin is "🏠 Home" (bigger,
   purple beacon) and a 🏠 button centres the map on home.
+- Entering street buildings (Dec 19): walking past a building no longer pulls you in. Near a door, the action button
+  shows "Go into the …" / "Go home" / "Open …" (doorBtn/useDoor in index.html); you tap it to enter. Map and ride trips
+  still take you straight inside. City map Home card: "🏠 Go home" (TRAVEL.go("home") → ride sheet → inside your
+  house); the street places list is folded under "🛣️ Places on your street ▾"; "You are here" only when inside home.
 - City map opens spread out (fitAll: whole city on one screen, portrait turns long side up, fog follows zoom);
   labels are pushed apart each frame (warm-started relaxation) with leader lines to a dot on the real spot;
   ⤢ re-fits the whole city, 🏠 jumps home. Street pins still appear when zoomed in.

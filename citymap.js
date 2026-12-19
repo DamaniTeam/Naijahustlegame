@@ -139,10 +139,10 @@ function gestures(){const pts=new Map();let last=null,moved=0;
 
 /* ---------- tapping a place ---------- */
 function pick(p){sel=p;lab.querySelectorAll(".pin").forEach(el=>el.classList.toggle("sel",pins[+el.dataset.i]===p));tgt.x=p.x;tgt.z=p.z+2;
- const here=(p.st&&MODE===p.st)||(p.k==="home"&&MODE!=="island")||(p.go==="market"&&MODE==="island");let go="";
+ const here=(p.st&&MODE===p.st)||(p.k==="home"&&MODE==="home")||(p.go==="market"&&MODE==="island");let go="";
  if(here)go='<button disabled>📍 You are here</button>';
  else if(p.go==="market")go='<button class="go" data-a="mkt">🚌 Go there by bus</button>';
- else if(p.go==="home")go=MODE==="island"?'<button class="go" data-a="mkt">🚌 Ride home</button>':'<button class="go" data-a="home">🏠 Go to your street</button>';
+ else if(p.go==="home")go=MODE==="island"?'<button class="go" data-a="mkt">🚌 Ride home</button>':MODE==="home"?'<button disabled>📍 You are home</button>':'<button class="go" data-a="gohome">🏠 Go home</button>';
  else if(p.go==="hq")go=MODE==="hq"?'<button disabled>📍 You are here</button>':'<button class="go" data-a="hq">🏢 Go to the office</button>';
  else if(p.go==="bank")go=MODE==="bank"?'<button disabled>📍 You are here</button>':'<button class="go" data-a="bank">🏦 Go to the bank</button>';
  else if(p.k==="uni")go='<button class="go" data-a="uni">🎓 Visit the campus</button>';
@@ -151,7 +151,8 @@ function pick(p){sel=p;lab.querySelectorAll(".pin").forEach(el=>el.classList.tog
  else if(p.k==="airport")go=MODE==="airport"?'<button disabled>📍 You are here</button>':'<button class="go" data-a="air">✈️ Go to the airport</button>';
  else if(typeof LMK!=="undefined"&&LMK.KIND[p.k])go=MODE==="lmk"&&LMK.at&&LMK.at.n===p.n?'<button disabled>📍 You are here</button>':'<button class="go" data-a="lm">📍 Visit</button>';
  else go='<button disabled>Not open to visit yet</button>';
- card.innerHTML="<h4>"+(p.ic||(p.k==="home"?"🏠":ICON[p.k]||"📌"))+" "+p.n+"</h4><p>"+p.note+(p.go||p.st||p.k==="airport"||p.k==="uni"||(typeof LMK!=="undefined"&&LMK.KIND[p.k])?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p>'+(p.k==="home"&&typeof TRAVEL!=="undefined"?'<div class="sg">'+TRAVEL.SPOTS.map(s=>'<button data-a="st" data-k="'+s[0]+'"'+(MODE===s[0]?' disabled':'')+'>'+s[1]+' '+s[2]+'</button>').join('')+'</div>':'')+'<div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
+ card.innerHTML="<h4>"+(p.ic||(p.k==="home"?"🏠":ICON[p.k]||"📌"))+" "+p.n+"</h4><p>"+p.note+(p.go||p.st||p.k==="airport"||p.k==="uni"||(typeof LMK!=="undefined"&&LMK.KIND[p.k])?"":"<br><small>You can see it on the map. Visiting it comes in a later update.</small>")+'</p>'+(p.k==="home"&&typeof TRAVEL!=="undefined"?'<button class="sgt" data-t="1" style="margin:2px 0 4px;background:none;border:0;color:inherit;font-weight:700;padding:4px 0">🛣️ Places on your street ▾</button><div class="sg" style="display:none">'+TRAVEL.SPOTS.map(s=>'<button data-a="st" data-k="'+s[0]+'"'+(MODE===s[0]?' disabled':'')+'>'+s[1]+' '+s[2]+'</button>').join('')+'</div>':'')+'<div class="rw">'+go+'<button data-a="x">Close</button></div>';card.style.display="block";
+ {const tg=card.querySelector(".sgt");if(tg)tg.onclick=()=>{const g=card.querySelector(".sg"),op=g.style.display==="none";g.style.display=op?"":"none";tg.textContent="🛣️ Places on your street "+(op?"▴":"▾")}}
  card.querySelectorAll("button[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==="x"){card.style.display="none";return}
   close();if(a==="mkt"){if(typeof TRANS!=="undefined"){if(MODE==="island"){cur={fn:TRANS.stopView};draw()}else TRANS.offer("island")}}
   else if(a==="lm"){if(typeof LMK!=="undefined")LMK.trip(p)}
@@ -161,6 +162,7 @@ function pick(p){sel=p;lab.querySelectorAll(".pin").forEach(el=>el.classList.tog
   else if(a==="pl"){if(typeof PLC!=="undefined")PLC.trip(p.go.slice(3))}
   else if(a==="st"){if(typeof TRAVEL!=="undefined")TRAVEL.go(b.dataset.k||p.st)}
   else if(a==="air"){if(typeof AIR!=="undefined")AIR.trip()}
+  else if(a==="gohome"){if(typeof TRAVEL!=="undefined")TRAVEL.go("home");else if(typeof MAP!=="undefined")MAP.go("home")}
   else if(a==="home"){if(MODE!=="out"&&MODE!=="island"&&typeof exitInt==="function")exitInt()}})}
 
 function open(){if(on)return;if(typeof ACTV!=="undefined"&&ACTV){toast("Finish what you're doing first.");return}if(typeof MKTS==="undefined")return;

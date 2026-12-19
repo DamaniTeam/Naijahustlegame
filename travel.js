@@ -16,12 +16,12 @@ function go(k){if(typeof ACTV!=="undefined"&&ACTV){toast("Finish what you're doi
  if(k==="salon"){if(typeof MAP!=="undefined")MAP.away("salon");return}
  if(MODE==="island"&&typeof TRANS!=="undefined"){cur={fn:TRANS.stopView};G.pm="";draw();toast("🚌 Take the bus back from the market first.");return}
  const b=bk(k);if(!b)return;const d=km(k),c=closed(k),name=b.n.replace(/^\S+ /,"");
- cur={fn:()=>({t:b.n.split(" ")[0]+" Go to the "+name,d:(c?"⏰ "+c+" ":"")+"About <b>"+d+" km</b> from here. How will you go?",
+ cur={fn:()=>({t:b.n.split(" ")[0]+(k==="home"?" Go home":" Go to the "+name),d:(c?"⏰ "+c+" ":"")+"About <b>"+d+" km</b> from here. How will you go?",
   o:rides(k,d).map(r=>{const row=AIR.rideRow(r,rr=>ride(k,rr),1);if(c)row[3]=true;return row}).concat([["⬅ Not now","",()=>{cur=null;draw();return null}]])})};G.pm="";draw()}
 function ride(k,r){const b=bk(k),name=b.n.replace(/^\S+ /,"");
  const after=()=>{cur=null;draw();if(MODE!=="out")exitInt();G.cash-=r.p;use(Object.assign({t:r.m/60},r.o||{}));
   P.x=b.dx;P.y=b.dy+(b.dy<200?10:-10);T=null;G.lock=b.k;G.pm="";
   if(b.in)enterInt(k);else{cur={k};draw()}
-  toast(r.i+" "+(r.id==="trek"?"You walked":"You took a "+r.n.toLowerCase())+" to the "+name+(r.p?" ("+money(r.p)+")":"")+".");hud();save()};
+  toast(r.i+" "+(r.id==="trek"?"You walked":"You took a "+r.n.toLowerCase())+(k==="home"?" home":" to the "+name)+(r.p?" ("+money(r.p)+")":"")+".");hud();save()};
  if(MODE==="home"&&typeof NEEDS!=="undefined"&&NEEDS.door(()=>after()))return null;after();return null}
 return{SPOTS,go,km}})();
