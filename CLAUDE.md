@@ -100,6 +100,15 @@ Open `index.html` in a browser, or run any static file server in this folder.
   shows "Go into the …" / "Go home" / "Open …" (doorBtn/useDoor in index.html); you tap it to enter. Map and ride trips
   still take you straight inside. City map Home card: "🏠 Go home" (TRAVEL.go("home") → ride sheet → inside your
   house); the street places list is folded under "🛣️ Places on your street ▾"; "You are here" only when inside home.
+- Release check (Dec 19): all six cities boot, every street building opens, no JS errors; saves continue and old saves
+  load. FIXED: the "💼 Jobs here" button (careers.js #jobB, the only way to work venue jobs: bank, supermarket, Balkan
+  Grill, gym, club, campus) sat in a bar the fullscreen HUD hides (0×0) — hudx.js now moves it onto the screen (green
+  pill above the action button). FIXED: bank door vs bus stop — the nearer one gets the action button.
+  OPEN before release (owner to decide): players 16–17 can date/engage, drink beer (hotel bar) and go to the club
+  (only events check age()); real brand names (Jumia shop, Cedarcrest Hospital, Zenith Towers, Milo, Indomie,
+  Shoprite, FIFA, Netflix/Instagram/TikTok/WhatsApp mentions) contradict ASSET_REGISTER's "every brand invented";
+  three.js loads from cdnjs/jsDelivr (bundle locally + add its MIT licence file); README lists only 6 files; no
+  credits screen; unverified languages/landmarks/recipes/uni fees; no real-phone test yet.
 - City map opens spread out (fitAll: whole city on one screen, portrait turns long side up, fog follows zoom);
   labels are pushed apart each frame (warm-started relaxation) with leader lines to a dot on the real spot;
   ⤢ re-fits the whole city, 🏠 jumps home. Street pins still appear when zoomed in.

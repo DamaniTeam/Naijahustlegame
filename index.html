@@ -1644,7 +1644,9 @@ if(!TB&&P.y>172&&P.y<288)V.forEach(v=>{if(v.mv&&Math.abs(P.x-v.x)<v.w/2+5&&Math.
 let near=null;const mvl=Math.hypot(vx,vy)||1;if(!TB)B.forEach(b=>{const dd=Math.hypot(P.x-b.dx,P.y-b.dy),tw=(b.dy<200?-vy:vy)/mvl;if(dd<15&&(tw>.35||(!P.mv&&dd<9)))near=b;else if(dd<22&&G.lock===b.k)near=b});
  /* walking past a building no longer pulls you in: a door button shows and you tap it to go in */
  if(!near)G.lock=null;else if(G.lock!==near.k){G.lock=near.k}
- let ns=null;if(MODE==="out")ST.forEach(st=>{if(Math.hypot(P.x-st.x,P.y-st.y)<22)ns=st});if(MODE==="out")NEAR=ns||(near?doorBtn(near):null)}
+ let ns=null,nsd=99;if(MODE==="out")ST.forEach(st=>{const d=Math.hypot(P.x-st.x,P.y-st.y);if(d<22&&d<nsd){ns=st;nsd=d}});
+ /* a door and a stall both close by (bank and bus stop): the nearer one gets the button */
+ if(MODE==="out")NEAR=near&&(!ns||Math.hypot(P.x-near.dx,P.y-near.dy)<=nsd)?doorBtn(near):ns}
 const DOORS={};function doorBtn(b){if(!DOORS[b.k]){const nm=b.n.replace(/^\S+ /,""),ic=b.n.split(" ")[0];DOORS[b.k]={i:ic,n:(b.k==="home"?"Go home":b.in?"Go into the "+nm:"Open "+nm),door:b}}return DOORS[b.k]}
 function useDoor(b){if(cur||ACTV)return;T=null;G.pm="";G.lock=b.k;if(b.in)enterInt(b.k);else{cur={k:b.k};draw()}}
 let actK=null;const actB=document.getElementById("act");
