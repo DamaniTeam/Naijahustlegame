@@ -93,7 +93,7 @@ function door(after){if(!G||MODE!=="home"||G.trip)return false;const out=after||
  const line=famOn?par+": “"+TT(["Where you dey go like that? Carry water and something to chop o! Lagos sun no dey smile.","Where are you off to? Take some water and a snack, the sun is hot out there."])+"”"
   :TT(["Omo, make I carry water and small snack before I comot.","Let me take some water and a snack before I head out."]);
  const snackHome=pick(isSnack,["bread","banana","gnut","orange"]);
- try{bubClear();const bb=bubble(pl,TT(["My bag… wetin I carry?","Have I got everything?"]));bb.until=performance.now()+3500}catch(e){}
+ try{bubClear();(window.bubFor?window.bubFor(pl,TT(["My bag… wetin I carry?","Have I got everything?"]),(3500)/1000):bubble(pl,TT(["My bag… wetin I carry?","Have I got everything?"])))}catch(e){}
  const V={t:"🎒 Before you go out",raw:1,d:line+"<br><small>In your bag: "+bagText()+(snackHome?"":"<br>No snacks at home. Hawkers and the supermarket sell bread, fruit and groundnuts.")+"</small>",
   o:[["🎒 Pack water"+(snackHome?" and a snack":"")+", then go","2 drinks"+(snackHome?" and 1 snack":"")+" from your kitchen · tap water is free",()=>{const g=pack();cur=null;draw();out();toast("🎒 Packed: "+(g.length?g.join(", "):"nothing new")+". Open Inventory to eat or drink.");return null}],
    ["🚶 Go out without them","",()=>{cur=null;draw();out();return null}],
@@ -103,7 +103,7 @@ function door(after){if(!G||MODE!=="home"||G.trip)return false;const out=after||
 let SN=null;
 function consume(k){const b=bag(),F=FOODS[k];if(!F||!(b[k]>0))return "That's not in your bag.";if(SN)return "You're already eating.";if(typeof ACTV!=="undefined"&&ACTV)return "Finish what you're doing first.";
  const drink=isDrink(k),dur=drink?CFG.snack.drink:CFG.snack.eat;SN={k,t0:performance.now()/1000,dur,drink};SN.prop=holdProp(drink,k);hookPose();
- try{bubClear();const bb=bubble(pl,drink?TT(["Make I drink small water…","Just a quick drink…"]):TT(["Make I chop small…","A quick snack…"]));bb.until=performance.now()+dur*1000}catch(e){}
+ try{bubClear();(window.bubFor?window.bubFor(pl,drink?TT(["Make I drink small water…","Just a quick drink…"]):TT(["Make I chop small…","A quick snack…"]),(dur*1000)/1000):bubble(pl,drink?TT(["Make I drink small water…","Just a quick drink…"]):TT(["Make I chop small…","A quick snack…"])))}catch(e){}
  setTimeout(()=>{if(!SN||SN.k!==k)return;b[k]--;if(b[k]<=0)delete b[k];const th=HYD[k]||0;use({f:F.f||0,mo:F.mo||0,hp:F.hp||0,th,t:drink?.05:.1});
   dropProp();toast("✅ "+(drink?"You drank the ":"You ate the ")+F.n.toLowerCase()+" from your bag."+(F.f?" Energy +"+F.f+".":"")+(th?" Thirst +"+th+".":""));SN=null;if(typeof draw==="function")draw()},dur*1000);return null}
 /* hand-to-mouth pose, blended in over the walk/stand animation */
@@ -115,5 +115,5 @@ function bagOpts(){const b=bag(),ks=Object.keys(b).filter(k=>b[k]>0&&FOODS[k]);r
 function holdProp(drink,k){try{if(typeof foodProp!=="function"||!INT[MODE]||!INT[MODE].sc)return null;const F=k&&FOODS[k]||{kind:drink?"bottle":"bread",col:drink?0x7a1030:0xd99a50};const P=foodProp(F);if(P.lift)P.lift.visible=false;return P}catch(e){return null}}
 function dropProp(){if(SN&&SN.prop){SN.prop.rm();SN.prop=null}}
 /* show eating or drinking (hand to mouth) for food bought and eaten on the spot: same pose as the bag snack */
-function mimic(drink){if(SN)return;const dur=drink?CFG.snack.drink:CFG.snack.eat;SN={k:"_",t0:performance.now()/1000,dur,drink};SN.prop=holdProp(drink);hookPose();try{bubClear();const bb=bubble(pl,drink?"🥤":"😋");bb.until=performance.now()+dur*1000}catch(e){}setTimeout(()=>{if(SN&&SN.k==="_"){dropProp();SN=null}},dur*1000)}
+function mimic(drink){if(SN)return;const dur=drink?CFG.snack.drink:CFG.snack.eat;SN={k:"_",t0:performance.now()/1000,dur,drink};SN.prop=holdProp(drink);hookPose();try{bubClear();(window.bubFor?window.bubFor(pl,drink?"🥤":"😋",(dur*1000)/1000):bubble(pl,drink?"🥤":"😋"))}catch(e){}setTimeout(()=>{if(SN&&SN.k==="_"){dropProp();SN=null}},dur*1000)}
 return{mimic,CFG,KEYS,HYD,tick,sync,sleptTo,adjust,applyTh,drink,band,migrate,charge,resting,door,pack,bag,bagText,bagOpts,consume,get snacking(){return !!SN}}})();
