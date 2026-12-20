@@ -171,8 +171,11 @@ function build(X){const C=mats();si=0;
   else if(kind===2){/* bottles of oil and provisions */for(let i=0;i<8;i++)add(new THREE.CylinderGeometry(.07,.08,.32,8),M({color:pick([0xf2c230,0xe8a317,0x2e7d32,0xc62828,0x1565c0]),roughness:.3}),x+(alongZ?(i%2-.5)*.4:-.8+i*.22),.92,z+(alongZ?-.8+i*.22:(i%2-.5)*.4));for(let i=0;i<3;i++)box(.3,.22,.3,M({map:C.carton}),x+(alongZ?.25:-.6+i*.5),1.15,z+(alongZ?-.6+i*.5:.2))}
   else{/* clothes rail */box(alongZ?.05:1.9,.05,alongZ?1.9:.05,C.pole,x,1.85,z);for(let i=0;i<5;i++){const p=alongZ?[x,1.25,z-.8+i*.4]:[x-.8+i*.4,1.25,z];plane(.36,1.1,C.ankM[(i+ci)%6],p[0],p[1],p[2],alongZ?Math.PI/2:0)}}
   /* umbrella */const ux=x+(alongZ?(x<0?-.25:.25):0),uz=z;box(.05,2.5,.05,C.pole,ux,1.25,uz);const um=add(new THREE.ConeGeometry(1.45,.55,8,1,true),C.stripe[ci%C.stripe.length],ux,2.62,uz);um.castShadow=true};
- let ci=0;for(let z=-3.8;z<=16.5;z+=3.6){if(z>2.5&&z<8.4)continue;[-3.15,3.15].forEach(x=>{stall(x,z,true,ci%4,ci);/* trader */I.npc({fem:ci%2,skin:(ci*5+1)%6,hair:ci%2?(ci%3)+3:ci%3,out:ci%2?[1,10,12][ci%3]:[1,3,11][ci%3],col:ci%9},x+(x<0?-.85:.85),z+.6,x<0?Math.PI/2:-Math.PI/2,"serve",0);ci++})}
- for(let x=-19.5;x<=19.5;x+=4.4){if(Math.abs(x)<6.5)continue;stall(x,4.85,false,ci%4,ci);I.npc({fem:ci%2,skin:(ci*3)%6,hair:ci%3,out:[1,3,10,11][ci%4],col:ci%9},x+.4,4.05,0,"serve",0);ci++}
+ /* every stall's trader sells and bargains (transport.js MK; was only in the old Lagos island) */
+ const SHOP=(x,z,tr,ci)=>{if(typeof MK==="undefined"||!MK.cityStall)return;let st=null;const get=()=>st||(st=MK.cityStall(ci%4,ci,tr));
+  I.spot(MK.cityStall(ci%4,ci,null).type.n,MK.cityStall(ci%4,ci,null).type.i,x,z,()=>{const v=MK.open(get());cur={fn:MK.view};return v},.95)};
+ let ci=0;for(let z=-3.8;z<=16.5;z+=3.6){if(z>2.5&&z<8.4)continue;[-3.15,3.15].forEach(x=>{stall(x,z,true,ci%4,ci);/* trader */const tr=I.npc({fem:ci%2,skin:(ci*5+1)%6,hair:ci%2?(ci%3)+3:ci%3,out:ci%2?[1,10,12][ci%3]:[1,3,11][ci%3],col:ci%9},x+(x<0?-.85:.85),z+.6,x<0?Math.PI/2:-Math.PI/2,"serve",0);SHOP(x+(x<0?1:-1),z,tr,ci);ci++})}
+ for(let x=-19.5;x<=19.5;x+=4.4){if(Math.abs(x)<6.5)continue;stall(x,4.85,false,ci%4,ci);const tr=I.npc({fem:ci%2,skin:(ci*3)%6,hair:ci%3,out:[1,3,10,11][ci%4],col:ci%9},x+.4,4.05,0,"serve",0);SHOP(x,5.75,tr,ci);ci++}
  /* shopkeepers standing in some shop mouths */
  [[-5.6,-4.2,Math.PI/2],[-5.6,9.2,Math.PI/2],[5.6,1.5,-Math.PI/2],[5.6,14.4,-Math.PI/2],[-14,-5.6,Math.PI],[13,6.6,Math.PI]].forEach(([x,z,r],i)=>I.npc({fem:i%2,skin:(i*4)%6,hair:i%3+1,out:[1,10,11,12][i%4],col:(i*2)%9},x,z,r,"idle",0));
 

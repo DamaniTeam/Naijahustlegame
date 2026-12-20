@@ -240,17 +240,17 @@ const TYPES=[
   items:[["f","perf",10000],["f","choc",3500],["f","hamp",13000]],hi:["Original perfume! Gift for your babe, gift for your mama!","Original perfume! A gift for your partner or your mum!"]}];
 let S=null;/* the open stall */
 const TT2=p=>TT(p);
-const nameOf=it=>it[0]==="o"?OUT[it[1]].n:(F(it[1])?F(it[1]).e+" "+F(it[1]).n:it[1]);
+const nameOf=it=>it[0]==="x"?it[1].n:it[0]==="o"?OUT[it[1]].n:(F(it[1])?F(it[1]).e+" "+F(it[1]).n:it[1]);
 const fem=()=>!!(G.look&&G.look.fem);
 const okIt=it=>it[0]!=="o"||OUTF[fem()?"f":"m"].includes(it[1]);
-function say(txt,sec){if(!S)return;const b=bubble(S.r,txt);b.until=performance.now()+(sec||3)*1000}
-function me(txt){const b=bubble(pl,txt);b.until=performance.now()+2000}
-function face(){if(!S)return;const r=S.r;r.g.rotation.y=Math.atan2(PI.x-r.g.position.x,PI.z-r.g.position.z);pl.tang=Math.atan2(r.g.position.x-PI.x,r.g.position.z-PI.z)}
+function say(txt,sec){if(!S||!S.r)return;if(window.bubFor)bubFor(S.r,txt,sec||3);else bubble(S.r,txt)}
+function me(txt){if(window.bubFor)bubFor(pl,txt,2);else bubble(pl,txt)}
+function face(){if(!S||!S.r)return;const r=S.r;r.g.rotation.y=Math.atan2(PI.x-r.g.position.x,PI.z-r.g.position.z);pl.tang=Math.atan2(r.g.position.x-PI.x,r.g.position.z-PI.z)}
 function open(st){S=st;if(!st.asks)st.asks=st.type.items.map(it=>r50(it[2]*rn(1.15,1.4)));face();bubClear();say(TT2(st.type.hi),3.2);return view()}
 function view(){const st=S,t=st.type;if(!st)return null;const list=t.items.map((it,j)=>[it,j]).filter(([it])=>okIt(it));
- const have=it=>it[0]==="o"?(MAP.owned().includes(it[1])?" · ✔ you own it":""):((G.inv&&G.inv[it[1]])?" · you have "+G.inv[it[1]]:"");
+ const have=it=>it[0]==="x"?"":it[0]==="o"?(MAP.owned().includes(it[1])?" · ✔ you own it":""):((G.inv&&G.inv[it[1]])?" · you have "+G.inv[it[1]]:"");
  return{t:t.i+" "+st.name+" · "+t.n,d:(G.pm?"":"Prices are what the trader is asking. You can bargain.")+"<br><small>Cash: "+money(G.cash)+"</small>",
-  o:list.map(([it,j])=>[nameOf(it)+" · "+money(st.asks[j]),(it[0]==="o"?"Clothes":"Goes to your kitchen")+have(it),()=>ask(it,j)]).concat([
+  o:(st.extra||[]).concat(list.map(([it,j])=>[nameOf(it)+" · "+money(st.asks[j]),(it[0]==="o"?"Clothes":it[0]==="x"?(it[1].sub||""):(typeof SB!=="undefined"&&SB.isSnack&&SB.isSnack(it[1])?"Goes in your bag":"Take it home to your kitchen"))+have(it),()=>ask(it,j)])).concat([
    ["👋 Greet "+st.name,"Small talk",()=>{me(TT2(["Good afternoon ma/sir! How market?","Good afternoon! How's business?"]));setTimeout(()=>say(TT2([["Market dey move small small. God dey!","Business is slow but God is good!"],["Customer no too plenty today o. Buy something make I smile!","Not many customers today. Buy something and make me smile!"],["Na this NEPA wahala. But we dey manage.","This power problem! But we're managing."]][Math.floor(Math.random()*3)])),1000);use({mo:1});return ""}],
    ["🚶 Leave the stall","",()=>{say(TT2(["Okay o! Come back later!","Okay! Come back later!"]),2);S=null;cur=null;return ""}]])}}
 /* price talk */
@@ -260,7 +260,11 @@ function ask(it,j){const st=S;D={it,j,ask:st.asks[j],min:r50(it[2]*rn(.85,.96)),
 function offerV(){const it=D.it;return{t:nameOf(it)+" · asking "+money(D.ask),d:(D.rounds>=3?"That's the trader's last price.":"Buy at this price, or bargain.")+"<br><small>Cash: "+money(G.cash)+"</small>",
  o:[["✅ Buy for "+money(D.ask),G.cash<D.ask?"Not enough cash":"",()=>deal(D.ask),G.cash<D.ask],
   ["🤝 Bargain",D.rounds>=3?"No more bargaining":"Make an offer",()=>{cur={fn:bargV};return null},D.rounds>=3],
+  ["🚶 Walk away","Sometimes the trader calls you back with a better price",()=>walk(),D.rounds<1||D.walked],
   ["↩ Something else","",()=>{say(TT2(["Okay, wetin else you wan see?","Okay, what else would you like?"]));cur={fn:view};return null}]]}}
+function walk(){D.walked=1;me(TT2(["E too cost. I dey go.","That's too much. I'm going."]));cur=null;draw();
+ setTimeout(()=>{if(!S||!D)return;if(Math.random()<.6&&D.ask>D.min){D.ask=D.min;say(TT2(["Customer! Come back! Oya bring "+money(D.ask)+", final!","Customer, come back! "+money(D.ask)+", final price!"]),3);cur={fn:offerV}}
+  else{say(TT2(["Okay o, go well. Na the price be that.","Okay, go well. That's the price."]),2.5);D=null;cur={fn:view}}draw()},1300);return null}
 function bargV(){const a=D.ask,sug=[r50(a*.55),r50(a*.7),r50(a*.85)].filter((v,i,l)=>v<a&&l.indexOf(v)===i);
  return{t:"🤝 Your offer (asking "+money(a)+")",d:"Pick an offer. Too low and the trader may get vexed.",o:sug.map(v=>["Offer "+money(v),"",()=>propose(v)]).concat([["↩ Back","",()=>{cur={fn:offerV};return null}]])}}
 function propose(v){const a=D.ask,it=D.it;D.rounds++;me(v<a*.6?TT2(["Abeg, "+money(v)+".","Please, "+money(v)+"."]):TT2(["I go pay "+money(v)+".","I'll pay "+money(v)+"."]));cur=null;draw();
@@ -272,12 +276,31 @@ function propose(v){const a=D.ask,it=D.it;D.rounds++;me(v<a*.6?TT2(["Abeg, "+mon
   cur={fn:offerV};draw()},1200);return null}
 function deal(p){const it=D.it,st=S;if(G.cash<p){toast("Not enough cash.");return null}G.cash-=p;let msg;
  if(it[0]==="o"){const own=MAP.owned();if(!own.includes(it[1]))own.push(it[1]);MAP.wear(it[1]);G.mo=cl(G.mo+5);msg="🛍️ Bought "+OUT[it[1]].n+" for "+money(p)+" and put it on. Mood +5."}
- else{G.inv[it[1]]=(G.inv[it[1]]||0)+1;msg="🧺 Bought "+nameOf(it)+" for "+money(p)+". It's in your kitchen at home."}
+ else if(it[0]==="x"){msg=it[1].cb(p)||("Bought "+it[1].n+" for "+money(p)+".")}
+ else{const wh=typeof SB!=="undefined"?SB.add(it[1],1):(G.inv[it[1]]=(G.inv[it[1]]||0)+1,"home");msg="🧺 Bought "+nameOf(it)+" for "+money(p)+"."+(wh==="home"?" It's in your kitchen at home.":" It's with you: put it in the fridge when you get home.")}
  const saved=st.asks[D.j]-p;if(saved>0)msg+=" You saved "+money(saved)+" by bargaining.";
  st.asks[D.j]=r50(it[2]*rn(1.15,1.35));D=null;use({t:.1});if(typeof hud==="function")hud();if(typeof save==="function")save();
  setTimeout(()=>say(TT2([["Thank you o! Come back again!","Thank you! Please come again!"],["God bless you, customer!","God bless you, customer!"]][Math.floor(Math.random()*2)])),300);
  cur={fn:view};return msg}
-return{TYPES,open,view}})();
+/* trader names per city (made-up, written from general knowledge) */
+const NAMES={kano:["Alhaji Musa","Hajiya Amina","Mallam Sani","Baba Ladi","Hajiya Binta","Mallam Garba","Alhaji Bello","Hajiya Zainab"],
+ enugu:["Mama Chioma","Nnamdi","Aunty Ngozi","Obinna","Mama Uche","Chukwudi","Aunty Ebere","Ikenna"],
+ ibadan:["Iya Basira","Baba Kunle","Iya Kemi","Alhaji Lateef","Mama Bisi","Iya Rasaki","Baba Ayo","Iya Tope"],
+ ph:["Mama Ibim","Tamuno","Aunty Boma","Soye","Mama Data","Ibinabo","Aunty Tonye","Dagogo"],
+ abuja:["Hajiya Asabe","Mama Grace","Mallam Yakubu","Aunty Ladi","Oga Emeka","Baba Danjuma","Aunty Rose","Mallam Audu"]};
+const KIND={0:["ankara"],1:["grain","pepper","fruit"],2:["dried","gift"],3:["ready","okrika"]};
+function local(){try{const R=MKF.REG[G.rg]||{};return (R.sp||[]).filter(id=>{const n=MKF.NEW.find(x=>x.id===id);return !(n&&n.k==="meal")&&PROD.find(p=>p.id===id)})}catch(e){return[]}}
+function cityStall(kind,ci,r){const ks=KIND[kind]||KIND[0],k=ks[Math.floor(ci/4)%ks.length],T0=TYPES.find(t=>t.k===k)||TYPES[0];
+ const T=Object.assign({},T0);if(k==="grain"||k==="dried"){const L=local().filter((id,i)=>k==="grain"?i%2===0:i%2===1);
+  T.items=T0.items.concat(L.filter(id=>!T0.items.some(it=>it[1]===id)).map(id=>["f",id,MKF.price(id,1)]))}
+ const nl=NAMES[G.rg];const name=nl?nl[ci%nl.length]:T.names[Math.floor(ci/TYPES.length)%T.names.length];
+ return{i:ci,type:T,name,r,asks:null}}
+/* the foodstuff stall: every local special and common item, with bargaining; cooked food still from MKF.view */
+function foodStall(r){const R=MKF.REG[G.rg]||MKF.REG.lagos,ids=[];(R.sp||[]).concat(["tomato","rodo","onion","yam","plantain","garri","beans","rice","palm","egusi","crayfish","ugu","okra","goat"]).forEach(id=>{if(ids.includes(id))return;const n=MKF.NEW.find(x=>x.id===id);if(n&&n.k==="meal")return;if(PROD.find(p=>p.id===id))ids.push(id)});
+ const nl=NAMES[G.rg];return{i:99,r,asks:null,name:nl?nl[3]:"Mama Joy",type:{k:"food",i:"🧺",n:R.t,hi:["Customer! Fresh foodstuff! Local one, come and see!","Customer! Fresh local foodstuff, come and see!"],
+  items:ids.map(id=>["f",id,MKF.price(id,(R.sp||[]).includes(id))])},extra:[["🍲 Local food to eat here","Fixed prices",()=>{cur={fn:MKF.view};return null}]]}}
+return{TYPES,open,view,cityStall,foodStall}})();
+window.MK=MK;/* the main-market scenes (balogun.js, foodstuff.js) use the traders too */
 /* ---------- the Lagos Island district: an open street block with CMS bus stop and Balogun Market ---------- */
 function buildIsland(){if(typeof BALOGUN!=="undefined")return BALOGUN.build({ISTOP,mkVeh,stopView});return buildIslandOld()}
 function buildIslandOld(){const sc=new THREE.Scene();sc.background=new THREE.Color(0xbcd7ea);sc.fog=new THREE.Fog(0xbcd7ea,30,70);

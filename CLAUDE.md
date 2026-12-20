@@ -192,8 +192,16 @@ Open `index.html` in a browser, or run any static file server in this folder.
   transport (tr); student with no income is broke in ~5 days. Other cities, business and politics weeks not tested yet.
   FIXED (Dec 20): blood donation and brand deals shared G.bd (sleep reset it); blood donation now uses G.bld
   (places.js mig() moves an old day number across), brand deals keep G.bd.
+- Market traders + bargaining (Dec 20, owner asked): the old Lagos island's MK traders (transport.js) were never
+  wired into the newer six-city market scene (balogun.js), so lane stalls were scenery. Now every lane stall's
+  trader is a spot (SHOP → MK.cityStall(kind,ci,trader)): ankara, rice/beans/garri, pepper, fruit, crayfish/oil,
+  gifts, ready-made, okrika; grain and dried stalls also carry the city's MKF.REG specialties. Trader names per
+  city (MK NAMES, made-up, to be checked). The foodstuff stall opens MK.foodStall (all local specials + common
+  items, bargaining; "Local food to eat here" → MKF.view fixed prices). Bargaining: ask → offer 55/70/85% → counter
+  (3 rounds, last price) → new "Walk away" (60% called back at the trader's lowest price). Food bought → SB.add
+  (bag or shopping bag). window.MK exported; MK bubbles now use bubFor. Tested Kano, Lagos, Enugu.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
-  vendor/bargaining phases await approval (dormant `MK` code in transport.js).
+  vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
 
 ## Key mechanics

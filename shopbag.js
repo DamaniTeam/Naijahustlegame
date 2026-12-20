@@ -63,5 +63,5 @@ function tick(){if(typeof G==="undefined"||!G||G.sel)return;if(Math.abs(G.t-last
  if(pend&&performance.now()>pend){if(MODE!=="home"){pend=0;return}if(cur||(typeof ACTV!=="undefined"&&ACTV)||(typeof SOC!=="undefined"&&SOC.CV)){pend=performance.now()+1500;return}
   pend=0;if(carried().length){cur={fn:view};draw()}}}
 setInterval(()=>{try{tick()}catch(e){}},500);
-return{add,carried,text,view,putAway,store,spoil,LIFE};
+return{add,carried,text,view,putAway,store,spoil,LIFE,isSnack};
 })();

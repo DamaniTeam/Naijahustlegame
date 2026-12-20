@@ -61,7 +61,7 @@ function island(I,sc){try{const b=I.b||((w,h,d,c,x,y,z)=>{const m=new THREE.Mesh
   const um=new THREE.Mesh(new THREE.ConeGeometry(.9,.35,8),new THREE.MeshStandardMaterial({color:[0x1565c0,0xe53935,0xfdd835][i]}));um.position.set(x,2.1,Z);sc.add(um);
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2,6),new THREE.MeshStandardMaterial({color:0x555555}));pole.position.set(x,1,Z+.3);sc.add(pole)});
  if(I.sol)I.sol.push([X-.7,X+3.7,Z-.45,Z+.45]);
- if(I.npc){I.npc({fem:1,skin:3,hair:4,out:5,col:2},X,Z-.75,0,"talk",0);I.npc({fem:1,skin:5,hair:3,out:5,col:4},X+3,Z-.75,0,"idle",0)}
+ let fr=null;if(I.npc){fr=I.npc({fem:1,skin:3,hair:4,out:5,col:2},X,Z-.75,0,"talk",0);I.npc({fem:1,skin:5,hair:3,out:5,col:4},X+3,Z-.75,0,"idle",0)}
  if(typeof WC!=="undefined")WC.marketSpot(I,X+4.6,Z+.6);
- const R=REG[G.rg]||REG.lagos;I.spot("Foodstuff · "+R.t.replace(/ (foodstuff|food) (line|section)$/,""),"🧺",X+1.5,Z+.9,view,1.4)}catch(e){console.warn("foodstuff stalls",e)}}
+ const R=REG[G.rg]||REG.lagos;I.spot("Foodstuff · "+R.t.replace(/ (foodstuff|food) (line|section)$/,""),"🧺",X+1.5,Z+.9,()=>{if(typeof MK!=="undefined"&&MK.foodStall){I.fst=I.fst||MK.foodStall(fr);const v=MK.open(I.fst);cur={fn:MK.view};return v}return view()},1.4)}catch(e){console.warn("foodstuff stalls",e)}}
 return{init,view,island,REG,NEW,MK_IDS,price}})();
