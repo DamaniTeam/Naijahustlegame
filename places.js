@@ -3,9 +3,11 @@
    (AIR.rides) → you walk in. The main door asks how to ride back. Everything inside uses the game's real
    numbers: Health (G.hp), Stress, Sleep, Energy, Thirst, Mood, Rep, cash, the car you own (G.car, same tiers
    and trade-in as the home desk), your partner (G.pt / G.rel).
-   New saved fields: G.hmo (health insurance until day), G.bd (last blood donation day), G.dirt (car dirt 0–100,
+   New saved fields: G.hmo (health insurance until day), G.bld (last blood donation day), G.dirt (car dirt 0–100,
    rises when you drive and every morning; a very dirty car costs Rep), G.hotel (last hotel night). */
 const PLC=(function(){
+/* blood donation used G.bd, which brand deals also use (and sleep resets): old saves move a day number across */
+function mig(){if(G&&G.bld==null&&G.bd>1){G.bld=G.bd;G.bd=0}}
 const nm=n=>"₦"+Math.round(n).toLocaleString("en-NG");
 const D={
  hospital:{i:"🏥",n:"Damani Hospital",note:"Doctors, pharmacy, lab and wards · open 24 hours",kind:"hospital",open:[0,24],a:1,dx:3,dz:-2},
@@ -80,7 +82,7 @@ function pharmacy(){return{t:"💊 Pharmacy",d:"The pharmacist reads every presc
  ["ORS (rehydration salts) · "+nm(500),"Thirst +25, Health +2",()=>go({c:-500,th:25,hp:2},"Salty, but it works.")]]}}
 function lab(){const f=fee(15000);return{t:"🧪 Lab and blood bank",d:"Tests and blood donation."+hmoTag(),o:[
  ["Full check-up (2h) · "+nm(f),"Blood tests and a report on your body",()=>{if(G.cash<f)return "You need "+nm(f)+".";G.cash-=f;return go({t:2,st:-3},"",()=>"📋 Your report: Health "+Math.round(G.hp)+"/100 · Stress "+Math.round(G.st||0)+"/100 · Fitness "+Math.round(G.fit||0)+"/100 · Sleep "+Math.round(G.en)+"/100 · Energy "+Math.round(G.fd)+"/100. "+(G.hp<50?"⚠️ See the doctor today.":G.fit<30?"Advice: exercise more at the gym.":(G.st||0)>60?"Advice: reduce stress, rest more.":"All good. Keep it up!"))},G.cash<f],
- ["🩸 Donate blood (1h)",G.bd&&day()-G.bd<3?"You can donate again on Day "+(G.bd+3):"Saves a life · Rep +5, Health −8, free drink",()=>{if(G.hp<40)return "The nurse says your health is too low to donate today.";G.bd=day();return go({t:1,rep:5,hp:-8,th:10,f:5,mo:4},"You saved a life today. They gave you Malt and biscuits. ❤️")},!!(G.bd&&day()-G.bd<3)]]}}
+ ["🩸 Donate blood (1h)",(mig(),G.bld)&&day()-G.bld<3?"You can donate again on Day "+(G.bld+3):"Saves a life · Rep +5, Health −8, free drink",()=>{if(G.hp<40)return "The nurse says your health is too low to donate today.";G.bld=day();return go({t:1,rep:5,hp:-8,th:10,f:5,mo:4},"You saved a life today. They gave you Malt and biscuits. ❤️")},!!(G.bld&&day()-G.bld<3)]]}}
 function ward(){const f=fee(25000);return{t:"🛏️ Ward",d:"Clean beds, a fan and a nurse on duty."+hmoTag(),o:[
  ["Get admitted (24h) · "+nm(f),G.hp<50?"Full rest and treatment: Health to 100, Stress −30":"The doctor says you don't need admission (Health "+Math.round(G.hp)+")",()=>{if(G.cash<f)return "You need "+nm(f)+".";G.cash-=f;const t0=G.t;return go({t:24,st:-30},"",()=>{if(typeof NEEDS!=="undefined"&&NEEDS.sleptTo)NEEDS.sleptTo(t0);G.hp=100;G.en=Math.max(G.en,90);G.fd=Math.max(G.fd,70);G.th=Math.max(G.th||0,70);return "After a day in the ward you feel new. Health 100. The nurses said goodbye with smiles."})},G.hp>=50||G.cash<f],
  ["Visit a patient (30 min)","Mood +2, Rep +1",()=>go({t:.5,mo:2,rep:1},"You sat with an old man whose family hasn't come. He told you stories about 1975.")]]}}

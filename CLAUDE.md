@@ -190,6 +190,8 @@ Open `index.html` in a browser, or run any static file server in this folder.
   the Tech Hub content corner (brand deals at 5,000 fans), move back to the family house. Each tip has Go → TRAVEL.go.
   G.ntD day shown, G.ntOff turns it off. Stage E findings: need drain fine; Lagos family house has ₦2,000/day
   transport (tr); student with no income is broke in ~5 days. Other cities, business and politics weeks not tested yet.
+  FIXED (Dec 20): blood donation and brand deals shared G.bd (sleep reset it); blood donation now uses G.bld
+  (places.js mig() moves an old day number across), brand deals keep G.bd.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining phases await approval (dormant `MK` code in transport.js).
 - Civic/political information (stage 8) needs verified sources; not started.
