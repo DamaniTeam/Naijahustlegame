@@ -63,7 +63,13 @@ const EN2PG={
 function rx(map){const ks=Object.keys(map).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return ks.length?new RegExp(ks.join("|"),"g"):null}
 const R1=rx(PG2EN),R2=rx(EN2PG);
 function cur(){return(typeof G!=="undefined"&&G.lang)||"mix"}
-function tr(s){if(!s||typeof s!=="string")return s;const l=cur();if(l==="en")return s.replace(R1,m=>PG2EN[m]);if(l==="pg")return s.replace(R2,m=>EN2PG[m]);return s}
+/* "danfo" is a Lagos (and Ibadan) word: other cities get their own word for the minibus
+   (owner, Dec 20; to be checked locally): Kano "Sharon" (VW Sharon minivans), Enugu "shuttle", Abuja and PH "bus". */
+const BUSW={kano:"Sharon",enugu:"shuttle",abuja:"bus",ph:"bus"};
+function busWord(s){const g=typeof G!=="undefined"&&G?G.rg:null,w=BUSW[g];if(!w||s.indexOf("anfo")<0)return s;
+ return s.replace(/\b([Dd])anfo(s?)\b(?! Dey Go)/g,(m,d,pl)=>(w==="Sharon"||d==="D"?w[0].toUpperCase()+w.slice(1):w)+(pl?"s":""))}
+function tr0(s){if(!s||typeof s!=="string")return s;const l=cur();if(l==="en")return s.replace(R1,m=>PG2EN[m]);if(l==="pg")return s.replace(R2,m=>EN2PG[m]);return s}
+function tr(s){const r=tr0(s);return typeof r==="string"?busWord(r):r}
 const NAMES={pg:"Pidgin",en:"English",mix:"Mix of both"};
 return{tr,NAMES,cur};
 })();

@@ -200,6 +200,9 @@ Open `index.html` in a browser, or run any static file server in this folder.
   items, bargaining; "Local food to eat here" → MKF.view fixed prices). Bargaining: ask → offer 55/70/85% → counter
   (3 rounds, last price) → new "Walk away" (60% called back at the trader's lowest price). Food bought → SB.add
   (bag or shopping bag). window.MK exported; MK bubbles now use bubFor. Tested Kano, Lagos, Enugu.
+- City bus words (Dec 20, owner): "danfo" is Lagos/Ibadan only. lang.js tr() → busWord(): Kano "Sharon" (VW Sharon
+  minivans), Enugu "shuttle", Abuja and PH "bus"; keeps case and plurals; the radio song "Danfo Dey Go" is left alone.
+  Covers everything shown through LANG.tr (menus, bubbles, toasts). From the owner's search screenshots; to be checked.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
