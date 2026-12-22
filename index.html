@@ -601,6 +601,8 @@ function sleep(f){const a0=age(),h=hr();if(typeof NEEDS!=="undefined")NEEDS.sync
  G.st=cl(G.st-(f?5:25));G.hp=cl(G.hp+(f?-8:(G.fd>20?4:-3)));if(G.hp<20){G.cash=Math.max(0,G.cash-8000);G.hp=cl(G.hp+35);G.st=cl(G.st-10);m+=" 🏥 You fell sick and spent the morning at the clinic. Bill: ₦8,000. Rest and eat well."}
  G.blk=!G.A.light&&Math.random()<.4;if(G.blk)m+=" NEPA don take light again.";
  if(G.pol){const v=TIERS[G.pol-1].al;G.cash+=v;m+=" Office allowance: "+money(v)+"."}
+ /* Stage E (Dec 22): students who live at the family house get pocket money each morning */
+ try{if(G.crs&&!G.deg&&!G.away&&JUMIA.area().k==="family"){G.cash+=1500;m+=" Pocket money from family: "+money(1500)+"."}}catch(e){}
  if(G.shop&&G.staff){const v=3000*G.shop;G.cash+=v;m+=" Your sales person made "+money(v)+"."}
  if(G.kids){const v=3000*G.kids;G.cash=Math.max(0,G.cash-v);m+=" Pikin expenses: "+money(v)+"."}
  if(G.pt&&!G.wed&&!G.intro){G.rel=Math.max(0,G.rel-3);if(G.rel<10){m+=" "+G.pt+" broke up with you: “You no dey create time for me.” 💔";G.pt=null}}

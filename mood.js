@@ -4,7 +4,7 @@
    Each game hour the active feelings move Mood by their value (needs.js already lowers Mood for low needs, so those
    are not counted twice). Smarts: −1 each morning after 3 days with no study (never below 10); use() with sm>0 = study. */
 const MOOD=(()=>{
-const DEF={rest:["😴","Well rested",+3],paid:["💸","Just got paid",+4],fam:["🏠","Family love",+2],fresh:["🚿","Fresh",+2],full:["😋","Belly full",+1],broke:["🪫","Broke",-3]};
+const DEF={rest:["😴","Well rested",+3],paid:["💸","Just got paid",+4],fam:["🏠","Family love",+2],fresh:["🚿","Fresh",+2],full:["😋","Belly full",+1],broke:["🪫","Broke",-1]};
 let lastT=null,lastCash=null,lastEn=null,lastD=null;
 function ml(){if(!G.ml)G.ml={};return G.ml}
 function add(k,hrs){const was=ml()[k]>G.t;ml()[k]=G.t+hrs*60;if(!was&&typeof toast==="function")toast(DEF[k][0]+" "+DEF[k][1]+" (Mood "+(DEF[k][2]>0?"+":"")+DEF[k][2]+"/h)")}

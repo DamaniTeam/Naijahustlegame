@@ -203,6 +203,14 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - City bus words (Dec 20, owner): "danfo" is Lagos/Ibadan only. lang.js tr() → busWord(): Kano "Sharon" (VW Sharon
   minivans), Enugu "shuttle", Abuja and PH "bus"; keeps case and plurals; the radio song "Danfo Dey Go" is left alone.
   Covers everything shown through LANG.tr (menus, bubbles, toasts). From the owner's search screenshots; to be checked.
+- Stage E balancing applied (Dec 22, owner approved): startups have a market size (startup.js CAP: fintech 60k,
+  crypto 40k, marketplace 80k, fashion 15k, film 120k); daily growth × (1 − users/CAP); marketing cost per customer
+  cacNow = cac × (1 + 2·users/CAP); film cac 300 → 1,200; stage capped at 5 "Market leader" (old saves above 5 drop
+  to 5 next morning). Students (G.crs, no degree) at the family house get ₦1,500 pocket money each morning
+  (index.html sleep). 🪫 Broke Mood −3 → −1 an hour. Cities: other five share the OTHER rent list with no
+  transport; Lagos pays +25% but charges transport — balanced. Politics allowances fine. STILL TOO EASY: investor
+  pitches (≥₦2M each, every 2 days, repeatable) drive startups to hundreds of millions in ~20 game days; without
+  pitches growth is ~₦0.2–1.4M by day 40. Proposed to the owner, not applied: one funding round per stage.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
