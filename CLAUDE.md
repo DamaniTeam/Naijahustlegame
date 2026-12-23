@@ -210,7 +210,9 @@ Open `index.html` in a browser, or run any static file server in this folder.
   (index.html sleep). 🪫 Broke Mood −3 → −1 an hour. Cities: other five share the OTHER rent list with no
   transport; Lagos pays +25% but charges transport — balanced. Politics allowances fine. STILL TOO EASY: investor
   pitches (≥₦2M each, every 2 days, repeatable) drive startups to hundreds of millions in ~20 game days; without
-  pitches growth is ~₦0.2–1.4M by day 40. Proposed to the owner, not applied: one funding round per stage.
+  pitches growth is ~₦0.2–1.4M by day 40. APPLIED Dec 23: one funding round per stage (startup.js round(x)): Seed (Product 40, 300 users) → Series A
+  (Product 70, 25% of CAP) → Growth (Product 90, 60% of CAP) → no more pitches at Market leader. Sim: by day 20 every
+  type has ≤ ~₦1M; by day 40 ₦0.7–2M, crypto/marketplace reach Series A/Growth (₦110–310M).
 - FIXED (Dec 23, owner screenshot): lying down / waking up sank the body into the mattress then popped up. life.js
   post() turned the body about the feet (root sits below the floor while seated); it now turns about the hips
   (HY = seat height − root), the hips glide from the bed edge to the lying spot and never go below the mattress top.
@@ -230,7 +232,8 @@ Open `index.html` in a browser, or run any static file server in this folder.
   `G.fd` = Energy (nourishment, was "Food"), `G.en` = Sleep (was "Energy"), `G.th` = Thirst (new),
   `G.hy` Hygiene, `G.mo` Mood, `G.sm` Smarts. Secondary: `G.hp` Health, `G.bl` Bladder, `G.st` Stress,
   `G.rep`, `G.fam`. Rates and modifiers live in `NEEDS.CFG`
-  (per game hour awake: Energy 2.5, Hygiene 1.5, Thirst 3.5, Sleep 3, Bladder 2.1).
+  (per game hour awake, Dec 23 slower: Energy 1.4, Hygiene .9, Thirst 1.9, Sleep 2.2, Bladder 1.3; activity costs ×.45,
+  work thirst .1/max 6. Was 2.5/1.5/3.5/3/2.1, act .6: owner spent 20 of 25 minutes refilling needs).
   Sitting indoors or riding a vehicle rests Sleep (+3/h, cap 75). Activities that skip hours list their own
   costs; `NEEDS.adjust` makes those the total, so nothing is charged twice.
 - Bag: `G.bag` — door reminder when leaving home without water; eat/drink from Inventory anywhere.

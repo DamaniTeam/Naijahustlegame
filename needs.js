@@ -13,15 +13,15 @@
 */
 const NEEDS=(()=>{
 const CFG={
- rate:{fd:2.5,hy:1.5,th:3.5,en:3,bl:2.1},   /* points lost per in-game hour while awake. Slowed after play-testing:
+ rate:{fd:1.4,hy:.9,th:1.9,en:2.2,bl:1.3}, /* Dec 23: owner spent 20 of 25 minutes refilling needs, so ~45% slower (was fd 2.5, hy 1.5, th 3.5, en 3, bl 2.1) */   /* points lost per in-game hour while awake. Slowed after play-testing:
                                                a full night's Sleep now lasts the whole day (100 at 6am → about 50 at 10pm),
                                                two or three meals a day keep Energy up, a sachet of water covers ~7 hours */
  asleep:{fd:.4,hy:.3,th:.4},                /* share of that rate while asleep */
  sleepGain:12.5,                            /* Sleep regained per hour asleep (8 hours ≈ full) */
  late:1.5,                                  /* staying up 11pm–5am tires you faster */
  heat:{th:1.3,hy:1.4,from:11,to:17},        /* outdoors in the midday heat (there is no weather system yet) */
- work:{th:.15,max:8},                       /* demanding activities: extra thirst per point of Sleep they cost */
- act:.6,                                    /* activities' own Energy/Sleep costs are softened to 60% */
+ work:{th:.1,max:6},                       /* demanding activities: extra thirst per point of Sleep they cost */
+ act:.45,                                   /* activities' own Energy/Sleep costs are softened to 60% */
  snack:{drink:2.6,eat:3.4},                 /* seconds the drink or snack takes, eaten from the bag */
  rest:{gain:3,cap:75},                      /* sitting down or riding a bus: Sleep stops falling and slowly comes back, up to 75 */
  mood:{low:25,perNeed:1,cap:3,settle:.3},   /* mood only sinks when needs are poor; drifts down slowly above 60 */
