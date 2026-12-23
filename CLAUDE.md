@@ -211,6 +211,9 @@ Open `index.html` in a browser, or run any static file server in this folder.
   transport; Lagos pays +25% but charges transport — balanced. Politics allowances fine. STILL TOO EASY: investor
   pitches (≥₦2M each, every 2 days, repeatable) drive startups to hundreds of millions in ~20 game days; without
   pitches growth is ~₦0.2–1.4M by day 40. Proposed to the owner, not applied: one funding round per stage.
+- FIXED (Dec 23, owner screenshot): lying down / waking up sank the body into the mattress then popped up. life.js
+  post() turned the body about the feet (root sits below the floor while seated); it now turns about the hips
+  (HY = seat height − root), the hips glide from the bed edge to the lying spot and never go below the mattress top.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.

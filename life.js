@@ -11,6 +11,7 @@ function edgeSeat(){const b=bed();return{x:b.ex-.2,z:-2.45,ry:Math.PI/2,h:Math.m
 const SITP={sw:1,hL:-1.5,hR:-1.5,kL:1.5,kR:1.5,aL:-.25,aR:-.25,oL:.02,oR:.02,eL:-.9,eR:-.9,sp:0,twist:0,hd:0,hy:0};
 const LIEP={sw:0,hL:-.12,hR:-.32,kL:.18,kR:.5,aL:.02,aR:-.22,oL:.04,oR:.04,eL:-.3,eR:-.75,sp:0,twist:.12,hd:.12,hy:-.35};
 const QA=new THREE.Quaternion(),QL=new THREE.Quaternion(),QX=new THREE.Quaternion(),QZr=new THREE.Quaternion(),VA=new THREE.Vector3(),AX=new THREE.Vector3(1,0,0),AZ=new THREE.Vector3(0,0,1);
+const HO=new THREE.Vector3(),H1=new THREE.Vector3();
 function post(){if(pl.cs)pl.cs.visible=!LIE;if(!LIE||MODE!=="home")return;const b=bed(),k=LIE,t=performance.now()/1000;
  /* 0 = sitting on the edge of the bed (animW has already placed her there), 1 = lying on her back, turned a little towards the room, one knee bent.
     Between the two she leans back and swings her legs up onto the mattress. */
@@ -18,7 +19,13 @@ function post(){if(pl.cs)pl.cs.visible=!LIE;if(!LIE||MODE!=="home")return;const 
  QA.copy(pl.g.quaternion);VA.copy(pl.g.position);
  QX.setFromAxisAngle(AX,-Math.PI/2);QZr.setFromAxisAngle(AZ,-.42);QL.copy(QZr).multiply(QX);
  pl.g.quaternion.copy(QA).slerp(QL,e);
- const lx=b.x+.08,ly=b.y+.13,lz=b.foot;pl.g.position.set(VA.x+(lx-VA.x)*eg,VA.y+(ly-VA.y)*e+Math.sin(Math.PI*e)*.12,VA.z+(lz-VA.z)*e);
+ /* turn about the HIPS, not the feet (Dec 23 fix: turning about the feet, which sit below the floor while seated,
+    swung the body through the mattress half-way down, then it popped up). The hips travel from the edge of the bed
+    to the lying spot and never go below the mattress top. */
+ const lx=b.x+.08,ly=b.y+.13,lz=b.foot,HY=Math.max(.4,edgeSeat().h-VA.y);
+ HO.set(0,HY,0).applyQuaternion(QL);H1.set(lx+HO.x,ly+HO.y,lz+HO.z);
+ const hx=VA.x+(H1.x-VA.x)*eg,hz=VA.z+(H1.z-VA.z)*e,h0=VA.y+HY,hy=Math.max(h0+Math.max(0,b.y+.1-h0)*Math.min(1,e*3),h0+(H1.y-h0)*e+Math.sin(Math.PI*e)*.06);
+ HO.set(0,HY,0).applyQuaternion(pl.g.quaternion);pl.g.position.set(hx-HO.x,hy-HO.y,hz-HO.z);
  const br=Math.sin(t*1.5)*.025*e,pp={};for(const n in SITP){const a=SITP[n],z=LIEP[n];const w=(n==="hL"||n==="hR"||n==="kL"||n==="kR")?eg:el;pp[n]=a+(z-a)*w}
  pp.sp+=br;pp.aR+=br*.6;pp.smile=.2;humanPose(pl,pp);
  if(k>=1){if(t-zT>2.4){zT=t;const bb=bubble({g:{position:new THREE.Vector3(b.x,b.y,b.z-.6)}},"💤 Zzz…");bb.until=performance.now()+1800;bb.yo=.6}}}
