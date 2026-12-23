@@ -216,6 +216,16 @@ Open `index.html` in a browser, or run any static file server in this folder.
 - FIXED (Dec 23, owner screenshot): lying down / waking up sank the body into the mattress then popped up. life.js
   post() turned the body about the feet (root sits below the floor while seated); it now turns about the hips
   (HY = seat height − root), the hips glide from the bed edge to the lying spot and never go below the mattress top.
+- Campus grounds, stage 1 Lagos (Dec 23, owner): uni.js grounds() (Lagos only; other cities keep the old room scene,
+  buildRoom) — 44×34 walkable campus: gate + shuttle stop, roads, 8 faculties (FAC: Science, Engineering, Law, College
+  of Medicine, Management Sciences, Social Sciences, Education, Arts; courses mapped by G.crs), only your own opens
+  ("Go to your classroom" → enterInt("campus"), the street Campus room; its door returns to the grounds via
+  UNI.fromGr()/backToGrounds), others "🔒 Students of this faculty only". Library, public lecture theatre, cafeteria,
+  admissions, alumni & donations + donors' wall, sports field, named hall at ₦50M. Small chops by the gate (Lagos/Abuja
+  mix, SNACK.mix: puff-puff, chin chin, meat pie, sausage roll, akara; suya, plantain chips, roasted corn; zobo, kunu,
+  pure water, Chapman — to be checked). Campus shuttle ₦200 a day, both ways, students of that school only (G.shD).
+  Lagos map got pins for LASU (Ojo), LASUSTECH (Ikorodu), Pan-Atlantic (Lekki), Caleb (Imota) — stylised positions.
+  The street "🎓 Campus" building is KEPT until the owner approves removing it. Next: Kano/Ibadan/Enugu/PH/Abuja snacks.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
