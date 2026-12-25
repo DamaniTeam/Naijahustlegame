@@ -7,12 +7,14 @@
    made in code; nothing is downloaded or bought. */
 const CMAP=(()=>{
 let on=false,ov,cv,lab,card,R2=null,sc=null,camM=null,built=null,raf=0,pins=[],tgt={x:0,z:0},dist=74,yaw0=0,pitch=1.08,home=null,sel=null;
-const W=90,D=78;
+let W=90,D=78,BX0=-45,BX1=45,BZ0=-43,BZ1=35;
+/* Dec 25: the map is drawn K times more spread out than the place data (travel distances still use the data) */
+const K=2.2;
 const TT=p=>typeof SOC!=="undefined"?SOC.t(p):p[1];
 const L=c=>new THREE.MeshLambertMaterial({color:c});
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* ground colour per city: coastal green, savannah, sahel sand, hills */
-const LAND={lagos:0x9fbf7a,ph:0x8fb873,abuja:0xb5b27d,kano:0xd6b98a,enugu:0x8fae6e,ibadan:0xb39e72};
+const LAND={lagos:0x6fa552,ph:0x66a04e,abuja:0x8fa35e,kano:0xcfae7e,enugu:0x6c9a4f,ibadan:0x8f9a5a};
 const ICON={market:"🛍️",bridge:"🌉",theatre:"🎭",square:"🏟️",park:"🌳",beach:"🏖️",stadium:"⚽",uni:"🎓",airport:"✈️",hospital:"🏥",bank:"🏦",studio:"🎬",hotel:"🏨",showroom:"🚘",carwash:"🧽",cafe:"☕",govt:"🏛️",industry:"🏭",rock:"⛰️",mosque:"🕌",church:"⛪",palace:"👑",dye:"🎨",museum:"🏺",wall:"🧱",mall:"🛒",tower:"🏢",hall:"🏛️",junction:"🛣️"};
 function css(){const s=document.createElement("style");s.textContent=
  "#cmap{position:fixed;inset:0;z-index:80;background:#9cc6e3;touch-action:none;overscroll-behavior:none;font-family:system-ui,sans-serif}#cmap canvas{position:absolute;inset:0;width:100%;height:100%}"+
@@ -32,32 +34,47 @@ function css(){const s=document.createElement("style");s.textContent=
 
 /* ---------- the miniature city ---------- */
 function inWater(x,z,P){return (P.water||[]).some(w=>Math.abs(x-w[1])<w[3]/2&&Math.abs(z-w[2])<w[4]/2)}
-function build(){const rgk=G.rg||"lagos",P=MKTS.places();sc=new THREE.Scene();sc.background=new THREE.Color(0x9cc6e3);sc.fog=new THREE.Fog(0x9cc6e3,90,170);
+function build(){const rgk=G.rg||"lagos";let P=MKTS.places();sc=new THREE.Scene();sc.background=new THREE.Color(0x9cc6e3);sc.fog=new THREE.Fog(0x9cc6e3,90,170);
  sc.add(new THREE.HemisphereLight(0xffffff,0x8a7a60,.85));const dl=new THREE.DirectionalLight(0xfff1d8,.75);dl.position.set(-30,60,25);sc.add(dl);
  const add=(g,m,x,y,z,ry)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;sc.add(o);return o};
  const box=(w,h,d,c,x,y,z,ry)=>add(new THREE.BoxGeometry(w,h,d),c.isMaterial?c:L(c),x,y+h/2,z,ry);
+ /* spread the city out: every place K times further apart (only on the map) */
+ {const P0=P;P=Object.assign({},P0,{water:(P0.water||[]).map(w=>[w[0],w[1]*K,w[2]*K,w[3]*K,w[4]*K]),areas:(P0.areas||[]).map(a=>[a[0],a[1]*K,a[2]*K]),p:P0.p.map(p=>[p[0],p[1],p[2]*K,p[3]*K,p[4],p[5]])})}
+ {const xs=P.p.map(p=>p[2]).concat((P.areas||[]).map(a=>a[1])),zs=P.p.map(p=>p[3]).concat((P.areas||[]).map(a=>a[2]));BX0=Math.min(...xs)-16;BX1=Math.max(...xs)+16;BZ0=Math.min(...zs)-16;BZ1=Math.max(...zs)+16;W=BX1-BX0;D=BZ1-BZ0}
+ const CX=(BX0+BX1)/2,CZ=(BZ0+BZ1)/2;
  /* land, water with a sandy edge */
- add(new THREE.BoxGeometry(W,1,D),L(LAND[rgk]||0xa8b97c),0,-.5,-4);
- (P.water||[]).forEach(w=>{box(w[3]+1.2,.06,w[4]+1.2,0xe2d3a8,w[1],0,w[2]);box(w[3],.1,w[4],0x3d8fc6,w[1],.02,w[2])});
- /* district patches (a slightly different tone each) */
+ add(new THREE.BoxGeometry(W+30,1,D+30),L(LAND[rgk]||0xa8b97c),CX,-.5,CZ);
+ (P.water||[]).forEach(w=>{box(w[3]+2,.06,w[4]+2,0xe2d3a8,w[1],0,w[2]);box(w[3],.1,w[4],0x3d8fc6,w[1],.02,w[2])});
+ /* district patches */
  const pal=[0xc9c1aa,0xbdb6a2,0xd3c7ad,0xc4b9a0,0xcfc6b6,0xbfb39a,0xd8cdb4];
- (P.areas||[]).forEach((a,i)=>{const m=box(14,.03,11,pal[i%pal.length],a[1],.01,a[2]);m.material.transparent=true;m.material.opacity=.55});
- /* roads: join every place and district to its nearest neighbours (roads over water read as bridges) */
- const nodes=(P.areas||[]).map(a=>[a[1],a[2]]).concat(P.p.map(p=>[p[2],p[3]])),edges=new Set(),road=L(0x6b6862),line=L(0xf2e6b0);
- nodes.forEach((n,i)=>{nodes.map((m,j)=>[j,Math.hypot(n[0]-m[0],n[1]-m[1])]).filter(e=>e[0]!==i).sort((a,b)=>a[1]-b[1]).slice(0,2).forEach(([j])=>edges.add(Math.min(i,j)+"-"+Math.max(i,j)))});
- edges.forEach(k=>{const[i,j]=k.split("-").map(Number),a=nodes[i],b=nodes[j],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),ry=Math.atan2(dx,dz);
-  const wat=inWater((a[0]+b[0])/2,(a[1]+b[1])/2,P);box(.9,wat?.35:.05,l,wat?0x9a958c:road,(a[0]+b[0])/2,wat?.05:.04,(a[1]+b[1])/2,ry);if(!wat)box(.08,.06,l*.9,line,(a[0]+b[0])/2,.045,(a[1]+b[1])/2,ry)});
- /* hundreds of little buildings and trees (two instanced meshes: cheap to draw) */
- const near=(x,z)=>P.p.some(p=>Math.hypot(x-p[2],z-p[3])<3.2);
- const spots=[];for(let n=0;spots.length<520&&n<6000;n++){const a=(P.areas||[])[n%(P.areas||[1]).length]||[0,0,0],x=a[1]+rnd(-9,9),z=a[2]+rnd(-7,7);if(Math.abs(x)>W/2-3||z<-D/2-1||z>D/2-7||inWater(x,z,P)||near(x,z))continue;spots.push([x,z])}
- const bg=new THREE.BoxGeometry(1,1,1),bm=new THREE.MeshLambertMaterial({color:0xffffff}),IM=new THREE.InstancedMesh(bg,bm,spots.length),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),col=new THREE.Color();
+ (P.areas||[]).forEach((a,i)=>{const m=box(28,.03,22,pal[i%pal.length],a[1],.01,a[2]);m.material.transparent=true;m.material.opacity=.45});
+ /* a road grid every GS units, with bridges where a road crosses water (every other line) and roundabouts */
+ const GS=16,road=L(0x6b6862),line=L(0xf2e6b0),bridgeM=L(0x9a958c),gx=[],gz=[];
+ for(let x=Math.ceil(BX0/GS)*GS;x<=BX1;x+=GS)gx.push(x);for(let z=Math.ceil(BZ0/GS)*GS;z<=BZ1;z+=GS)gz.push(z);
+ const runs=(fixed,from,to,vert,idx)=>{/* split a line into land runs and water runs */let st=from,wet=null;for(let t=from;t<=to+.01;t+=2){const w=vert?inWater(fixed,t,P):inWater(t,fixed,P),end=t>=to;if(wet===null)wet=w;if(w!==wet||end){const a0=st,a1=end?to:t,l=a1-a0;if(l>.5){const m=(a0+a1)/2;if(!wet){vert?box(1.6,.05,l,road,fixed,.04,m):box(l,.05,1.6,road,m,.04,fixed);vert?box(.1,.06,l,line,fixed,.05,m):box(l,.06,.1,line,m,.05,fixed)}else if(idx%2===0){vert?box(1.6,.4,l,bridgeM,fixed,.1,m):box(l,.4,1.6,bridgeM,m,.1,fixed)}}st=t;wet=w}}};
+ gx.forEach((x,i)=>runs(x,BZ0,BZ1,1,i));gz.forEach((z,i)=>runs(z,BX0,BX1,0,i));
+ gx.forEach((x,i)=>gz.forEach((z,j)=>{if((i+j)%3||inWater(x,z,P))return;add(new THREE.CylinderGeometry(1.5,1.5,.12,16),L(0x5fa04e),x,.08,z);const r=add(new THREE.TorusGeometry(1.9,.45,4,18),road,x,.06,z);r.rotation.x=Math.PI/2}));
+ /* short roads from every place and district to the nearest grid line */
+ const near0=(v,arr)=>arr.reduce((b,c)=>Math.abs(c-v)<Math.abs(b-v)?c:b,arr[0]);
+ P.p.map(p=>[p[2],p[3]]).concat((P.areas||[]).map(a=>[a[1],a[2]])).forEach(([x,z])=>{const lx=near0(x,gx),lz=near0(z,gz);
+  if(Math.abs(lx-x)<Math.abs(lz-z)){const l=Math.abs(lx-x);if(l>1&&!inWater((x+lx)/2,z,P))box(l,.05,1.1,road,(x+lx)/2,.035,z)}else{const l=Math.abs(lz-z);if(l>1&&!inWater(x,(z+lz)/2,P))box(1.1,.05,l,road,x,.035,(z+lz)/2)}});
+ /* city blocks: buildings on neat plots, denser near the districts; trees fill the gaps */
+ const nearP=(x,z)=>P.p.some(p=>Math.hypot(x-p[2],z-p[3])<5),onRoad=(x,z)=>gx.some(g=>Math.abs(x-g)<2.2)||gz.some(g=>Math.abs(z-g)<2.2);
+ const dA=(x,z)=>Math.min(...(P.areas||[[0,0,0]]).map(a=>Math.hypot(x-a[1],z-a[2])));
+ const spots=[],tr=[];for(let x=BX0+2;x<BX1-1;x+=4)for(let z=BZ0+2;z<BZ1-1;z+=4){if(onRoad(x,z)||inWater(x,z,P)||inWater(x+1.5,z,P)||inWater(x,z+1.5,P)||nearP(x,z))continue;const d=dA(x,z),pr=d<24?.85:d<42?.5:.18;if(Math.random()<pr)spots.push([x,z,d]);else if(Math.random()<.55)tr.push([x+rnd(-1,1),z+rnd(-1,1)])}
+ const bg=new THREE.BoxGeometry(1,1,1),bm=new THREE.MeshLambertMaterial({color:0xffffff}),IM=new THREE.InstancedMesh(bg,bm,spots.length),PAD=new THREE.InstancedMesh(bg,L(0xe9e2cf),spots.length),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),col=new THREE.Color();
  const roofs=rgk==="kano"?[0xc98f63,0xd6a77a,0xb9805a,0xe0b98e]:[0xe8dcc8,0xc86b4a,0x9fb7c4,0xe3c58f,0xd9a35f,0xb4c49a,0xa8a0c9,0x8d8a83];
- spots.forEach(([x,z],i)=>{const h=rgk==="kano"?rnd(.6,1.4):rnd(.6,Math.random()<.08?5:2.2),w=rnd(.8,1.6),d=rnd(.8,1.6);Q.setFromAxisAngle(Y,Math.round(rnd(0,3))*Math.PI/2);M4.compose(new THREE.Vector3(x,h/2,z),Q,new THREE.Vector3(w,h,d));IM.setMatrixAt(i,M4);IM.setColorAt(i,col.setHex(roofs[i%roofs.length]))});sc.add(IM);
- const tr=[];for(let n=0;tr.length<260&&n<4000;n++){const x=rnd(-W/2+2,W/2-2),z=rnd(-D/2,D/2-8);if(inWater(x,z,P)||near(x,z))continue;tr.push([x,z])}
- const TI=new THREE.InstancedMesh(new THREE.ConeGeometry(.45,1.3,6),L(rgk==="kano"?0x7c8f4a:0x3f7d3a),tr.length);tr.forEach(([x,z],i)=>{const s=rnd(.7,1.3);M4.compose(new THREE.Vector3(x,.65*s,z),Q.identity(),new THREE.Vector3(s,s,s));TI.setMatrixAt(i,M4)});sc.add(TI);
+ spots.forEach(([x,z,d],i)=>{const tall=rgk!=="kano"&&d<14&&Math.random()<.18,h=rgk==="kano"?rnd(.7,1.5):tall?rnd(5,9):rnd(1,d<24?3:1.8),w=rnd(2.2,3.2),dd=rnd(2.2,3.2);Q.identity();
+  M4.compose(new THREE.Vector3(x,h/2,z),Q,new THREE.Vector3(w,h,dd));IM.setMatrixAt(i,M4);IM.setColorAt(i,col.setHex(roofs[i%roofs.length]));M4.compose(new THREE.Vector3(x,.02,z),Q,new THREE.Vector3(3.4,.04,3.4));PAD.setMatrixAt(i,M4)});sc.add(PAD,IM);
+ const TI=new THREE.InstancedMesh(new THREE.ConeGeometry(.8,2,6),L(rgk==="kano"?0x7c8f4a:0x3f7d3a),tr.length);tr.forEach(([x,z],i)=>{const s=rnd(.7,1.3);M4.compose(new THREE.Vector3(x,.8*s,z),Q.identity(),new THREE.Vector3(s,s,s));TI.setMatrixAt(i,M4)});sc.add(TI);
+ /* billboards along the main roads: spaces kept for advertising later (not sold yet) */
+ {const c=document.createElement("canvas");c.width=256;c.height=128;const q=c.getContext("2d");q.fillStyle="#ffffff";q.fillRect(0,0,256,128);q.fillStyle="#008751";q.fillRect(0,0,256,30);q.fillRect(0,98,256,30);
+  q.fillStyle="#fff";q.font="bold 20px sans-serif";q.textAlign="center";q.fillText("NAIJA HUSTLE",128,22);q.fillStyle="#008751";q.font="bold 30px sans-serif";q.fillText("AD SPACE",128,74);q.fillStyle="#fff";q.font="15px sans-serif";q.fillText("coming soon",128,119);
+  const bmM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});let n=0;
+  gx.forEach((x,i)=>gz.forEach((z,j)=>{if((i*3+j)%4!==1||n>=16)return;const bx=x+2.6,bz=z+2.6;if(inWater(bx,bz,P)||nearP(bx,bz))return;n++;box(.18,2.4,.18,0x555555,bx,0,bz);const pnl=add(new THREE.BoxGeometry(3.2,1.6,.12),bmM,bx,3,bz);pnl.rotation.y=Math.PI/4}))}
  /* landmarks */
  pins=[];P.p.forEach(p=>{/* each landmark is built around 0,0 in its own group, then placed and scaled down to fit the miniature */
-  const g=new THREE.Group(),sc0=sc;g.position.set(p[2],0,p[3]);if(p[1]!=="bridge")g.scale.setScalar(.6*({hospital:1.6,hotel:1.3,showroom:1.4,carwash:1.5,cafe:1.5,bank:1.3}[p[1]]||1));sc0.add(g);
+  const g=new THREE.Group(),sc0=sc;g.position.set(p[2],0,p[3]);if(p[1]!=="bridge")g.scale.setScalar(.9*({hospital:1.6,hotel:1.3,showroom:1.4,carwash:1.5,cafe:1.5,bank:1.3}[p[1]]||1));sc0.add(g);
   const add2=(gg,m,x,y,z,ry)=>{const o=new THREE.Mesh(gg,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;g.add(o);return o},box2=(w,h,d,c,x,y,z,ry)=>add2(new THREE.BoxGeometry(w,h,d),c.isMaterial?c:L(c),x,y+h/2,z,ry);
   model(p[1],0,0,box2,add2,P,p[2],p[3]);pins.push({n:p[0],k:p[1],x:p[2],z:p[3],note:p[4],go:p[5]})});
  (P.areas||[]).forEach(a=>pins.push({area:1,n:a[0],x:a[1],z:a[2]}));
@@ -67,7 +84,7 @@ function build(){const rgk=G.rg||"lagos",P=MKTS.places();sc=new THREE.Scene();sc
  /* a tall purple beacon so you can always spot home */
  add(new THREE.CylinderGeometry(.18,.18,7,8),new THREE.MeshBasicMaterial({color:0xb388ff,transparent:true,opacity:.75}),home.x,6.5,home.z);pins.push(home);
  /* your company office, when you rent one */
- if(G.su&&G.su.off&&typeof SU!=="undefined"){const hp=SU.HQ.pos();box(2.2,3,2.2,0x263238,hp[0],0,hp[1]);box(2.24,.3,2.24,0x7bd88f,hp[0],3,hp[1]);pins.push({n:G.su.n+" HQ",k:"hq",ic:"🏢",x:hp[0],z:hp[1],note:"Your company office",go:"hq"})}
+ if(G.su&&G.su.off&&typeof SU!=="undefined"){const hp=SU.HQ.pos().map(v=>v*K);box(2.2,3,2.2,0x263238,hp[0],0,hp[1]);box(2.24,.3,2.24,0x7bd88f,hp[0],3,hp[1]);pins.push({n:G.su.n+" HQ",k:"hq",ic:"🏢",x:hp[0],z:hp[1],note:"Your company office",go:"hq"})}
  /* the places on your street, in a ring around your home pin (shown when zoomed in) */
  if(typeof TRAVEL!=="undefined")TRAVEL.SPOTS.forEach((s,i,A)=>{const a=i/A.length*Math.PI*2;pins.push({n:s[2],k:"street",st:s[0],ic:s[1],x:home.x+Math.cos(a)*3.6,z:home.z+Math.sin(a)*3.6,note:"On your street"+(s[3]?" · "+s[3]:"")})});
  built=rgk+"|"+(G.su&&G.su.off?G.su.n:"")}
@@ -129,13 +146,13 @@ function camSet(){const cy=Math.sin(pitch)*dist,cr=Math.cos(pitch)*dist;camM.pos
 function frame(){raf=requestAnimationFrame(frame);camSet();if(sc.fog){sc.fog.near=dist*1.1;sc.fog.far=dist*2.2+60}R2.render(sc,camM);place()}
 function resize(){const w=ov.clientWidth,h=ov.clientHeight;R2.setSize(w,h,false);camM.aspect=w/h;camM.updateProjectionMatrix()}
 function gestures(){const pts=new Map();let last=null,moved=0;
- const pan=(dx,dy)=>{const k=dist/ov.clientHeight*1.15,c=Math.cos(yaw0),s=Math.sin(yaw0);tgt.x-=(dx*c+dy*s*1.25)*k;tgt.z-=(-dx*s+dy*c*1.25)*k;tgt.x=Math.max(-W/2,Math.min(W/2,tgt.x));tgt.z=Math.max(-D/2-4,Math.min(D/2-4,tgt.z))};
+ const pan=(dx,dy)=>{const k=dist/ov.clientHeight*1.15,c=Math.cos(yaw0),s=Math.sin(yaw0);tgt.x-=(dx*c+dy*s*1.25)*k;tgt.z-=(-dx*s+dy*c*1.25)*k;tgt.x=Math.max(BX0,Math.min(BX1,tgt.x));tgt.z=Math.max(BZ0,Math.min(BZ1,tgt.z))};
  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;last=null});
  cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId),dx=e.clientX-o.x,dy=e.clientY-o.y;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved+=Math.abs(dx)+Math.abs(dy);
-  if(pts.size===1)pan(dx,dy);else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),ang=Math.atan2(b.y-a.y,b.x-a.x);if(last){dist=Math.max(14,Math.min(230,dist*last.d/d));yaw0+=ang-last.a}last={d,a:ang}}});
+  if(pts.size===1)pan(dx,dy);else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y),ang=Math.atan2(b.y-a.y,b.x-a.x);if(last){dist=Math.max(14,Math.min(520,dist*last.d/d));yaw0+=ang-last.a}last={d,a:ang}}});
  const up=e=>{pts.delete(e.pointerId);last=null;if(pts.size===0&&moved<8){card.style.display="none";sel=null;lab.querySelectorAll(".pin.sel").forEach(x=>x.classList.remove("sel"))}};
  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
- cv.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(14,Math.min(110,dist*(e.deltaY>0?1.1:.9)))},{passive:false})}
+ cv.addEventListener("wheel",e=>{e.preventDefault();dist=Math.max(14,Math.min(520,dist*(e.deltaY>0?1.1:.9)))},{passive:false})}
 
 /* ---------- tapping a place ---------- */
 function pick(p){sel=p;lab.querySelectorAll(".pin").forEach(el=>el.classList.toggle("sel",pins[+el.dataset.i]===p));tgt.x=p.x;tgt.z=p.z+2;
@@ -174,13 +191,13 @@ function open(){if(on)return;if(typeof ACTV!=="undefined"&&ACTV){toast("Finish w
  if(!R2){R2=new THREE.WebGLRenderer({canvas:cv,antialias:true});R2.setPixelRatio(Math.min(2,devicePixelRatio||1));camM=new THREE.PerspectiveCamera(38,1,.5,400)}
  if(built!==(G.rg||"lagos")+"|"+(G.su&&G.su.off?G.su.n:""))build();
  ov.querySelector(".tt").innerHTML="🗺️ "+(typeof rg==="function"?rg().n:"City")+"<small>"+MKTS.cur().mk+" and "+(pins.filter(p=>!p.area&&p.k!=="home").length-1)+" more places</small>";
- labels();card.style.display="none";resize();fitAll();
+ labels();card.style.display="none";resize();fitAll();/* open tilted over your neighbourhood (⤢ shows the whole city) */if(home){tgt={x:home.x,z:home.z+6};dist=Math.min(dist,78);pitch=.98;yaw0=0}
  const hn=ov.querySelector(".hint");hn.style.display="block";setTimeout(()=>{hn.style.display="none"},3500);
  cancelAnimationFrame(raf);frame()}
 /* open spread out: every place on one screen, no pinching needed (portrait phones turn the map so its long side runs up) */
 function fitAll(){const P=pins.filter(p=>!p.st);if(!P.length){dist=86;return}let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;P.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)});
  const asp=ov.clientWidth/Math.max(1,ov.clientHeight),sx=x1-x0+8,sz=z1-z0+8,turn=asp<1&&sx>sz*1.15;yaw0=turn?Math.PI/2:0;pitch=1.32;
- const across=turn?sz:sx,along=turn?sx:sz,fv=2*Math.tan(19*Math.PI/180);dist=Math.min(230,Math.max(40,Math.max(across/(fv*asp),along*Math.sin(pitch)/fv)*1.05));
+ const across=turn?sz:sx,along=turn?sx:sz,fv=2*Math.tan(19*Math.PI/180);dist=Math.min(520,Math.max(40,Math.max(across/(fv*asp),along*Math.sin(pitch)/fv)*1.05));
  tgt={x:(x0+x1)/2,z:(z0+z1)/2}}
 function close(){if(!on)return;on=false;ov.style.display="none";cancelAnimationFrame(raf)}
 return{open,close,get on(){return on},get pins(){return pins}}})();

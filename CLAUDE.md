@@ -233,6 +233,13 @@ Open `index.html` in a browser, or run any static file server in this folder.
   drink; PH puff-puff, meat pie, chin chin, kpekere, akara, boli and fish, boli, suya, coconut water; Lagos/Abuja
   mix. Map pins for every school in CAREERS.UNIS (29; stylised positions, names = u.n). mine() also matches a pin
   name that starts u.n (e.g. "Bayero University").
+- City map spread out (Dec 25, owner showed another game's map as layout guidance only): citymap.js draws places
+  K=2.2× further apart (map only; travel km still use MKTS.PLACES data), bounds BX0..BZ1 from the places; road
+  grid every 16 units (bridges on every other line over water, roundabouts at every third crossing), short roads
+  from each place/district to the grid, buildings on plots in city blocks (denser near districts, a few towers
+  downtown, Kano low), trees in gaps, greener land, landmarks ×.9. Up to 16 billboard frames "NAIJA HUSTLE · AD
+  SPACE · coming soon" at crossings — placeholders only: selling ads needs payments/a server (owner approval).
+  Opens tilted over your neighbourhood; ⤢ fits the whole city; zoom out to 520.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
