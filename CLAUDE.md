@@ -226,6 +226,13 @@ Open `index.html` in a browser, or run any static file server in this folder.
   pure water, Chapman — to be checked). Campus shuttle ₦200 a day, both ways, students of that school only (G.shD).
   Lagos map got pins for LASU (Ojo), LASUSTECH (Ikorodu), Pan-Atlantic (Lekki), Caleb (Imota) — stylised positions.
   The street "🎓 Campus" building is KEPT until the owner approves removing it. Next: Kano/Ibadan/Enugu/PH/Abuja snacks.
+- Campus grounds, all six cities (Dec 25): UNI.build() = grounds() everywhere (buildRoom kept as fallback); shuttle
+  everywhere. Regional snacks (SNACK, seller names per city; to be checked): Kano kosai, masa, dan wake, kuli-kuli,
+  alkaki, tsire, balangu, groundnuts, fura da nono, kunun aya; Ibadan dodo Ikire, ojojo, akara & bread, puff-puff,
+  kokoro, suya, corn & coconut, gurundi; Enugu okpa, abacha, akara, puff-puff, chin chin, corn & ube, suya, tiger nut
+  drink; PH puff-puff, meat pie, chin chin, kpekere, akara, boli and fish, boli, suya, coconut water; Lagos/Abuja
+  mix. Map pins for every school in CAREERS.UNIS (29; stylised positions, names = u.n). mine() also matches a pin
+  name that starts u.n (e.g. "Bayero University").
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.

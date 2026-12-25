@@ -11,10 +11,10 @@ function homeXY(){const P=MKTS.PLACES[G.rg],ra=(rg().a||"").toLowerCase(),ha=(P.
 function trip(n,x,z){if(typeof ACTV!=="undefined"&&ACTV){toast("Finish what you're doing first.");return}if(MODE==="univ"&&G.atUni===n){toast("📍 You're already here.");return}
  if(MODE==="island"&&typeof TRANS!=="undefined"){cur={fn:TRANS.stopView};G.pm="";draw();toast("🚌 Take the bus back from the market first.");return}
  const h=homeXY(),d=Math.max(1,Math.min(40,Math.round(Math.hypot(x-h[0],z-h[1])*.8*10)/10));
- cur={fn:()=>({t:"🎓 Visit "+n,d:"About <b>"+d+" km</b> away. Visitors are welcome on campus during the day.",o:(G.rg==="lagos"&&mine(n)?[shuttleRow(r=>go2(n,r))]:[]).concat(AIR.rides(d).map(r=>AIR.rideRow(r,rr=>go2(n,rr),1))).concat([["⬅ Not now","",()=>{cur=null;draw();return null}]])})};G.pm="";draw()}
+ cur={fn:()=>({t:"🎓 Visit "+n,d:"About <b>"+d+" km</b> away. Visitors are welcome on campus during the day.",o:(mine(n)?[shuttleRow(r=>go2(n,r))]:[]).concat(AIR.rides(d).map(r=>AIR.rideRow(r,rr=>go2(n,rr),1))).concat([["⬅ Not now","",()=>{cur=null;draw();return null}]])})};G.pm="";draw()}
 function go2(n,r){const after=()=>{cur=null;draw();if(MODE!=="out")exitInt();G.cash-=r.p;use(Object.assign({t:r.m/60},r.o||{}));G.atUni=n;if(INT.univ&&INT.univ.uni!==n+"|"+((G.don||{})[n]||0))delete INT.univ;enterInt("univ");G.pm="";toast(r.i+" Welcome to "+n+"!");hud();save()};
  if(MODE==="home"&&typeof NEEDS!=="undefined"&&NEEDS.door(()=>after()))return null;after();return null}
-function leave(){if(G.rg==="lagos"){cur={fn:leaveView};G.pm="";draw();return}const d=6;cur={fn:()=>({t:"🚪 Leave "+(G.atUni||"campus"),d:"Ride back to your street.",o:AIR.rides(d).map(r=>AIR.rideRow(r,rr=>{cur=null;draw();G.cash-=rr.p;use(Object.assign({t:rr.m/60},rr.o||{}));exitInt();toast(rr.i+" Back on your street.");hud();save();return null},1)).concat([["⬅ Stay","",()=>{cur=null;draw();return null}]])})};G.pm="";draw();return true}
+function leave(){{cur={fn:leaveView};G.pm="";draw();return}const d=6;cur={fn:()=>({t:"🚪 Leave "+(G.atUni||"campus"),d:"Ride back to your street.",o:AIR.rides(d).map(r=>AIR.rideRow(r,rr=>{cur=null;draw();G.cash-=rr.p;use(Object.assign({t:rr.m/60},rr.o||{}));exitInt();toast(rr.i+" Back on your street.");hud();save();return null},1)).concat([["⬅ Stay","",()=>{cur=null;draw();return null}]])})};G.pm="";draw();return true}
 const day9=()=>{const h=hr();return h>=8&&h<18};
 const sname=()=>{const p=(G.nm||"").trim().split(" ");return p[p.length-1]||"Your"};
 function don(){const n=G.atUni,g=(G.don||{})[n]||0,l=[];
@@ -68,15 +68,29 @@ const FAC=[["sci","Faculty of Science",["cs"]],["eng","Faculty of Engineering",[
  ["med","College of Medicine",["med","nurs","pharm"]],["mgt","Faculty of Management Sciences",["acc","bf","poly"]],["soc","Faculty of Social Sciences",["mc","econ"]],
  ["edu","Faculty of Education",["edu"]],["arts","Faculty of Arts",[]]];
 function myU(){try{return (CAREERS.UNIS[G.rg]||[]).find(u=>u.s===G.uni)}catch(e){return null}}
-function mine(n){const u=myU();n=n||G.atUni||"";return !!(u&&G.crs&&!G.deg&&(n===u.n||n.includes(u.s)))}
+function mine(n){const u=myU();n=n||G.atUni||"";return !!(u&&G.crs&&!G.deg&&(n===u.n||u.n.startsWith(n)||n.includes(u.s)))}
 function myFac(){const f=FAC.find(f=>f[2].includes(G.crs));return f?f[1]:""}
 const SHUT=200;
 function shuttleRow(go){const paid=G.shD===day();return["🚐 Campus shuttle · "+(paid?"paid today":nm(SHUT)+" for the day"),"Students only · about 45 min · "+nm(SHUT)+" covers every ride today, both ways",()=>{const p=paid?0:SHUT;if(G.cash<p)return "You need "+nm(p)+" for the shuttle.";G.shD=day();return go({i:"🚐",p,m:45})},!paid&&G.cash<SHUT]}
 /* snacks by city: Lagos and Abuja get a mix (written from general knowledge — to be checked) */
-const SNACK={mix:{chops:[["Puff-puff (5)",300,12,0],["Chin chin (pack)",500,15,0],["Meat pie",800,22,0],["Sausage roll",600,18,0],["Akara (4)",300,14,0]],
+/* names: optional seller labels per city. All lists written from general knowledge — to be checked locally. */
+const SNACK={
+ kano:{n:{chops:"Kosai & masa",grill:"Tsire & roast",drink:"Fura & drinks"},chops:[["Kosai (4)",300,14,0],["Masa (4)",400,18,0],["Dan wake",500,20,0],["Kuli-kuli",200,10,0],["Alkaki",300,10,0]],
+  grill:[["Tsire (stick)",1200,25,0],["Balangu",2000,35,0],["Roasted groundnuts",200,8,0]],
+  drink:[["Fura da nono",500,12,15],["Kunun aya",400,4,22],["Zobo",300,2,25],["Pure water",50,0,20]]},
+ ibadan:{n:{chops:"Small chops",grill:"Suya & roast",drink:"Cold drinks"},chops:[["Dodo Ikire",400,15,0],["Ojojo (4)",300,14,0],["Akara & bread",600,24,0],["Puff-puff (5)",300,12,0],["Kokoro",200,8,0]],
+  grill:[["Suya (stick)",1500,25,0],["Roasted corn & coconut",500,15,0],["Gurundi",300,8,0]],
+  drink:[["Zobo",300,2,25],["Kunu",300,6,20],["Pure water",50,0,20],["Chapman",1000,4,22]]},
+ enugu:{n:{chops:"Okpa & abacha",grill:"Corn & ube",drink:"Cold drinks"},chops:[["Okpa",700,28,0],["Abacha (plate)",1000,30,0],["Akara (4)",300,14,0],["Puff-puff (5)",300,12,0],["Chin chin (pack)",500,15,0]],
+  grill:[["Roasted corn & ube",600,16,0],["Suya (stick)",1500,25,0],["Roasted groundnuts",200,8,0]],
+  drink:[["Zobo",300,2,25],["Kunu",300,6,20],["Pure water",50,0,20],["Tiger nut drink",500,6,20]]},
+ ph:{n:{chops:"Small chops",grill:"Boli & fish",drink:"Cold drinks"},chops:[["Puff-puff (5)",300,12,0],["Meat pie",800,22,0],["Chin chin (pack)",500,15,0],["Kpekere",400,10,0],["Akara (4)",300,14,0]],
+  grill:[["Boli and fish",1500,35,0],["Boli (roasted plantain)",500,18,0],["Suya (stick)",1500,25,0]],
+  drink:[["Coconut water",500,2,25],["Zobo",300,2,25],["Pure water",50,0,20],["Chapman",1000,4,22]]},
+ mix:{chops:[["Puff-puff (5)",300,12,0],["Chin chin (pack)",500,15,0],["Meat pie",800,22,0],["Sausage roll",600,18,0],["Akara (4)",300,14,0]],
   grill:[["Suya (stick)",1500,25,0],["Plantain chips",400,10,0],["Roasted corn",500,14,0]],
   drink:[["Zobo",300,2,25],["Kunu",300,6,20],["Pure water",50,0,20],["Chapman",1000,4,22]]}};
-function snacks(kind){const S=SNACK[G.rg]||SNACK.mix,L=S[kind],T0={chops:"🍩 Small chops",grill:"🍢 Suya & roast",drink:"🥤 Cold drinks"}[kind];
+function snacks(kind){const S=SNACK[G.rg]||SNACK.mix,L=S[kind],T0={chops:"🍩 ",grill:"🍢 ",drink:"🥤 "}[kind]+((S.n||{})[kind]||{chops:"Small chops",grill:"Suya & roast",drink:"Cold drinks"}[kind]);
  return{t:T0,d:"Student prices. "+["Fresh and hot!","Buy one, your friends go beg you.","Oya, campus life!"][day()%3],o:L.map(([n0,p,f,th])=>[n0+" · "+nm(p),(f?"Energy +"+f:"")+(f&&th?", ":"")+(th?"Thirst +"+th:""),()=>{if(G.cash<p)return "You need "+nm(p)+".";return go(Object.assign({c:-p,t:.2},f?{f}:{},th?{th}:{}),"You enjoyed your "+n0.toLowerCase()+". 😋")},G.cash<p])}}
 let GR=null,fromGr=0; /* where to put you back after class; fromGr = you came into the classroom from the grounds */
 setInterval(()=>{try{if(typeof MODE!=='undefined'&&MODE!=='campus'&&MODE!=='univ')fromGr=0}catch(e){}},1000);
@@ -98,7 +112,7 @@ function grounds(){const n=G.atUni||"University",g=(G.don||{})[n]||0,W=44,D=34,I
  /* small-chops sellers (right of the gate) */
  [[6.5,"chops",0xe53935,{fem:1,skin:3,hair:4,out:5,col:2}],[10,"grill",0xfb8c00,{fem:0,skin:1,hair:0,out:3,col:0}],[13.5,"drink",0x43a047,{fem:1,skin:5,hair:1,out:4,col:6}]].forEach(([x,k,col,lk])=>{
   b(1.8,.9,1,0x8d6e63,x,.45,D/2-3,1);I.c(.04,2.4,0x9e9e9e,x,1.2,D/2-2.7);const u=new THREE.Mesh(new THREE.ConeGeometry(1.05,.5,10),M(col));u.position.set(x,2.5,D/2-2.7);sc.add(u);
-  I.npc(lk,x,D/2-2.2,Math.PI,"talk",0);I.spot({chops:"Small chops",grill:"Suya & roast",drink:"Cold drinks"}[k],{chops:"🍩",grill:"🍢",drink:"🥤"}[k],x,D/2-4.6,()=>snacks(k),1.2)});
+  I.npc(lk,x,D/2-2.2,Math.PI,"talk",0);I.spot(((SNACK[G.rg]||{}).n||{})[k]||{chops:"Small chops",grill:"Suya & roast",drink:"Cold drinks"}[k],{chops:"🍩",grill:"🍢",drink:"🥤"}[k],x,D/2-4.6,()=>snacks(k),1.2)});
  /* faculties along both sides */
  const slots=[[-15,8,1],[-15,1,1],[-15,-6,1],[15,8,-1],[15,1,-1],[15,-6,-1],[-13,-14.2,0],[13,-14.2,0]],cols=[0xefebe9,0xfff3e0,0xe8f5e9,0xe3f2fd,0xfce4ec,0xf3e5f5,0xfffde7,0xede7f6];
  FAC.forEach((f,i)=>{const [x,z,s]=slots[i],me=myFac()===f[1]&&mine();
@@ -124,5 +138,5 @@ function grounds(){const n=G.atUni||"University",g=(G.don||{})[n]||0,W=44,D=34,I
  [[-3,14],[3,14.4],[-3,6],[3,5],[-3,-6],[3,-8],[-19,14],[19,14],[-19,-4],[19,-10],[-10,12],[10.5,12.5],[-11,-10],[19.5,4.5]].forEach(([x,z])=>{I.c(.18,1.6,0x6d4c41,x,.8,z,1);const t=new THREE.Mesh(new THREE.SphereGeometry(1.1,10,8),M(0x2e7d32));t.position.set(x,2.3,z);sc.add(t)});
  return I}
 function leaveView(){return{t:"🚌 Leave "+(G.atUni||"campus"),d:"Ride back to your street."+(mine()?" Students ride the campus shuttle: "+nm(SHUT)+" for the whole day.":""),o:(mine()?[shuttleRow(r=>{cur=null;draw();G.cash-=r.p;use({t:r.m/60});exitInt();toast("🚐 Back on your street.");hud();save();return null})]:[]).concat(AIR.rides(6).map(r=>AIR.rideRow(r,rr=>{cur=null;draw();G.cash-=rr.p;use(Object.assign({t:rr.m/60},rr.o||{}));exitInt();toast(rr.i+" Back on your street.");hud();save();return null},1))).concat([["⬅ Stay","",()=>{cur=null;draw();return null}]])}}
-function build(){return G.rg==="lagos"?grounds():buildRoom()}
+function build(){return grounds()} /* every city since Dec 25; buildRoom() kept as a fallback */
 return{trip,leave,build,backToGrounds,fromGr:()=>fromGr,mine,FAC,shuttleRow}})();
