@@ -240,6 +240,26 @@ Open `index.html` in a browser, or run any static file server in this folder.
   downtown, Kano low), trees in gaps, greener land, landmarks ×.9. Up to 16 billboard frames "NAIJA HUSTLE · AD
   SPACE · coming soon" at crossings — placeholders only: selling ads needs payments/a server (owner approval).
   Opens tilted over your neighbourhood; ⤢ fits the whole city; zoom out to 520.
+- Owner play-test fixes (Dec 25):
+  (1) Street "🎓 Campus" became "🖥️ CBT Centre" (B campus n, sign 'CBT CENTRE', TRAVEL label): JAMB lessons/exam and
+  NYSC PPA teaching stay there; students who walk in get toUni() ("Your lectures are on campus" → 🚐 Go to campus);
+  classes, exams and fees only via the university grounds (atCBT() = MODE campus and not UNI.fromGr()). Lab assistant
+  job moved to the grounds (JOBS.labasst.at "univ", careers BJ.univ → "💼 Jobs here" on campus).
+  (2) Business owners: SU.nameView asks for a company name once (x.named; also old saves; "🏷️ Rename" at the
+  Founders' desk). Life-start "already launched" startups get a Small office (OFF[0] ₦15k/day, cap 3; offView lists
+  0–2). SU.where() says where the office is (first district, Map → HQ; film → Naija Lights Film Studios). careers.js
+  sends owners to their office/studio/shop (say "biz", 8am–5pm, x.vd = visited today, set in HQ or the studio) and no
+  longer shows job readiness/"find work" lines to owners (G.su/G.trade); broke line says pay yourself. nudge.js:
+  owners get "Run <company>" (→ HQ / studio / Tech Hub) and shop owners "Open your shop", never a job tip.
+  (3) Beach (landmarks.js SC.beach): 4 deck chairs you sit in (chair ₦1,000/day G.chD: relax, nap, zobo, coconut),
+  Beach food stall (fish & plantain, jollof, suya, corn, puff-puff; PH boli and fish), Drinks bar (zobo, coconut
+  water, Chapman, malt, pure water), DJ + speakers "Dance to the music" (startSeq with a dance pose ov set inside
+  PH.act — visible), horse ride/photo, the water (paddle, swim). Prices to be checked.
+  (4) Film set (landmarks.js): Director's chair + Contracts board at Naija Lights Film Studios. Film founders shoot a
+  scene (₦50k, 2h), a contract (₦60k crew, 4h, pays the client fee: advert/music video/wedding/church drama/skit
+  series, 3 offers a day, one at a time, su.ct) or an episode (₦300k, 6h): walk to the chair, "Places, everyone!",
+  "ACTION!", the two set actors face each other and act (n.ov humanPose gestures) with spoken lines, "CUT! That's a
+  wrap!". Camera looks over the director's shoulder at the set (cam + focus). Tested: contract ₦290k paid.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.

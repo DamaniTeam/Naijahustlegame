@@ -88,7 +88,7 @@ const V={
   if(typeof SU!=="undefined")l.push(...SU.actOpts());
   l.push(once("reh","📜 Rehearse your lines with a coach (1h)","Better chance at today's audition",{t:1,sm:1,e:-4},()=>{G.act=G.act||{roles:0,role:null,ad:0};G.act.reh=day();return "The coach made you do the crying scene five times. You're ready."}));
   l.push(once("extra","🎬 Work as an extra (6h)","Earn "+nm(7000)+" · Fans +20",{t:6,c:7000,e:-25,f:-10,me:25},()=>{G.fans=(G.fans||0)+20;return "You walked past the camera 40 times as \"man in market\". You're in a film! +"+nm(7000)}));
-  if(su){l.push(["🎥 Shoot an episode for "+su.n+" (6h) · "+nm(300000),"From company money · Product +10, viewers +5%",()=>{if(su.bank<300000)return "The company needs "+nm(300000)+".";su.bank-=300000;return go({t:6,e:-25,me:25},"",()=>{su.prod=Math.min(100,su.prod+10);su.users=Math.round(su.users*1.05)+50;return "That's a wrap! Product "+su.prod+"/100 and "+su.users.toLocaleString("en-NG")+" viewers."})},su.bank<300000]);
+  if(su){l.push(["🎬 Go to the director's chair","Shoot scenes, episodes and paid contracts on set",()=>{cur={fn:setView};return ""}]);l.push(["🎥 Shoot an episode for "+su.n+" (6h) · "+nm(300000),"From company money · Product +10, viewers +5%",()=>{if(su.bank<300000)return "The company needs "+nm(300000)+".";su.bank-=300000;return go({t:6,e:-25,me:25},"",()=>{su.prod=Math.min(100,su.prod+10);su.users=Math.round(su.users*1.05)+50;return "That's a wrap! Product "+su.prod+"/100 and "+su.users.toLocaleString("en-NG")+" viewers."})},su.bank<300000]);
    l.push(once("cast","📣 Hold a casting call (2h)","Your studio finds new talent · Rep +3",{t:2,rep:3,e:-8},"Two hundred people came. You found two brilliant actors."))}
   l.push(["💄 Makeup and wardrobe tour (30 min)","Mood +4",()=>go({t:.5,mo:4},"Wigs, costumes, fake blood and a lot of powder. Fun!")]);
   l.push(buy("🍛 Catering truck: rice and chicken",2500,"Energy +40",{f:40,t:.4},"Set food. Surprisingly good."));
@@ -110,7 +110,18 @@ const SC={
   crowd(I,[[-3,-D/2+2.2,0],[-1,-D/2+2.2,0],[1.5,-D/2+2.2,0],[3.4,-D/2+2.2,0]]);I.npc({fem:0,skin:2,hair:0,out:6,col:3},-2,-1,1.2,"run",0);I.npc({fem:0,skin:4,hair:2,out:6,col:1},2,.4,-1.4,"run",0);
   vendor(I,W/2-2.4,D/2-2.4);return[0,D/2-2.4]},
  beach(I,b,sc,W,D){b(W,.03,D*.55,0xf5deb3,0,.015,D*.22);const wv=new THREE.Mesh(new THREE.PlaneGeometry(W,D*.45),M(0x29b6f6,{emissive:0x0277bd,emissiveIntensity:.2}));wv.rotation.x=-Math.PI/2;wv.position.set(0,.02,-D*.28);sc.add(wv);I.sol.push([-W/2,W/2,-D/2,-D*.06]);
-  [-5,-1,3,6].forEach((x,i)=>{const u=new THREE.Mesh(new THREE.ConeGeometry(1,.4,10),M([0xe53935,0x1e88e5,0xfdd835,0x43a047][i]));u.position.set(x,2,1.2);sc.add(u);I.c(.03,2,0xffffff,x,1,1.2);b(.6,.12,1.4,0xffffff,x+.7,.15,1.8)});
+  /* Dec 25 (owner): the beach is a place to hang out — deck chairs you sit in, food and drinks stalls, a DJ you dance to */
+  [-5,-1,3,6].forEach((x,i)=>{const u=new THREE.Mesh(new THREE.ConeGeometry(1.1,.4,10),M([0xe53935,0x1e88e5,0xfdd835,0x43a047][i]));u.position.set(x,2.2,1.4);sc.add(u);I.c(.03,2.2,0xffffff,x,1.1,1.4);
+   const cx=x+.8,cz=2.1;b(.62,.08,.62,[0xffffff,0xfff3e0,0xe3f2fd,0xfce4ec][i],cx,.42,cz);b(.62,.7,.08,[0xffffff,0xfff3e0,0xe3f2fd,0xfce4ec][i],cx,.75,cz+.33);[[-.27,-.27],[.27,-.27],[-.27,.27],[.27,.27]].forEach(([a,c])=>b(.05,.42,.05,0x8d6e63,cx+a,.21,cz+c));
+   I.spot("Deck chair","🪑",cx,cz-.8,chairView,.9,{x:cx,z:cz,ry:Math.PI})});
+  /* food stall and drinks bar */
+  const stall=(x,z,col,label,ic,fn,lk)=>{b(2.2,.95,.9,0x8d6e63,x,.47,z,1);b(2.4,.08,1.3,col,x,2.3,z+.1);[-1.05,1.05].forEach(o=>I.c(.04,2.3,0x9e9e9e,x+o,1.15,z-.3));I.npc(lk,x,z+.75,Math.PI,"talk",0);I.spot(label,ic,x,z-1.05,fn,1.1)};
+  stall(-6.2,4.6,0xff7043,"Beach food","🍽️",foodView,{fem:1,skin:4,hair:4,out:5,col:3});
+  stall(6.2,4.6,0x26c6da,"Drinks bar","🥥",drinkView,{fem:0,skin:2,hair:0,out:3,col:1});
+  /* DJ and speakers: dance on the sand */
+  [[-4.3,-.2],[-1.9,-.2]].forEach(([x,z])=>{b(.6,1.3,.5,0x212121,x,.65,z,1);const c1=new THREE.Mesh(new THREE.CircleGeometry(.18,14),M(0x616161));c1.position.set(x,.95,z+.26);sc.add(c1);const c2=c1.clone();c2.position.y=.45;sc.add(c2)});
+  b(1.2,.8,.6,0x37474f,-3.1,.4,-.3,1);I.npc({fem:0,skin:1,hair:2,out:6,col:4},-3.1,-.95,0,"dance");I.spot("Dance to the music","🔊",-3.1,.9,danceView,1.2);
+  I.spot("Horse ride","🐎",4.4,.9,horseView,1);I.spot("The water","🌊",0,-1.2,swimView,1.2);
   palm(I,-W/2+1.5,3);palm(I,W/2-1.5,3.4);palm(I,-W/2+3,5);const hs=new THREE.Group();hs.position.set(4.4,0,-.4);sc.add(hs);const hb=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,1.4),M(0x795548));hb.position.y=1.1;hs.add(hb);[[.15,.5],[-.15,.5],[.15,-.5],[-.15,-.5]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.1,.8,.1),M(0x5d4037));l.position.set(x,.4,z);hs.add(l)});const hh=new THREE.Mesh(new THREE.BoxGeometry(.3,.6,.4),M(0x795548));hh.position.set(0,1.5,.8);hs.add(hh);I.sol.push([3.9,4.9,-1.2,.4]);
   crowd(I,[[-3,.6,2],[0,2.6,3],[1.6,.2,-2.5]]);I.npc({fem:0,skin:3,hair:2,out:0,col:2},-.8,-.6,0,"dance");vendor(I,-W/2+2.2,D/2-2.4);
   I.tick2=(t)=>{wv.position.y=.02+Math.sin(t*1.2)*.02};return[0,D/2-3.2]},
@@ -150,9 +161,61 @@ const SC={
   b(3.6,2.4,.06,0x00c853,4.2,1.2,-D/2+.4);b(3.6,.02,2,0x00c853,4.2,.02,-D/2+1.4);
   [[-3.2,-.8],[2,-1.2]].forEach(([x,z])=>{I.c(.03,1.3,0x222,x,.65,z,1);b(.4,.3,.5,0x111,x,1.4,z)});[[-5.6,-1.4],[-.6,-1.6],[6,-1.2]].forEach(([x,z])=>{I.c(.03,2,0x444,x,1,z,1);const lt=new THREE.Mesh(new THREE.BoxGeometry(.5,.4,.2),M(0xfff59d,{emissive:0xfff59d,emissiveIntensity:.8}));lt.position.set(x,2.1,z);sc.add(lt)});
   b(.6,.8,.6,0x111111,-1.2,.4,.4);plane(sc,tex("DIRECTOR","#111","#fff",48),.6,.15,-1.2,.85,.71);
-  I.npc({fem:1,skin:3,hair:4,out:1,col:2},-3.8,-3.8,0,"talk",0);I.npc({fem:0,skin:1,hair:2,out:0,col:5},-2.6,-3.2,-1,"talk",0);I.npc({fem:0,skin:4,hair:0,out:3,col:0},-1.2,.9,Math.PI,"idle",0);I.npc({fem:0,skin:2,hair:1,out:6,col:3},-3.2,-.2,Math.PI,"idle",0);
+  I.cast=[I.npc({fem:1,skin:3,hair:4,out:1,col:2},-3.8,-3.8,0,"idle",0),I.npc({fem:0,skin:1,hair:2,out:0,col:5},-2.6,-3.2,-1,"idle",0)];I.spot("Director's chair","🎬",-1.2,1.45,setView,1.1);I.spot("Contracts board","📃",2.6,1.6,contractView,1);b(1.4,1,.08,0x5d4037,2.6,1.3,1.05);I.npc({fem:0,skin:4,hair:0,out:3,col:0},.3,1.2,-Math.PI/2,"idle",0);I.npc({fem:0,skin:2,hair:1,out:6,col:3},-3.2,-.2,Math.PI,"idle",0);
   b(2.4,1,.6,0xad1457,W/2-2.4,.5,D/2-2.6,1);plane(sc,tex("CASTING","#ad1457","#fff",48),1.8,.34,W/2-2.4,1.6,D/2-2.95);I.npc({fem:1,skin:5,hair:3,out:4,col:6},W/2-2.4,D/2-2,Math.PI,"idle",0);
   b(1.6,1.6,1,0xffffff,-W/2+1.4,.8,D/2-2.6,1);plane(sc,tex("CATERING","#ef6c00","#fff",44),1.4,.3,-W/2+1.4,1.8,D/2-2.08);return[W/2-2.4,D/2-3.4]}};
+/* ---------- beach spots (Dec 25) ---------- */
+const BFOOD={def:[["Fried fish & plantain",3500,40,0],["Jollof & chicken",3000,38,0],["Suya (wrap)",2000,25,0],["Roasted corn",500,14,0],["Puff-puff (5)",400,12,0]],
+ ph:[["Boli and fish",2500,38,0],["Fried fish & plantain",3500,40,0],["Suya (wrap)",2000,25,0],["Roasted corn",500,14,0],["Puff-puff (5)",400,12,0]]};
+const BDRINK=[["Zobo",500,2,25],["Coconut water (fresh)",800,3,28],["Chapman",1500,4,24],["Malt",700,8,18],["Pure water",100,0,20]];
+const eat=(n0,p,f,th,msg)=>()=>{if(G.cash<p)return "You need "+nm(p)+".";if(G.cust)G.cust.lmk=day();return go(Object.assign({c:-p,t:.25},f?{f}:{},th?{th}:{}),msg||("You enjoyed your "+n0.toLowerCase()+" by the sea. 😋"))};
+function foodView(){const L=BFOOD[G.rg]||BFOOD.def;return{t:"🍽️ Beach food",d:"Smoke from the grill, fish fresh from the morning boats. Beach prices!",o:L.map(([n0,p,f])=>[n0+" · "+nm(p),"Energy +"+f,eat(n0,p,f,0),G.cash<p])}}
+function drinkView(){return{t:"🥥 Drinks bar",d:"Cold drinks in a cooler full of ice. The coconut man cuts it open for you.",o:BDRINK.map(([n0,p,f,th])=>[n0+" · "+nm(p),"Thirst +"+th+(f?", Energy +"+f:""),eat(n0,p,f,th,"Ahh, cold "+n0.toLowerCase()+" in the sea breeze. 😌"),G.cash<p])}}
+function chairView(){return{t:"🪑 Deck chair",d:"Under the umbrella, facing the waves. Chair rent: "+nm(1000)+" for the day.",o:[
+ ["😎 Relax in the chair (1h)",(G.chD===day()?"Chair paid today":"Chair "+nm(1000))+" · Stress −12, Mood +8",()=>{const p=G.chD===day()?0:1000;if(G.cash<p)return "You need "+nm(p)+" for the chair.";G.chD=day();return go({c:-p,t:1,st:-12,mo:8,e:2},"You stretched out, watched the waves and forgot your wahala. 🌊")}],
+ ["😴 Nap in the shade (30 min)","Sleep +5",()=>{const p=G.chD===day()?0:1000;if(G.cash<p)return "You need "+nm(p)+".";G.chD=day();return go({c:-p,t:.5,e:5,mo:3},"A short nap with the breeze on your face.")}],
+ ["🥤 Sip zobo in the chair · "+nm(500),"Thirst +25",eat("Zobo",500,2,25,"Cold zobo, sea breeze, no wahala. 😌"),G.cash<500],
+ ["🥥 Fresh coconut · "+nm(800),"Thirst +28",eat("Coconut",800,3,28,"The coconut man cut it open with one swing. Sweet!"),G.cash<800]]}}
+function danceView(){return{t:"🔊 DJ on the sand",d:h()>=18?"The DJ is on fire tonight. Everybody is dancing.":"Afrobeats from the speakers. Some people are already dancing.",o:[
+ ["💃🏾 Dance (30 min)","Mood +10, Stress −8, Fitness +1",()=>danceNow(30)],
+ ["🕺🏾 Dance till you're tired (1h)","Mood +16, Stress −12, Fitness +2",()=>danceNow(60)],
+ ["🎵 Request a song · "+nm(1000),"Mood +4",()=>{if(G.cash<1000)return "You need "+nm(1000)+".";G.cash-=1000;use({mo:4});return "The DJ shouted your name and dropped your song. 🔥"},G.cash<1000]]}}
+function danceNow(mins){if(typeof startSeq!=="function"||typeof PH==="undefined")return go({t:mins/60,mo:mins>30?16:10,st:mins>30?-12:-8,fit:mins>30?2:1,e:-6},"You danced on the sand. 🔥");
+ const big=mins>30;const DOV=t=>{const q=Math.sin(t*5);return{hL:-.2+q*.15,hR:-.2-q*.15,kL:.35+q*.15,kR:.35-q*.15,aL:-2.3+q*.35,aR:-2.3-q*.35,oL:.3,oR:.3,eL:-.4,eR:-.4,sp:.08,twist:q*.25,hd:q*.08}};
+ startSeq({icon:"💃🏾",label:"Dancing",seq:[PH.act(mins,"Dancing to the music 🎶",(f,A)=>{A.ov=DOV}),PH.commit(()=>{use({mo:big?16:10,st:big?-12:-8,fit:big?2:1,e:big?-8:-4,f:-3,th:-4});toast("🔥 You danced on the sand. Mood "+(big?"+16":"+10")+".")})]});return null}
+function horseView(){return{t:"🐎 Horse ride",d:"The horse man holds the rope and runs beside you.",o:[["🐎 Ride along the shore · "+nm(2000),"Mood +8",eat("horse",2000,0,0,"You rode along the waves like a chief. 🐎"),G.cash<2000],["📸 Photo on the horse · "+nm(500),"Fans +5",()=>{if(G.cash<500)return "You need "+nm(500)+".";G.cash-=500;G.fans=(G.fans||0)+5;return "Your photo on the horse is fire. Fans +5. 📸"},G.cash<500]]}}
+function swimView(){return{t:"🌊 The water",d:"The waves are strong here. Lifeguards whistle if you go too far.",o:[["🦶🏾 Walk in the shallow water (30 min)","Mood +5, Stress −5",()=>go({t:.5,mo:5,st:-5},"Cool water around your feet, sand between your toes.")],
+ once("bswim","🏊🏾 Swim (careful, the waves are strong) (1h)","Fitness +3, Mood +8",{t:1,fit:3,mo:8,e:-8},"The water was cold and the waves were rough. You came out laughing.")]}}
+/* ---------- the film set (Dec 25, owner): your actors act when you call "Action!" ---------- */
+const LINES=["Chioma, how could you do this to me?!","So it was you all along!","Mama, please forgive me!","You think money can buy everything?","Ah! Na so you go do me?","Leave my house! Now!","I am the first son of this family!","This marriage is over!","Who sent you?","The village will hear about this!","I trusted you with my life!","Tell me the truth, or I walk out that door!"];
+function castEntries(){const I=INT.lmk;if(!I||!I.cast)return[];return I.npcs.filter(n=>I.cast.includes(n.r))}
+function startActing(){const E=castEntries();E.forEach((n,i)=>{const o=E[1-i];n.ov=(x,t)=>{if(o){const dx=o.r.g.position.x-x.r.g.position.x,dz=o.r.g.position.z-x.r.g.position.z,ry=Math.atan2(dx,dz);x.r.g.rotation.y+=(ry-x.r.g.rotation.y)*.1}
+ const q=Math.sin(t*3.2+x.ph),w=Math.sin(t*1.3+x.ph*2);if(typeof humanPose==="function")humanPose(x.r,{aL:-.7+q*.6,aR:-.3-w*.6,eL:-.7,eR:-.9+q*.4,oL:.25,oR:.2,hd:q*.12,twist:w*.18,sp:.05})}})}
+function stopActing(){castEntries().forEach(n=>{n.ov=null})}
+const CTYPE=[["Advert for a bank",[400000,900000]],["Music video for an upcoming artist",[250000,600000]],["Wedding film",[150000,300000]],["Short film for a church drama festival",[200000,450000]],["Online skit series for a phone brand",[300000,700000]]];
+function offers(){const d=day(),su=G.su;return[0,1,2].map(i=>{const c=CTYPE[(d*3+i*7)%CTYPE.length],r=((d*37+i*13)%100)/100,lvl=1+(su?su.stage:0)*.15;return{n:c[0],pay:Math.round((c[1][0]+(c[1][1]-c[1][0])*r)*lvl/10000)*10000}})}
+function contractView(){const su=G.su&&G.su.k==="film"?G.su:null;if(!su)return{t:"📃 Contracts board",d:"Production jobs for film companies. Start a film studio (Tech Hub Founders' desk) to take them.",o:[]};
+ const ct=su.ct;if(ct)return{t:"📃 Your contract",d:"<b>"+ct.n+"</b> · pays "+nm(ct.pay)+" to "+su.n+" when you deliver. Shoot it from the director's chair.",o:[["🎬 Go to the director's chair","",()=>{cur={fn:setView};return ""}],["❌ Cancel the contract","Rep −3",()=>{su.ct=null;use({rep:-3});return "You cancelled. The client was not happy."}]]};
+ return{t:"📃 Contracts board",d:"Today's jobs for "+su.n+". Take one, then shoot it from the director's chair (4h, about "+nm(60000)+" in crew and equipment).",o:offers().map(o=>["📃 "+o.n,"Pays "+nm(o.pay),()=>{if(su.ctD===day())return "You already took a contract today. Deliver it first.";su.ct={n:o.n,pay:o.pay};su.ctD=day();return "📃 You signed: "+o.n+" for "+nm(o.pay)+". Go to the director's chair and shoot it."}])}}
+function setView(){const su=G.su&&G.su.k==="film"?G.su:null;
+ if(!su)return{t:"🎬 Director's chair",d:"A film is shooting today. Only the producer and director sit here.",o:[["👀 Watch them shoot (30 min)","Mood +4",()=>go({t:.5,mo:4},"You watched the actors do the same scene seven times. Movie magic!")]]};
+ const l=[["🎬 Shoot a scene (2h) · "+nm(50000),"From company money · Product +4, viewers +2%",()=>shoot("scene"),su.bank<50000]];
+ if(su.ct)l.unshift(["🎬 Shoot the contract: "+su.ct.n+" (4h)","Pays "+nm(su.ct.pay)+" to "+su.n+" · crew "+nm(60000),()=>shoot("ct"),su.bank<60000]);
+ l.push(["🎥 Shoot a full episode (6h) · "+nm(300000),"Product +10, viewers +5%",()=>shoot("ep"),su.bank<300000]);
+ l.push(["📃 Contracts board","Paid production jobs",()=>{cur={fn:contractView};return ""}]);
+ return{t:"🎬 "+su.n+" on set",d:"Company money "+nm(su.bank)+". Your actors are on their marks.",o:l}}
+function shoot(kind){const su=G.su;const C={scene:[50000,120],ct:[60000,240],ep:[300000,360]}[kind];if(su.bank<C[0])return "The company needs "+nm(C[0])+".";
+ if(typeof startSeq!=="function"||typeof PH==="undefined")return "Can't shoot right now.";su.bank-=C[0];cur=null;draw();let li=-1;
+ startSeq({icon:"🎬",label:"Directing",tick:A=>{if(A.pi>=1)A.focus={x:-4.6,z:-5.6}},cam:{vd:9,vp:.75,vt:.6,yaw:()=>Math.atan2(PI.x+3.2,PI.z+3.5)},seq:[PH.walk({x:-1.2,z:1.3},"Walking to the director's chair"),PH.face(()=>Math.atan2(-3.2-PI.x,-3.5-PI.z),"Looking at the set"),
+  PH.anim(1.1,"Places, everyone!",(q,A)=>{if(!A.data.p){A.data.p=1;bubFor(pl,"Places, everyone! 📣",1.4)}}),
+  PH.anim(1,"Action!",(q,A)=>{if(!A.data.a){A.data.a=1;bubFor(pl,"ACTION! 🎬",1.4);startActing()}}),
+  PH.act(C[1],"Shooting"+(kind==="ct"?": "+su.ct.n:"")+" 🎥",(f,A)=>{const k=Math.floor(f*Math.max(6,Math.round(C[1]/11)));if(k!==li){li=k;const E=castEntries();if(E.length)bubFor(E[k%E.length].r,LINES[(day()*5+k)%LINES.length],2.3)}}),
+  PH.anim(1,"Cut!",(q,A)=>{if(!A.data.c){A.data.c=1;stopActing();bubFor(pl,"CUT! That's a wrap! 👏🏾",1.8)}}),
+  PH.commit(()=>{use({t:0,e:kind==="ep"?-20:-10,me:kind==="ep"?25:12});let m="";
+   if(kind==="ct"){const ct=su.ct;su.bank+=ct.pay;su.ct=null;G.rep=(G.rep||0)+2;m="🎬 Delivered: "+ct.n+". The client paid "+nm(ct.pay)+" into "+su.n+"."}
+   else{const pp=kind==="ep"?10:4,uu=kind==="ep"?.05:.02;su.prod=Math.min(100,su.prod+pp);su.users=Math.round(su.users*(1+uu))+(kind==="ep"?50:20);m="🎬 That's a wrap! Product "+su.prod+"/100, "+su.users.toLocaleString("en-NG")+" viewers."}
+   su.vd=day();toast(m);if(typeof hud==="function")hud();if(typeof save==="function")save()})],
+  onCancel:()=>{stopActing();return[]},onEnd:()=>stopActing()});return null}
 function build(){const p=at||G.lmAt||{n:"Landmark",k:"square"};at=p;const t=KIND[p.k]||"sight",big=t==="stadium"||t==="beach"||t==="park",W=big?22:18,D=big?15:12,I=room("lmk",W,D,{stadium:0x8bc34a,beach:0xf5deb3,park:0x8bc34a,rock:0x9ccc65}[t]||0xd7ccc8,0xece7df),b=I.b,sc=I.sc;I.follow=1;I.tagR=3.2;I.key=p.n;
  let sp=[0,D/2-2.4];try{sp=SC[t](I,b,sc,W,D)||sp}catch(e){console.warn("landmark scene",e)}
  I.spot(p.n.length>22?p.n.slice(0,21)+"…":p.n,{stadium:"🏟️",beach:"🏖️",park:"🌳",theatre:"🎭",church:"⛪",mosque:"🕌",palace:"👑",heritage:"🏺",sight:"📍",rock:"⛰️",shop:"🛍️",mall:"🏬",studio:"🎬"}[t],sp[0],sp[1],view,1.4);

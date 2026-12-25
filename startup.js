@@ -34,7 +34,7 @@ function view(){const x=s(),l=[];
  const t=T[x.k],h=hr();
  l.push(["🛠️ "+t.build+" (3h)","Product "+x.prod+"/100 · faster with Code and staff",()=>go({t:3,e:-15,f:-8,me:15},"",()=>{const g=Math.round(5+(G.code||0)/12+x.team*3+(x.k==="fashion"||x.k==="film"?4:0));x.prod=Math.min(100,x.prod+g);if(x.stage<1&&x.prod>=30)x.stage=1;return "Product +"+g+" → "+x.prod+"/100. "+(x.prod>=30&&!x.users?"It's ready for its first "+t.users+". Buy some marketing.":"")})]);
  [50000,250000,1000000].forEach(a=>l.push(["📣 Marketing · "+nm(a),"About "+n0(a/cacNow(x))+" new "+t.users+" · paid from the company"+(x.bank<a?" (company has "+nm(Math.max(0,x.bank))+")":""),()=>{if(x.prod<30)return "Build the product to 30 first. Nobody will use it yet.";if(x.bank<a)return "The company doesn't have "+nm(a)+". Put money in first.";x.bank-=a;const u=Math.round(a/cacNow(x)*(.7+Math.random()*.6)*(x.lic||x.k!=="fintech"||x.users<1500?1:.3));x.users+=u;if(x.stage<2)x.stage=2;use({t:1});return "Ads on Damanigram, X and radio. +"+n0(u)+" "+t.users+" (now "+n0(x.users)+")."},x.bank<a]));
- l.push(["💸 Put your money into the company","You have "+nm(G.cash),()=>{cur={fn:fund};return ""},G.cash<1000]);
+ l.push(["🏷️ Rename "+x.n,"",()=>{cur={fn:nameView};return ""}]);l.push(["💸 Put your money into the company","You have "+nm(G.cash),()=>{cur={fn:fund};return ""},G.cash<1000]);
  l.push(["👩🏾‍💻 Hire staff · "+nm(t.sal)+" a day each","Team "+x.team+" · each one builds and grows faster",()=>{x.team++;return "You hired your number "+x.team+" staff. Salary comes from the company every morning."},x.team>=12]);
  if(x.team)l.push(["Let one staff go","Saves "+nm(t.sal)+" a day",()=>{x.team--;use({mo:-3});return "You let one staff go. E pain you."}]);
  const cd=(x.pd||0)>day(),R=round(x);l.push(["🤝 Pitch investors (2h)",!R?"No more funding rounds: you are the market leader. Grow sales, or list on the stock exchange from your office.":cd?"Investors want to see progress. Try again on Day "+x.pd:R.n+" round · needs Product "+R.p+" and "+n0(R.u)+" "+t.users+" · you give 20% of the company",()=>pitch(),!R||cd||x.prod<R.p||x.users<R.u]);
@@ -70,7 +70,17 @@ function morning(){const x=s();if(!x||x.day===day())return "";const t=T[x.k];x.d
  const r=daily(x),c=cost(x);x.bank+=r-c;x.hist=(x.hist||[]).concat([val(x)]).slice(-12);if(x.ipo)x.ipo.px=Math.max(1,Math.round(x.ipo.px*(val(x)/(x.ipo.v||val(x)))*(.94+Math.random()*.12)*100)/100),x.ipo.v=val(x);
  if(x.bank<0){x.neg++;if(x.neg>=3){G.su=null;G.mo=cl(G.mo-15);return " 💔 "+x.n+" ran out of money and shut down."}m.push("⚠️ "+x.n+" is broke ("+x.neg+"/3). Put money in.")}else x.neg=0;
  return " 🚀 "+x.n+": +"+nm(r)+" earned, −"+nm(c)+" salaries."+(m.length?" "+m.join(" "):"")}
-function goal(){const x=s();if(!x)return null;const t=T[x.k];if(x.neg)return "🚀 "+x.n+" is broke: put money in at the Tech Hub";if(x.prod<30)return "🚀 Tech Hub Founders' desk: "+t.build.toLowerCase()+" ("+x.prod+"/30)";if(x.users<300)return "🚀 Get "+t.users+" for "+x.n+" ("+n0(x.users)+"/300)";if(!x.off)return "🏢 Rent an office for "+x.n+" (Founders' desk)";if(x.stage<3)return "🚀 Pitch investors for "+x.n;return null}
+/* Dec 25 (owner): you name your own company, and the game tells you where your office is */
+function esc(v){return String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c])}
+function area0(){const P=MKTS.PLACES[G.rg]||{};return((P.areas||[])[0]||["town"])[0]}
+function where(){const x=s();if(!x)return "";if(!x.off)return "You work from home and the Tech Hub 🚀 Founders' desk for now (rent an office there when you are ready).";
+ return "Your office: "+OFF[x.off.t].n+" in "+area0()+" (🗺️ Map → "+x.n+" HQ)."+(x.k==="film"?" Shoots happen at Naija Lights Film Studios (🗺️ Map).":"")}
+function nameView(){const x=s();if(!x)return{t:"",o:[]};return{t:"🏷️ Name your company",raw:1,d:"What is your "+T[x.k].n.toLowerCase()+" called? This name goes on your office, your sign and the map.<br><input id='cnm' maxlength='28' value=\""+esc(x.named?x.n:"")+"\" placeholder='e.g. "+esc(x.n)+"' style='width:100%;margin-top:8px;padding:10px;border-radius:10px;border:2px solid #008751;font-size:16px'><br><small>"+where()+"</small>",
+ o:[["✅ Save the name","",()=>{const el=document.getElementById("cnm"),v=(el&&el.value||"").trim().replace(/\s+/g," ");if(v.length<2)return "Type a name of at least 2 letters.";x.n=v;x.named=1;if(INT.hq)delete INT.hq;if(typeof save==="function")save();return "🏷️ Your company is now called "+v+". "+where()}],
+  ["Keep “"+x.n+"”","",()=>{x.named=1;return "OK, "+x.n+" it is. "+where()}]]}}
+/* ask once for a name (new companies and old saves), when nothing else is open */
+setInterval(()=>{try{const x=s();if(x&&(MODE==="hq"||(MODE==="lmk"&&/Film Studios/.test(G.lmAt||""))))x.vd=day();if(x&&!x.named&&!G.sel&&!cur&&!(typeof ACTV!=="undefined"&&ACTV)&&!(typeof Q!=="undefined"&&Q.length)){cur={fn:nameView};G.pm="";draw()}}catch(e){}},2500);
+function goal(){const x=s();if(!x)return null;const t=T[x.k];if(x.neg)return "🚀 "+x.n+" is broke: put money in at the Tech Hub";if(x.prod<30)return "🚀 Tech Hub Founders' desk: "+t.build.toLowerCase()+" ("+x.prod+"/30)";if(x.users<300)return "🚀 Get "+t.users+" for "+x.n+" ("+n0(x.users)+"/300)";if(!x.off)return "🏢 Rent an office for "+x.n+" (Founders' desk)";if(x.vd!==day())return x.k==="film"?"🎬 Go to Naija Lights Film Studios: shoot for "+x.n:"🏢 Go to your office: "+x.n+" HQ (🗺️ Map)";if(x.stage<3)return "🚀 Pitch investors for "+x.n;return null}
 function status(){const x=s();return x?"Founder of "+x.n:""}
 
 /* ---------- acting ---------- */
@@ -83,8 +93,8 @@ function actOpts(){const a=A(),l=[],today=a.ad===day();
  return l}
 
 /* ---------- the company office ---------- */
-const OFF={1:{n:"Startup suite",r:80000,cap:6,d:"Small office in a tech building · up to 6 desks"},2:{n:"Full floor, business district",r:250000,cap:12,d:"Big office, glass board room · up to 12 desks · clients pay 25% more"}};
-function offView(){const x=s(),l=[1,2].map(k=>{const o=OFF[k],dep=o.r*3;return["🏢 "+o.n+" · "+nm(o.r)+" a day",o.d+" · 3 days' deposit "+nm(dep)+" from the company",()=>{if(x.bank<dep)return "The company needs "+nm(dep)+" for the deposit.";x.bank-=dep;x.off={t:k,since:day()};G.rep=cl(G.rep+(k===2?6:3));if(typeof save==="function")save();cur={fn:view};return "🔑 You got the keys to your "+o.n.toLowerCase()+"! It's on your city map now."},x.bank<dep]});
+const OFF={0:{n:"Small office",r:15000,cap:3,d:"Two rooms in a shared building · up to 3 desks"},1:{n:"Startup suite",r:80000,cap:6,d:"Small office in a tech building · up to 6 desks"},2:{n:"Full floor, business district",r:250000,cap:12,d:"Big office, glass board room · up to 12 desks · clients pay 25% more"}};
+function offView(){const x=s(),l=[0,1,2].map(k=>{const o=OFF[k],dep=o.r*3;return["🏢 "+o.n+" · "+nm(o.r)+" a day",o.d+" · 3 days' deposit "+nm(dep)+" from the company",()=>{if(x.bank<dep)return "The company needs "+nm(dep)+" for the deposit.";x.bank-=dep;x.off={t:k,since:day()};G.rep=cl(G.rep+(k===2?6:3));if(typeof save==="function")save();cur={fn:view};return "🔑 You got the keys to your "+o.n.toLowerCase()+"! It's on your city map now."},x.bank<dep]});
  l.push(["⬅ Back","",()=>{cur={fn:view};return ""}]);return{t:"🏢 Rent an office",d:"A real office: reception, desks for your team, a customer service corner, a meeting room for clients and a board room. Rent is paid from company money every morning.",o:l}}
 const HQ=(function(){
 function pos(){const P=MKTS.PLACES[G.rg],A=P.areas||[["",0,0]],a=A[0];return[a[1]-4,a[2]-4]}
@@ -155,4 +165,4 @@ function build(){const x=s(),o=OFF[x.off.t],big=x.off.t===2,W=big?20:16,D=big?13
  [[-W/2+.5,D/2-.6],[W/2-.5,-D/2+.6]].forEach(([px,pz])=>{I.c(.25,.45,0xe0e0e0,px,.22,pz,1);const p=new THREE.Mesh(new THREE.SphereGeometry(.42,10,8),M(0x2e7d32));p.position.set(px,.85,pz);sc.add(p)});
  return I}
 return{trip,leave,build,pos,key}})();
-return{T,view,start,seed,morning,goal,status,actOpts,val,HQ,OFF}})();
+return{T,view,start,seed,morning,goal,status,actOpts,val,HQ,OFF,nameView,where}})();

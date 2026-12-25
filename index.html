@@ -146,7 +146,7 @@ const NH_T=NH_TIER();
 </script>
 <script type="text/plain" id="main">
 const W=360,H=480,cv=document.getElementById("c"),selEl=document.getElementById("sel"),pn=document.getElementById("pn"),KEY="naija-hustle-v2";
-const B=[{k:"home",n:"🏠 Home",x:4,y:40,c:"#e07a5f",in:1},{k:"campus",n:"🎓 Campus",x:76,y:40,c:"#8e5572",in:1},{k:"tech",n:"💻 Tech Hub",x:148,y:40,c:"#3d5a80",in:1},{k:"hall",n:"🏛️ Town Hall",x:220,y:40,c:"#2a9d8f",in:1},{k:"club",n:"🎶 Club",x:292,y:40,c:"#5b2a86",in:1},
+const B=[{k:"home",n:"🏠 Home",x:4,y:40,c:"#e07a5f",in:1},{k:"campus",n:"🖥️ CBT Centre",x:76,y:40,c:"#8e5572",in:1},{k:"tech",n:"💻 Tech Hub",x:148,y:40,c:"#3d5a80",in:1},{k:"hall",n:"🏛️ Town Hall",x:220,y:40,c:"#2a9d8f",in:1},{k:"club",n:"🎶 Club",x:292,y:40,c:"#5b2a86",in:1},
 {k:"office",n:"💼 Office",x:2,y:330,c:"#6c757d",in:1},{k:"market",n:"🧺 Market",x:61.6,y:330,c:"#f4a261"},{k:"super",n:"🛒 Supermarket",x:121.2,y:330,c:"#2e8b57",in:1},{k:"resto",n:"🍽️ Balkan Grill",x:180.8,y:330,c:"#c0392b",in:1},{k:"gym",n:"🏋️ Gym",x:240.4,y:330,c:"#577590",in:1},{k:"bank",n:"🏦 Bank",x:300,y:330,c:"#1f6f5c",in:1}];
 B.forEach(b=>{b.w=b.y<200?64:56;b.h=90;b.dx=b.x+b.w/2;b.dy=b.y<200?144:316});
 const COURSES={med:{n:"Medicine",d:"MBBS",y:6,j:260,f:120000},law:{n:"Law",d:"LLB",y:5,j:240,f:100000},cs:{n:"Computer Science",d:"BSc",y:4,j:220,f:80000},acc:{n:"Accounting",d:"BSc",y:4,j:200,f:70000},mc:{n:"Mass Communication",d:"BSc",y:4,j:190,f:70000},bf:{n:"Banking & Finance",d:"BSc",y:4,j:195,f:70000},eng:{n:"Civil Engineering",d:"BEng",y:5,j:230,f:90000},mech:{n:"Mechanical Engineering",d:"BEng",y:5,j:230,f:90000},cheme:{n:"Chemical Engineering",d:"BEng",y:5,j:230,f:90000},ceng:{n:"Computer Engineering",d:"BEng",y:5,j:230,f:90000},pharm:{n:"Pharmacy",d:"BPharm",y:5,j:250,f:110000},econ:{n:"Economics",d:"BSc",y:4,j:200,f:70000},edu:{n:"Education",d:"BEd",y:4,j:180,f:55000},nurs:{n:"Nursing",d:"BNSc",y:5,j:230,f:90000},poly:{n:"Business Admin (Poly)",d:"HND",y:4,j:160,f:40000}};
@@ -158,7 +158,7 @@ const JOBS={sales:{n:"Sales rep",p:8000,rq:"Anybody fit apply",ok:()=>1},teach:{
  waiter:{n:"Waiter",p:7000,rq:"Anybody fit apply",at:"resto",ok:()=>1},cook:{n:"Kitchen cook",p:9000,rq:"Mood 40+ (the kitchen is hot!)",at:"resto",ok:()=>G.mo>=40},
  gymclean:{n:"Gym attendant",p:5000,rq:"Anybody fit apply",at:"gym",ok:()=>1},trainer:{n:"Fitness trainer",p:12000,rq:"Fitness 60+",at:"gym",ok:()=>G.fit>=60},
  bouncer:{n:"Club bouncer",p:9000,rq:"18+ · Fitness 50+ · evening shifts",at:"club",night:1,ok:()=>G.fit>=50&&age()>=18},dj:{n:"Club DJ",p:15000,rq:"18+ · Rep 40+ or 1,000 fans · evening shifts",at:"club",night:1,ok:()=>age()>=18&&(G.rep>=40||G.fans>=1000)},
- labasst:{n:"Lab assistant",p:8000,rq:"University student",at:"campus",ok:()=>!!G.crs},loader:{n:"Market loader",p:5000,rq:"Fitness 20+",at:"market",ok:()=>G.fit>=20}};
+ labasst:{n:"Lab assistant",p:8000,rq:"University student",at:"univ",ok:()=>!!G.crs},loader:{n:"Market loader",p:5000,rq:"Fitness 20+",at:"market",ok:()=>G.fit>=20}};
 const RANKS=["Junior","","Senior","Manager","Director"];
 const TRADES=[["fashion design","Oga Chidi"],["auto mechanic","Oga Emeka"],["phone repairs","Oga Musa"],["hairdressing","Madam Bisi"]];
 const TIERS=[{n:"Councillor",c:50000,r:20,a:21,ch:110,al:8000},{n:"LG Chairman",c:500000,r:50,a:25,ch:130,al:50000},{n:"Governor",c:5000000,r:75,a:35,ch:150,al:300000}];
@@ -455,7 +455,12 @@ function homeWard(){const l=G.look;return{t:"👕 Wardrobe and mirror",d:"Change
 function examResult(ok){const C=COURSES[G.crs],p=Math.min(.95,.1+G.sm/200+ok*.11+(G.mo>50?.05:0)+(G.ho?.1:0)-(G.st>75?.08:0)-(typeof RX!=="undefined"?RX.examMinus():0));G.ho=0;
  if(Math.random()<p){G.lvl++;G.lp=0;G.paid=0;G.sm=cl(G.sm+3);if(G.lvl>C.y){G.deg=C.d;ms("grad");G.fam=cl(G.fam+20);return "You scored "+ok+"/5. 🎓 You graduated with your "+C.d+" in "+C.n+"! Mama danced from the gate. Next: NYSC camp at the Admissions desk."}return "You scored "+ok+"/5 and PASSED! Welcome to Level "+G.lvl+"00. Pay your fees at the Admissions desk."}
  G.lp=1;use({mo:-10});return "You scored "+ok+"/5. Carry-over! Attend more lectures, then rewrite the exam."}
-function campDesk(){const h=hr(),C=G.crs&&COURSES[G.crs],l=[];let d="Wooden desk, plastic chair and a ceiling fan that works sometimes.";
+/* Dec 25: the street building is now the JAMB CBT & Tutorial Centre. University life (lectures, exams, fees) is only
+   at your university's own campus (uni.js grounds → your faculty → this classroom). */
+function atCBT(){return MODE==="campus"&&!(typeof UNI!=="undefined"&&UNI.fromGr&&UNI.fromGr())}
+function toUni(){const u=(CAREERS.UNIS[G.rg]||[]).find(u=>u.s===G.uni),pin=(MKTS.PLACES[G.rg]||{p:[]}).p.find(p=>p[1]==="uni"&&UNI.mine(p[0]));
+ return{t:"🎓 Your lectures are on campus",d:"This is the CBT & Tutorial Centre. Your classes, exams and school fees are at "+(u?u.n:"your university")+": walk to your faculty on the campus grounds.",o:pin?[["🚐 Go to campus","Campus shuttle "+money(200)+" for the day, or another ride",()=>{cur=null;draw();UNI.trip(pin[0],pin[2],pin[3]);return null}]]:[]}}
+function campDesk(){if(atCBT()&&G.crs&&!G.deg)return toUni();const h=hr(),C=G.crs&&COURSES[G.crs],l=[];let d="Wooden desk, plastic chair and a ceiling fan that works sometimes.";
  if(C&&!G.deg){if(!G.paid)d="Pay your Level "+G.lvl+"00 fees at the Admissions desk before lectures.";else if(G.strike>0)d="ASUU strike: no lecturer in class. "+G.strike+" more day"+(G.strike>1?"s":"")+".";
   else if(G.lp<3)l.push(["Attend a lecture (4h)","The lecturer asks 3 questions · Lectures "+G.lp+"/3",()=>{if(h<8||h>=16)return "Lectures run from 8am to 4pm.";const e=chk({me:18});if(e)return e;use({t:4,e:-18,f:-10,mo:-3});JAMB.courseQuiz("📝 "+C.n+" lecture",3,ok=>{G.lp++;G.sm=cl(G.sm+2+ok);return "Lecture over. You answered "+ok+"/3 correctly. Smarts +"+(2+ok)+". ("+G.lp+"/3 lectures)"+(G.lp>=3?" You're ready for exams!":"")},lvDiff(G.lvl));return null}]);
   else l.push(["Write Level "+G.lvl+"00 exams (3h)","5 questions · Pass chance grows with your score and Smarts",()=>{if(h<8||h>=16)return "Exams hold from 8am to 4pm.";const e=chk({me:15});if(e)return e;use({t:3,e:-15,mo:-5});JAMB.courseQuiz("📝 "+C.n+" · Level "+G.lvl+"00 exams",5,examResult,lvDiff(G.lvl)+(G.lvl>2?0:0));return null}]);
@@ -466,13 +471,13 @@ function campDesk(){const h=hr(),C=G.crs&&COURSES[G.crs],l=[];let d="Wooden desk
  }
  l.push(["📖 Study at your desk (2h)","Open your notebook and study · Smarts +4",()=>startActivity("study_class")]);
  return{t:"✏️ Your desk",d,o:l}}
-function campLect(){const h=hr(),l=[];
+function campLect(){if(atCBT()&&G.crs&&!G.deg&&G.nysc!==1)return toUni();const h=hr(),l=[];
  if(G.nysc===1)l.push(["Teach the class for your PPA (5h)","Allawee "+money(15000)+" · "+G.np+"/4 done",()=>{if(h<8||h>=13)return "Resume at your PPA between 8am and 1pm.";return go({t:5,c:15000,e:-25,f:-15,me:25,rep:2},"",()=>{G.np++;if(G.np>=4){G.nysc=2;ms("nysc");return "Passing-out parade! NYSC done, certificate in hand. 🇳🇬 Now apply for jobs at the Office."}return rnd(["You taught JSS2 Maths. The principal says, “Corper, well done!”","The students called you “Uncle/Aunty Corper”. Cute.","You marked 60 scripts. Your hand dey pain you."])+" ("+G.np+"/4)"})}]);
  if(G.crs&&!G.deg){l.push(["Buy the lecturer's handout ("+money(2000)+")",G.ho?"You already have it":"Helps you in the next exam",()=>go({c:-2000},"“Read it well. Everything wey I go set dey inside.”",()=>{G.ho=1}),!!G.ho]);
   l.push(["Ask questions after class (1h)","Smarts +3",()=>go({t:1,sm:3,me:5,e:-4},"The lecturer explained it again slowly. Now e clear.")])}
  if(!l.length)l.push(["Greet the lecturer","",()=>"“Good afternoon sir!” He nodded and kept marking scripts."]);
  return{t:"👨🏾‍🏫 Lecturer",d:"Dr. Adewale, chalk in hand, glasses on his nose.",o:l}}
-function campAdmin(){const C=G.crs&&COURSES[G.crs],l=[];
+function campAdmin(){if(atCBT()&&G.crs&&!G.deg)return toUni();const C=G.crs&&COURSES[G.crs],l=[];
  if(C&&!G.deg){if(!G.paid){const fe=G.fee||C.f;l.push(["Pay school fees ("+money(fe)+")","Level "+G.lvl+"00 · 2 semesters × "+money(fe/2),()=>go({c:-fe},"Fees paid. The bursary queue was long but you survived. Lectures are open!",()=>{G.paid=1})]);
    l.push(["Beg Papa to pay the fees","Needs Family 40 · Family -10",()=>{G.fam=cl(G.fam-10);G.paid=1;return "Papa sighed and paid. “Make sure you read o. Money no dey grow for tree.”"},G.fam<40])}
   else l.push(["Fees are paid","Level "+G.lvl+"00",null,1]);
@@ -865,7 +870,7 @@ function streetSection(){const x0=SEC.x0,x1=SEC.x1,L=x1-x0,mx=(x0+x1)/2;
 
 const WALLC={bank:0xdfe7e2,home:0xe6d8bf,campus:0xc4683f,tech:0x4f8a8b,hall:0xd9b98c,club:0x5b3a5e,office:0x8a99a3,market:0xc9844f,super:0xe9dcc4,resto:0x4f8a8b,gym:0xd9b98c};
 B.forEach((b,bi)=>{const cx=X(b.x+b.w/2),cz=Z(b.y+b.h/2),s=b.dy<200?1:-1,fz=cz+4.5*s,bw=b.w/10-.4,wc=WALLC[b.k]||0xe6d8bf;
- if(b.k==='home'||b.k==='campus'){TGT=SECG;if(b.k==='home')lekkiHome(cx,cz,bw+.2,9);else lekkiCampus(cx,cz,bw+.2,9,'CAMPUS',b.c);TGT=null;lab(b.n,cx,10.4,cz);const dc=cyl(.9,.04,0xf6b800,X(b.dx),.12,Z(b.dy),1);dc.material.transparent=true;dc.material.opacity=.75;dc.castShadow=false;return}
+ if(b.k==='home'||b.k==='campus'){TGT=SECG;if(b.k==='home')lekkiHome(cx,cz,bw+.2,9);else lekkiCampus(cx,cz,bw+.2,9,'CBT CENTRE',b.c);TGT=null;lab(b.n,cx,10.4,cz);const dc=cyl(.9,.04,0xf6b800,X(b.dx),.12,Z(b.dy),1);dc.material.transparent=true;dc.material.opacity=.75;dc.castShadow=false;return}
  OCC.push(box(bw,5.4,9,wc,cx,2.7,cz));box(bw+.04,.9,9.04,shade(wc,.72),cx,.45,cz);box(bw+.14,.12,9.14,0xefe6d6,cx,2.75,cz);box(bw+.14,.5,9.14,shade(wc,1.06),cx,5.65,cz);box(bw-.2,.05,8.8,0x8a8276,cx,5.42,cz);
  const win=(x,y)=>{box(1.12,1.12,.08,0x2f6f73,x,y,fz+.02*s);box(.98,.98,.06,0x33414a,x,y,fz+.05*s);for(let i=1;i<4;i++)box(.03,.98,.04,0x1f2326,x-.49+i*.245,y,fz+.09*s)};
  [-1.9,1.9].forEach(o=>win(cx+o,1.75));[-1.9,0,1.9].forEach(o=>win(cx+o,4.1));

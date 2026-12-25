@@ -90,7 +90,8 @@ function bizUI(){const T=typeof SU!=="undefined"?SU.T:{};const sb=k=>btn("bz_su_
 /* a startup that is already running: launched product, some users, one staff, company money from your savings */
 function suGo(k){const a=ageNow(),v=savings("biz",a),T=SU.T[k];G.cash+=50000;SU.start(k);const x=G.su;
  SU.seed(x,2,rint(45,60),rint(300,700)+Math.max(0,a-22)*40,1,Math.max(150000,Math.round(v*.6/1000)*1000),1);bankIt(Math.round(v*.4/1000)*1000);
- G.startTip="You run "+x.n+", a "+T.n.toLowerCase()+" with "+x.users.toLocaleString("en-NG")+" "+T.users+". Work on it at the Tech Hub 🚀 Founders' desk (or My life → Career hub). Company money: "+nm(x.bank)+".";
+ x.off={t:0,since:day()};/* already launched = you already have a small office (owner, Dec 25) */
+ G.startTip="You run your "+T.n.toLowerCase()+" with "+x.users.toLocaleString("en-NG")+" "+T.users+". "+SU.where()+" Company money: "+nm(x.bank)+". You will name the company in a moment.";
  goals(()=>choosePath("startup"))}
 function actGo(){const a=ageNow(),r=rint(2,4);G.act={roles:r,role:null,ad:0};G.fans=Math.max(G.fans||0,600+r*300);G.rep=Math.max(G.rep||0,25);bankIt(Math.round(savings("biz",a)*.5/1000)*1000);
  G.startTip="You're an actor with "+r+" Nollywood roles behind you. Audition for new ones at the Tech Hub 🎬 Content corner.";

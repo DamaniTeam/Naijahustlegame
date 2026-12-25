@@ -64,7 +64,7 @@ function changeView(){const l=[];unis().forEach(u=>u.courses.forEach(k=>{const n
  if(!l.length)l.push(["Your score is not enough for any course yet","Read more and rewrite JAMB",null,true]);
  l.push(["← Back","",()=>{cur={fn:campAdmin};return ""}]);return{t:"🔁 Change university or course",d:"Choices your JAMB score ("+(G.jamb||0)+") qualifies for in "+rg().n+".",o:l}}
 /* ---------- jobs in every building ---------- */
-const BJ={bank:["cleaner","guard","intern"],super:["cashier","stocker"],resto:["waiter","cook"],gym:["gymclean","trainer"],club:["bouncer","dj"],campus:["labasst"],market:["loader"]};
+const BJ={bank:["cleaner","guard","intern"],super:["cashier","stocker"],resto:["waiter","cook"],gym:["gymclean","trainer"],club:["bouncer","dj"],univ:["labasst"],market:["loader"]};
 const BN={bank:"Bank",super:"Supermarket",resto:"Restaurant",gym:"Gym",club:"Club",campus:"Campus",market:"Market",office:"Office",tech:"Tech Hub"};
 function where(k){const J=JOBS[k];return J&&J.at?BN[J.at]:k==="remote"?"Tech Hub":"Office"}
 function shift(){const J=JOBS[G.job],h=hr(),pay=Math.round(J.p*(1+.3*G.rank)*wm());
@@ -100,7 +100,10 @@ function think(){const now=performance.now();if(typeof cur!=="undefined"&&cur&&c
  if(G.st>75&&say("st",["Too much stress. Make I rest or go gist with friends.","Too much stress. I should rest or hang out with friends."]))return;
  if(G.owe>0&&say("rent",["I still owe rent. Make I pay am for my desk before landlord vex.","I still owe rent. I should pay it at my desk before the landlord gets angry."]))return;
  /* readiness: a better job you now qualify for */
- if(!G.job){const q=better().filter(k=>!(G.qual||[]).includes(k));if(q.length){G.qual=(G.qual||[]).concat(q);const J=JOBS[q[0]];
+ /* business owners run their business: they are sent to their office, studio or shop, not to job adverts (owner, Dec 25) */
+ if(G.su&&typeof SU!=="undefined"){const x=G.su;if(x.vd!==day()&&h>=8&&h<17&&MODE!=="hq"&&say("biz",x.k==="film"?["Make I go Naija Lights Film Studios go shoot. Money dey for set.","I should go to Naija Lights Film Studios and shoot. The money is on set."]:x.off?["Make I go my office, "+x.n+" HQ. Business no dey run itself.","I should go to my office, "+x.n+" HQ. The business won't run itself."]:["Make I go Tech Hub Founders' desk work on "+x.n+".","I should work on "+x.n+" at the Tech Hub Founders' desk."],["🏢 "+SU.where(),"🏢 "+SU.where()],240000))return}
+ if(G.trade&&!G.su&&h>=8&&h<17&&MODE!=="market"&&say("biz",["Make I go open my shop for the Market. Customers dey wait.","I should open my shop at the Market. Customers are waiting."],null,240000))return;
+ if(!G.job&&!G.su&&!G.trade){const q=better().filter(k=>!(G.qual||[]).includes(k));if(q.length){G.qual=(G.qual||[]).concat(q);const J=JOBS[q[0]];
    say("ready",["I think say I don ready to apply for work!","I think I'm ready to apply for a job!"],["💼 You qualify for "+J.n+". Apply on your laptop at home, or at the "+where(q[0])+".","💼 You qualify for "+J.n+". Apply on your laptop at home, or at the "+where(q[0])+"."],1);return}}
  /* the job: time to go to work */
  if(G.job&&G.wd!==day()){const J=JOBS[G.job];if(!J.night&&h>=7&&h<11.5&&say("work",["Work time don reach. Make I go the "+where(G.job)+".","It's almost work time. I should head to the "+where(G.job)+"."]))return;
@@ -113,14 +116,14 @@ function think(){const now=performance.now();if(typeof cur!=="undefined"&&cur&&c
   const u=uniOf();if(G.jamb&&u&&G.want){const need=cut(u,G.want);if(G.jamb>=need&&say("adm",["My JAMB score reach! Make I go Admissions desk collect my admission.","My JAMB score is enough! Let me accept my admission at the Admissions desk."]))return;
    if(G.jamb<need&&say("low",["My JAMB no reach "+need+". Make I read more and write am again.","My JAMB score is below "+need+". I should study more and rewrite it."]))return}}
  if(!G.job&&!G.shop&&!G.trade){
-  if(p==="work"&&say("p",["Make I go find work: Bank, Supermarket, Balkan Grill or Club dey hire.","Let me find work: the Bank, Supermarket, Balkan Grill and Club are hiring."]))return;
+  if(p==="work"&&!G.su&&!G.trade&&say("p",["Make I go find work: Bank, Supermarket, Balkan Grill or Club dey hire.","Let me find work: the Bank, Supermarket, Balkan Grill and Club are hiring."]))return;
   if(p==="music"&&say("p",["Make I go Tech Hub studio record song. Fans no go come by themself.","I should record a song at the Tech Hub studio. Fans won't come by themselves."]))return;
   if(p==="brand"&&say("p",["Make I open my brand for the Career hub (My life). ₦25,000 go start am.","I should launch my brand at the Career hub (My life). ₦25,000 to start."]))return;
   if(p==="tech"&&G.code<35&&say("p",["Make I go Tech Hub learn code. Dollar no dey wait.","I should learn to code at the Tech Hub. Those dollars won't wait."]))return;
   if(p==="content"&&say("p",["Make I go Tech Hub shoot skit. Make my fans increase.","I should shoot a skit at the Tech Hub and grow my fans."]))return;
   if(p==="trade"&&say("p",["Make I go Market find Oga wey go teach me work.","I should go to the Market and find an Oga to learn a trade from."]))return;
   if(G.deg&&G.nysc>1&&say("grad",["I don finish school. Make I apply for work for my laptop or the Office.","I've graduated. Time to apply for jobs on my laptop or at the Office."]))return;
-  if(G.cash<3000&&say("broke",["My money dey finish. I need work or hustle sharp sharp.","My money is running out. I need a job or a hustle fast."]))return}}
+  if(G.cash<3000&&say("broke",G.su?["My pocket don dry. Make I pay myself small from the company.","I'm nearly broke. I should pay myself a little from the company."]:["My money dey finish. I need work or hustle sharp sharp.","My money is running out. I need a job or a hustle fast."]))return}}
 function tick(){uiTick();think()}
 /* goal-line text for the new paths */
 function goal(){const p=G.path;if(G.job||G.shop)return null;

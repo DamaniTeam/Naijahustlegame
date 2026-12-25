@@ -23,10 +23,13 @@ function better(){const cp=G.job&&JOBS[G.job]?JOBS[G.job].p:0;let best=null;
   if(ok&&J.p>cp&&(!best||J.p>JOBS[best].p))best=k});return best}
 function placeOf(k){const J=JOBS[k];return J.at||(k==="remote"?"tech":"office")}
 function tips(){const b=burn(),L=[];
- const j=better();
- if(j){const J=JOBS[j],at=placeOf(j),BN={bank:"Bank",super:"Supermarket",resto:"Restaurant",gym:"Gym",club:"Club",campus:"Campus",market:"Market",office:"Office",tech:"Tech Hub"};
+ /* owners: grow the business, not a job advert */
+ if(G.su&&typeof SU!=="undefined"){const x=G.su;L.push(["🏢",T(["Run "+x.n+": "+(x.k==="film"?"shoot for Naija Lights Film Studios, get contracts.":"go your office, close deals, do marketing.")+" You fit pay yourself small from the company.","Run "+x.n+": "+(x.k==="film"?"shoot at Naija Lights Film Studios and take contracts.":"go to your office, close deals and market.")+" You can pay yourself a little from company money."]),x.k==="film"?"studio":x.off?"hq":"tech"])}
+ else if(G.trade)L.push(["🏪",T(["Open your shop for Market: customers dey.","Open your shop at the Market: customers are waiting."]),"market"]);
+ const j=(G.su||G.trade)?null:better();
+ if(j){const J=JOBS[j],at=placeOf(j),BN={bank:"Bank",super:"Supermarket",resto:"Restaurant",gym:"Gym",club:"Club",campus:"CBT Centre",univ:"University",market:"Market",office:"Office",tech:"Tech Hub"};
   L.push(["💼",T(["Better work dey: "+J.n+" — "+nm(J.p)+" per shift. Apply for the "+BN[at]+".","Get a better job: "+J.n+" pays "+nm(J.p)+" a shift. Apply at the "+BN[at]+"."]),at])}
- else if(!G.job)L.push(["💼",T(["Find work quick. Even Market loader na money.","Find any job for now. Even a market loader shift pays."]),"market"]);
+ else if(!G.job&&!G.su&&!G.trade)L.push(["💼",T(["Find work quick. Even Market loader na money.","Find any job for now. Even a market loader shift pays."]),"market"]);
  if(typeof BANK!=="undefined"){const k=G.bank||{};
   if(k.loan)L.push(["🏦",T(["You still get loan for bank. Pay am before e due, or penalty go dey add.","You still have a bank loan. Repay it before it's due or penalties pile up."]),"bank"]);
   else L.push(["🏦",T(["You fit collect small loan for Trust Bank if you sure say you fit pay back. 10% interest, 7 days.","Take a small loan at Trust Bank if you can risk it. 10% interest, due in 7 days."])+(k.acct?"":T([" (Open account first: ₦2,000.)"," (You need an account first: ₦2,000.)"])),"bank"])}
@@ -47,7 +50,7 @@ function show(force){const b=burn(),fu=funds(),days=fu/b.all;close();
  box.onclick=e=>{const g=e.target.closest("[data-g]");
   if(e.target.closest("[data-x]")){close();return}
   if(e.target.closest("[data-off]")){G.ntOff=1;close();if(typeof toast==="function")toast("Money tips off.");return}
-  if(g){close();const k=g.dataset.g;if(k==="home"&&MODE==="home"&&JUMIA.homes){cur={fn:JUMIA.homes};G.pm="";draw();return}if(typeof TRAVEL!=="undefined")TRAVEL.go(k)}};
+  if(g){close();const k=g.dataset.g;if(k==="home"&&MODE==="home"&&JUMIA.homes){cur={fn:JUMIA.homes};G.pm="";draw();return}if(k==="hq"){SU.HQ.trip();return}if(k==="studio"){const pin=(MKTS.PLACES[G.rg]||{p:[]}).p.find(p=>/Film Studios/.test(p[0]));if(pin&&typeof LMK!=="undefined"&&LMK.trip)LMK.trip({n:pin[0],k:pin[1],x:pin[2],z:pin[3],note:pin[4]});else if(typeof CMAP!=="undefined")CMAP.open();return}if(k==="univ"){const pin=(MKTS.PLACES[G.rg]||{p:[]}).p.find(p=>p[1]==="uni"&&UNI.mine(p[0]));if(pin)UNI.trip(pin[0],pin[2],pin[3]);return}if(typeof TRAVEL!=="undefined")TRAVEL.go(k)}};
  document.body.appendChild(box)}
 function check(){if(busy()||G.ntOff)return;const d=day();if(G.ntD===d)return;const h=(G.t%1440)/60;if(h<7||h>21)return;
  const b=burn();if(!(G.owe>0||funds()<b.all*3))return;G.ntD=d;show()}

@@ -5,7 +5,7 @@
 const TRAVEL=(function(){
 /* [street building, icon, name, note] */
 const SPOTS=[["tech","💻","Tech Hub","walk in: desks, studio, japa desk"],["bank","🏦","Bank","Trust Bank · 8am–4pm"],["super","🛒","Supermarket",""],["resto","🍽️","Balkan Grill","restaurant"],
- ["gym","🏋️","Gym",""],["club","🎶","Club","opens 6pm"],["campus","🎓","Campus",""],["market","🧺","Market","street market"],["office","💼","Office",""],["hall","🏛️","Town Hall",""],["salon","💇🏾","Salon","keke ride"]];
+ ["gym","🏋️","Gym",""],["club","🎶","Club","opens 6pm"],["campus","🖥️","CBT Centre","JAMB lessons and exam"],["market","🧺","Market","street market"],["office","💼","Office",""],["hall","🏛️","Town Hall",""],["salon","💇🏾","Salon","keke ride"]];
 const bk=k=>B.find(b=>b.k===k);
 function closed(k){const h=hr();if(k==="bank"&&(h<8||h>=16))return "The bank is closed now (8am–4pm).";if(k==="club"&&age()<18)return "The club is 18 and above.";if(k==="club"&&!(h>=18||h<2))return "The club opens at 6pm.";return null}
 function km(k){if(MODE==="airport"&&typeof AIR!=="undefined")return AIR.roadKm();if(typeof PLC!=="undefined"&&PLC.has(MODE))return PLC.backKm();const b=bk(k),s=MODE==="out"?{dx:P.x,dy:P.y}:(bk(MODE)||{dx:P.x,dy:P.y});
