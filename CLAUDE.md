@@ -298,6 +298,10 @@ Open `index.html` in a browser, or run any static file server in this folder.
   are dropped from the plan). Competitor Lagos Life/Vatar was reviewed: its complaints are money too easy, money
   exploits via player transfers, lag/outages, empty world at quiet hours, shallow/repetitive, materialism/begging,
   stranger-chat safety. Our edge: NPC-filled cities, deeper simulation, tight economy — keep money hard-earned.
+- Ride menu look (Dec 26, owner: keep us distinct from Lagos Life/Vatar's white sheet with prices on the right):
+  AIR.rideRow draws a green-and-white "motor park ticket" (.tk/.tki/.tkn/.tkp, CSS #tkcss in airport.js; styled via
+  #pn button.a:has(.tk)): emoji badge, ride name + "Arrive about 5:00pm", tilted dashed fare stamp (free = gold),
+  side notches, dashed tear line above the time/notes. Note: class .rt was already taken (receipt total).
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.

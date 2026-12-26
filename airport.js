@@ -51,7 +51,20 @@ function rides(k){const jam=G.rg==="lagos"?1.5:G.rg==="kano"||G.rg==="ibadan"?1:
 function clockM(m){m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mi=Math.round(m%60);return(h%12||12)+":"+String(mi).padStart(2,"0")+(h<12?"am":"pm")}
 function openAt(o,m){const h=(((m%1440)+1440)%1440)/60;if(o[0]===0&&o[1]>=24)return true;return o[1]>24?(h>=o[0]||h<o[1]-24):(h>=o[0]&&h<o[1])}
 function late(row,r,o){if(!o||row[3]&&r.ok===false)return row;const a=G.t+r.m;if(!openAt(o,a)){row[3]=true;row[1]="You'd get there at "+clockM(a)+" · closed then (open "+clockM(o[0]*60)+"–"+clockM(o[1]*60)+")"}return row}
-function rideRow(r,go,loc){return[r.i+" "+r.n+" · "+(r.p?nm(r.p):"free"),r.ok===false?r.why:"About "+r.m+" min"+(r.fuel?" · fuel":"")+(r.rush?" · rush-hour fare":"")+(r.id==="brt"?" · fixed government fare, wait at the terminal":"")+(r.id==="cab"&&G.rg==="lagos"&&!loc?" · "+((typeof MKTS!=="undefined"&&MKTS.cur().jam)||"traffic"):""),()=>{if(r.id==="car")G.dirt=Math.min(100,(G.dirt||0)+12);return go(r)},r.ok===false||(r.p>G.cash)]}
+/* Dec 26 (owner): our own ride look — a green-and-white "motor park ticket" (not the competitor's white sheet with
+   prices on the right): emoji badge, ride name with the ARRIVAL time, a tilted fare stamp, dashed tear line.
+   CSS keys on .tk inside the button (:has), so other menus keep the normal look. */
+(function(){if(document.getElementById("tkcss"))return;const st=document.createElement("style");st.id="tkcss";st.textContent=
+ "#pn button.a:has(.tk){position:relative;background:#fbfff9;color:#0d3b22;border:2px solid #008751;border-radius:12px;padding:8px 12px 8px 14px;box-shadow:0 2px 0 #00602f}"+
+ "#pn button.a:has(.tk)::before,#pn button.a:has(.tk)::after{content:'';position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--bg,#2a2140);border:2px solid #008751}"+
+ "#pn button.a:has(.tk)::before{left:-8px}#pn button.a:has(.tk)::after{right:-8px}"+
+ "#pn button.a:has(.tk) small{color:#3c6b51;border-top:1.5px dashed #9fd0b3;margin-top:6px;padding-top:5px}"+
+ "#pn button.a:has(.tk):disabled{opacity:.55;filter:grayscale(.8);box-shadow:none}"+
+ ".tk{display:flex;align-items:center;gap:10px}.tki{font-style:normal;font-size:24px;width:40px;height:40px;display:grid;place-items:center;background:#e3f4ea;border-radius:50%;flex:none}"+
+ ".tkn{flex:1;font-weight:700;font-size:16px;line-height:1.15}.tkn em{display:block;font-style:normal;font-weight:500;font-size:12.5px;color:#2f7a52}"+
+ ".tkp{flex:none;transform:rotate(-5deg);border:2px dashed #008751;color:#008751;border-radius:8px;padding:2px 8px;font-weight:800;font-size:15px;background:#fff}"+
+ ".tkp.fr{border-color:#c79a00;color:#8a6a00}";document.head.appendChild(st)})();
+function rideRow(r,go,loc){const ar=r.ok===false?"":"Arrive about "+clockM(G.t+r.m);return['<span class="tk"><i class="tki">'+r.i+'</i><span class="tkn">'+r.n+(ar?"<em>"+ar+"</em>":"")+'</span><b class="tkp'+(r.p?"":" fr")+'">'+(r.p?nm(r.p):"free")+"</b></span>",r.ok===false?r.why:"About "+r.m+" min"+(r.fuel?" · fuel":"")+(r.rush?" · rush-hour fare":"")+(r.id==="brt"?" · fixed government fare, wait at the terminal":"")+(r.id==="cab"&&G.rg==="lagos"&&!loc?" · "+((typeof MKTS!=="undefined"&&MKTS.cur().jam)||"traffic"):""),()=>{if(r.id==="car")G.dirt=Math.min(100,(G.dirt||0)+12);return go(r)},r.ok===false||(r.p>G.cash)]}
 
 /* ---------- getting to the airport (called from the city map, the Tech Hub, anywhere outside) ---------- */
 let busy=0;
