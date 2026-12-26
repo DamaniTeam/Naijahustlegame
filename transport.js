@@ -246,7 +246,7 @@ const okIt=it=>it[0]!=="o"||OUTF[fem()?"f":"m"].includes(it[1]);
 function say(txt,sec){if(!S||!S.r)return;if(window.bubFor)bubFor(S.r,txt,sec||3);else bubble(S.r,txt)}
 function me(txt){if(window.bubFor)bubFor(pl,txt,2);else bubble(pl,txt)}
 function face(){if(!S||!S.r)return;const r=S.r;r.g.rotation.y=Math.atan2(PI.x-r.g.position.x,PI.z-r.g.position.z);pl.tang=Math.atan2(r.g.position.x-PI.x,r.g.position.z-PI.z)}
-function open(st){S=st;if(!st.asks)st.asks=st.type.items.map(it=>r50(it[2]*rn(1.15,1.4)));face();bubClear();say(TT2(st.type.hi),3.2);return view()}
+function open(st){S=st;if(!G.siy){G.siy=1;setTimeout(()=>toast(TT2(["👀 Shine your eye: never pay the first price, and hold your phone well.","👀 Shine your eye: never pay the first price, and keep your phone safe."])),1500)}if(!st.asks)st.asks=st.type.items.map(it=>r50(it[2]*rn(1.15,1.4)));face();bubClear();say(TT2(st.type.hi),3.2);return view()}
 function view(){const st=S,t=st.type;if(!st)return null;const list=t.items.map((it,j)=>[it,j]).filter(([it])=>okIt(it));
  const have=it=>it[0]==="x"?"":it[0]==="o"?(MAP.owned().includes(it[1])?" · ✔ you own it":""):((G.inv&&G.inv[it[1]])?" · you have "+G.inv[it[1]]:"");
  return{t:t.i+" "+st.name+" · "+t.n,d:(G.pm?"":"Prices are what the trader is asking. You can bargain.")+"<br><small>Cash: "+money(G.cash)+"</small>",
@@ -260,26 +260,36 @@ function ask(it,j){const st=S;D={it,j,ask:st.asks[j],min:r50(it[2]*rn(.85,.96)),
 function offerV(){const it=D.it;return{t:nameOf(it)+" · asking "+money(D.ask),d:(D.rounds>=3?"That's the trader's last price.":"Buy at this price, or bargain.")+"<br><small>Cash: "+money(G.cash)+"</small>",
  o:[["✅ Buy for "+money(D.ask),G.cash<D.ask?"Not enough cash":"",()=>deal(D.ask),G.cash<D.ask],
   ["🤝 Bargain",D.rounds>=3?"No more bargaining":"Make an offer",()=>{cur={fn:bargV};return null},D.rounds>=3],
+  ["🤝 \"I be your regular customer\"",(G.mkReg||{})[S.name]?"You've bought from "+S.name+" before":"Bluff: you've never bought here",()=>regular(),D.reg||D.rounds>=3],
+  ...(G.crs&&!G.deg?[["🎓 \"Abeg, I be student\"","Plead for a student price",()=>student(),D.stu||D.rounds>=3]]:[]),
   ["🚶 Walk away","Sometimes the trader calls you back with a better price",()=>walk(),D.rounds<1||D.walked],
   ["↩ Something else","",()=>{say(TT2(["Okay, wetin else you wan see?","Okay, what else would you like?"]));cur={fn:view};return null}]]}}
 function walk(){D.walked=1;me(TT2(["E too cost. I dey go.","That's too much. I'm going."]));cur=null;draw();
  setTimeout(()=>{if(!S||!D)return;if(Math.random()<.6&&D.ask>D.min){D.ask=D.min;say(TT2(["Customer! Come back! Oya bring "+money(D.ask)+", final!","Customer, come back! "+money(D.ask)+", final price!"]),3);cur={fn:offerV}}
   else{say(TT2(["Okay o, go well. Na the price be that.","Okay, go well. That's the price."]),2.5);D=null;cur={fn:view}}draw()},1300);return null}
-function bargV(){const a=D.ask,sug=[r50(a*.55),r50(a*.7),r50(a*.85)].filter((v,i,l)=>v<a&&l.indexOf(v)===i);
- return{t:"🤝 Your offer (asking "+money(a)+")",d:"Pick an offer. Too low and the trader may get vexed.",o:sug.map(v=>["Offer "+money(v),"",()=>propose(v)]).concat([["↩ Back","",()=>{cur={fn:offerV};return null}]])}}
+function bargV(){const a=D.ask,sug=[r50(a*.35),r50(a*.55),r50(a*.7),r50(a*.85)].filter((v,i,l)=>v<a&&l.indexOf(v)===i);
+ return{t:"🤝 Your offer (asking "+money(a)+")",d:"Pick an offer. Too low and the trader may get vexed.",o:sug.map((v,i)=>[(i===0&&sug.length>3?"😏 Cheeky offer ":"Offer ")+money(v),i===0&&sug.length>3?"Locals open low. Risky: the trader may get vexed":"",()=>propose(v)]).concat([["↩ Back","",()=>{cur={fn:offerV};return null}]])}}
 function propose(v){const a=D.ask,it=D.it;D.rounds++;me(v<a*.6?TT2(["Abeg, "+money(v)+".","Please, "+money(v)+"."]):TT2(["I go pay "+money(v)+".","I'll pay "+money(v)+"."]));cur=null;draw();
  setTimeout(()=>{if(!S||!D)return;
   if(v>=D.min){say(TT2([["Oya bring "+money(v)+". You sabi price!","Fine, "+money(v)+". You know your prices!"],["Hmm… because of your fine face, "+money(v)+".","Hmm… for you, "+money(v)+"."]][Math.floor(Math.random()*2)]));G.pm=deal(v)||"";draw();return}
-  if(v<a*.45){say(TT2(["Ah! "+money(v)+"? Customer, you wan kill me? Add money!","What, "+money(v)+"? Are you trying to ruin me? Add more!"]),3)}
+  if(v<a*.45){say(TT2([["Ah! "+money(v)+"? Customer, you wan kill me? Add money!","What, "+money(v)+"? Are you trying to ruin me? Add more!"],["You wan cut my neck? "+money(v)+"?!","Do you want to cut my neck? "+money(v)+"?!"],["Ah! You wan send me back to my village?","Ah! Do you want to send me back to my village?"]][Math.floor(Math.random()*3)]),3)}
   const c=Math.max(D.min,r50(v<a*.6?a*.9:(a+v)/2));D.ask=c>=a?Math.max(D.min,r50(a-100)):c;
   if(v>=a*.45)say(D.rounds>=3?TT2(["Na "+money(D.ask)+" be last price o.","My last price is "+money(D.ask)+"."]):TT2(["Add small. Make am "+money(D.ask)+".","Add a little. Make it "+money(D.ask)+"."]));
   cur={fn:offerV};draw()},1200);return null}
+/* Lagos city pass, stage 2 (Dec 26): moves real buyers use (pulse.ng bargaining guide) */
+function regular(){D.reg=1;const n=(G.mkReg||{})[S.name]||0;me(TT2(["Aunty, I be your regular customer! You know me nah!","Aunty, I always buy from you! You know me!"]));cur=null;draw();
+ setTimeout(()=>{if(!S||!D)return;if(n>0||Math.random()<.3){D.min=r50(D.min*.95);D.ask=Math.max(D.min,r50(D.ask*.9));say(TT2(["Ah, my customer! For you, "+money(D.ask)+".","Ah, my customer! For you, "+money(D.ask)+"."]),2.5)}
+  else say(TT2(["Me? I no know you o! Price still be "+money(D.ask)+".","Me? I don't know you! The price is still "+money(D.ask)+"."]),2.5);cur={fn:offerV};draw()},1100);return null}
+function student(){D.stu=1;me(TT2(["Abeg, I be student. Help me small!","Please, I'm just a student. Help me a little!"]));cur=null;draw();
+ setTimeout(()=>{if(!S||!D)return;if(Math.random()<.5){D.min=r50(D.min*.95);D.ask=Math.max(D.min,r50(D.ask*.92));say(TT2(["Ehen, student. Oya "+money(D.ask)+", read your book well!","Ah, a student. Okay, "+money(D.ask)+". Study hard!"]),2.5)}
+  else say(TT2(["Everybody na student today! "+money(D.ask)+".","Everyone's a student today! "+money(D.ask)+"."]),2.5);cur={fn:offerV};draw()},1100);return null}
 function deal(p){const it=D.it,st=S;if(G.cash<p){toast("Not enough cash.");return null}G.cash-=p;let msg;
  if(it[0]==="o"){const own=MAP.owned();if(!own.includes(it[1]))own.push(it[1]);MAP.wear(it[1]);G.mo=cl(G.mo+5);msg="🛍️ Bought "+OUT[it[1]].n+" for "+money(p)+" and put it on. Mood +5."}
  else if(it[0]==="x"){msg=it[1].cb(p)||("Bought "+it[1].n+" for "+money(p)+".")}
- else{const wh=typeof SB!=="undefined"?SB.add(it[1],1):(G.inv[it[1]]=(G.inv[it[1]]||0)+1,"home");msg="🧺 Bought "+nameOf(it)+" for "+money(p)+"."+(wh==="home"?" It's in your kitchen at home.":" It's with you: put it in the fridge when you get home.")}
+ else{const wh=typeof SB!=="undefined"?SB.add(it[1],1):(G.inv[it[1]]=(G.inv[it[1]]||0)+1,"home");msg="🧺 Bought "+nameOf(it)+" for "+money(p)+"."+(wh==="home"?" It's in your kitchen at home.":" It's with you: put it in the fridge when you get home.");
+  if(Math.random()<.3){if(typeof SB!=="undefined")SB.add(it[1],1);else G.inv[it[1]]=(G.inv[it[1]]||0)+1;msg+=" 🎁 The trader added jara: one more for free!";setTimeout(()=>say(TT2(["Take jara! Come back o.","Here's a little extra! Come back."]),2),700)}}
  const saved=st.asks[D.j]-p;if(saved>0)msg+=" You saved "+money(saved)+" by bargaining.";
- st.asks[D.j]=r50(it[2]*rn(1.15,1.35));D=null;use({t:.1});if(typeof hud==="function")hud();if(typeof save==="function")save();
+ G.mkReg=G.mkReg||{};G.mkReg[st.name]=(G.mkReg[st.name]||0)+1;st.asks[D.j]=r50(it[2]*rn(1.15,1.35));D=null;use({t:.1});if(typeof hud==="function")hud();if(typeof save==="function")save();
  setTimeout(()=>say(TT2([["Thank you o! Come back again!","Thank you! Please come again!"],["God bless you, customer!","God bless you, customer!"]][Math.floor(Math.random()*2)])),300);
  cur={fn:view};return msg}
 /* trader names per city (made-up, written from general knowledge) */

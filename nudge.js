@@ -42,8 +42,9 @@ let box=null;
 function close(){if(box){box.remove();box=null}}
 function show(force){const b=burn(),fu=funds(),days=fu/b.all;close();
  box=document.createElement("div");box.id="nudge";
- const head=G.owe>0?T(["Landlord dey wait: you owe "+nm(G.owe)+".","You owe "+nm(G.owe)+" in rent."]):
-  T(["Money dey finish! You get "+nm(fu)+", e fit last about "+Math.max(0,days).toFixed(1)+" day.","Your money is running out: "+nm(fu)+" lasts about "+Math.max(0,days).toFixed(1)+" days."]);
+ const sapa=G.rg==="lagos"&&!(G.owe>0)?T(["Sapa don land! ","Sapa (broke season) has landed! "]):"";
+ const head=sapa+(G.owe>0?T(["Landlord dey wait: you owe "+nm(G.owe)+".","You owe "+nm(G.owe)+" in rent."]):
+  T(["Money dey finish! You get "+nm(fu)+", e fit last about "+Math.max(0,days).toFixed(1)+" day.","Your money is running out: "+nm(fu)+" lasts about "+Math.max(0,days).toFixed(1)+" days."]));
  box.innerHTML='<div class="nh"><span>💬 '+T(["Money talk","Money check"])+'</span><button data-x>✕</button></div><p class="nd">'+head+' <small>'+T(["Every day you dey spend about ","You spend about "])+nm(b.all)+T([" (food, rent, transport)."," a day (food, rent, transport)."])+'</small></p>'+
   tips().map((t,i)=>'<div class="nr"><span>'+t[0]+'</span><p>'+t[1]+'</p><button data-g="'+t[2]+'">'+T(["Go","Go"])+' ›</button></div>').join("")+
   '<a data-off>'+T(["No show me these tips again","Don't show money tips"])+'</a>';

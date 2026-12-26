@@ -267,7 +267,11 @@ Open `index.html` in a browser, or run any static file server in this folder.
   (7–10am, 4–8pm) ×1.3 on keke/danfo/car (r.rush → "rush-hour fare"), new BRT row (k≥3 km, ₦45/km clamped
   ₦430–1,710, fixed fare, own lane, terminal wait). Food: campus mix puff-puff ₦600/5, akara ₦500/4, + shawarma
   ₦3,000 and bottled water ₦300; PH campus boli and fish ₦2,500; beach + shawarma ₦3,500, bottled water ₦400.
-  Next stages (need owner approval): 2 language/bargaining (35% offer, "regular customer", student plea, jara),
+  Stage 2 DONE (Dec 26, all six markets since MK is shared): cheeky 35% offer (vexed lines "You wan cut my neck?",
+  "send me back to my village"), "I be your regular customer" (G.mkReg[trader] purchases; works if bought before,
+  else 30% bluff), students "Abeg, I be student" (50%: −8% ask, −5% floor), jara 30% on food buys (+1 free),
+  first market visit tip "Shine your eye" (G.siy), Lagos greetings How far / Wetin dey / Omo (citylang greet),
+  nudge "Sapa don land!" in Lagos. Next stages (need owner approval):
   3 Bar Beach → Elegushi Beach + gate fee, Tarkwa Bay by boat, 4 go-slow hawkers, last-Saturday sanitation, owambe.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).

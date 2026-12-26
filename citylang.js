@@ -99,7 +99,10 @@ function extra(M,P,S){const rg=homeRg(),l=L("home")||(on()&&rg==="ph"?"ph":null)
 const HI={ha:"Sannu! ",ig:"Ndewo! ",yo:"Ẹ n lẹ́ o! "},BYE={ha:"Sai anjima! ",ig:"Ka ọ dị! ",yo:"Ó dàbọ̀! "};
 const FINE={ha:n=>"Lafiya lau. Sunana "+n+". "+(fem()?"Ke fa, ya kike?":"Kai fa, ya kake?"),ig:n=>"Ọ dị mma. Aha m bụ "+n+". Gị onwe gị kwanụ, kedu?",yo:n=>"Àlàáfíà ni. Orúkọ mi ni "+n+". Ìwọ ńkọ́, ṣé dáadáa ni?"};
 function greet(ex){const l=L("here");if(!ex)return ex;
- if(!l){if(on()&&G.rg==="ph"&&G.lang!=="en"&&ex.np&&Math.random()<.5)ex.np="How far, my padi! "+ex.np;return ex}
+ if(!l){if(on()&&G.rg==="ph"&&G.lang!=="en"&&ex.np&&Math.random()<.5)ex.np="How far, my padi! "+ex.np;
+  /* Lagos street greetings (Lagos city pass, stage 2) */
+  if(on()&&G.rg==="lagos"&&G.lang!=="en"){if(ex.np&&Math.random()<.5)ex.np=["How far! ","Wetin dey! ","Omo, see who come! "][Math.floor(Math.random()*3)]+ex.np;if(ex.pl&&Math.random()<.4)ex.pl="How far? "+ex.pl}
+  return ex}
  if(ex.pl)ex.pl=HI[l]+ex.pl;
  if(ex.np&&/My name (is|na) \{n\}/.test(ex.np))ex.np=G1(FINE[l]("{n}"),"I'm fine. My name is {n}. And you, how are you?");
  else if(ex.np)ex.np=HI[l]+ex.np;return ex}
