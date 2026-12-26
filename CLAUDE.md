@@ -260,6 +260,15 @@ Open `index.html` in a browser, or run any static file server in this folder.
   series, 3 offers a day, one at a time, su.ct) or an episode (₦300k, 6h): walk to the chair, "Places, everyone!",
   "ACTION!", the two set actors face each other and act (n.ov humanPose gestures) with spoken lines, "CUT! That's a
   wrap!". Camera looks over the director's shoulder at the set (cam + focus). Tested: contract ₦290k paid.
+- Lagos city pass (Dec 26; city sheet doc https://claude.ai/artifact/5fSaAEfSCv4ZTxqeuhUSpt, sourced). Stage 1 DONE
+  (words and prices): Lagos rents Ikorodu 2500→1200, Yaba 2500 (was 4500), Surulere 8000→5000 (Ikeja/Lekki/Ikoyi
+  kept: they match 2026 asking rents); Lagos move-in = 20 days' rent "agent, legal & caution fee" (jumia.js and
+  airport.js moveFee; other cities still 3 days). AIR.rides in Lagos: "Danfo" and "Ride app car" names, rush hour
+  (7–10am, 4–8pm) ×1.3 on keke/danfo/car (r.rush → "rush-hour fare"), new BRT row (k≥3 km, ₦45/km clamped
+  ₦430–1,710, fixed fare, own lane, terminal wait). Food: campus mix puff-puff ₦600/5, akara ₦500/4, + shawarma
+  ₦3,000 and bottled water ₦300; PH campus boli and fish ₦2,500; beach + shawarma ₦3,500, bottled water ₦400.
+  Next stages (need owner approval): 2 language/bargaining (35% offer, "regular customer", student plea, jara),
+  3 Bar Beach → Elegushi Beach + gate fee, Tarkwa Bay by boat, 4 go-slow hawkers, last-Saturday sanitation, owambe.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.

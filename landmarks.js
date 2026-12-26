@@ -165,9 +165,9 @@ const SC={
   b(2.4,1,.6,0xad1457,W/2-2.4,.5,D/2-2.6,1);plane(sc,tex("CASTING","#ad1457","#fff",48),1.8,.34,W/2-2.4,1.6,D/2-2.95);I.npc({fem:1,skin:5,hair:3,out:4,col:6},W/2-2.4,D/2-2,Math.PI,"idle",0);
   b(1.6,1.6,1,0xffffff,-W/2+1.4,.8,D/2-2.6,1);plane(sc,tex("CATERING","#ef6c00","#fff",44),1.4,.3,-W/2+1.4,1.8,D/2-2.08);return[W/2-2.4,D/2-3.4]}};
 /* ---------- beach spots (Dec 25) ---------- */
-const BFOOD={def:[["Fried fish & plantain",3500,40,0],["Jollof & chicken",3000,38,0],["Suya (wrap)",2000,25,0],["Roasted corn",500,14,0],["Puff-puff (5)",400,12,0]],
+const BFOOD={def:[["Fried fish & plantain",3500,40,0],["Jollof & chicken",3000,38,0],["Shawarma",3500,35,0],["Suya (wrap)",2000,25,0],["Roasted corn",500,14,0],["Puff-puff (5)",400,12,0]],
  ph:[["Boli and fish",2500,38,0],["Fried fish & plantain",3500,40,0],["Suya (wrap)",2000,25,0],["Roasted corn",500,14,0],["Puff-puff (5)",400,12,0]]};
-const BDRINK=[["Zobo",500,2,25],["Coconut water (fresh)",800,3,28],["Chapman",1500,4,24],["Malt",700,8,18],["Pure water",100,0,20]];
+const BDRINK=[["Zobo",500,2,25],["Coconut water (fresh)",800,3,28],["Chapman",1500,4,24],["Malt",700,8,18],["Bottled water",400,0,22],["Pure water",100,0,20]];
 const eat=(n0,p,f,th,msg)=>()=>{if(G.cash<p)return "You need "+nm(p)+".";if(G.cust)G.cust.lmk=day();return go(Object.assign({c:-p,t:.25},f?{f}:{},th?{th}:{}),msg||("You enjoyed your "+n0.toLowerCase()+" by the sea. 😋"))};
 function foodView(){const L=BFOOD[G.rg]||BFOOD.def;return{t:"🍽️ Beach food",d:"Smoke from the grill, fish fresh from the morning boats. Beach prices!",o:L.map(([n0,p,f])=>[n0+" · "+nm(p),"Energy +"+f,eat(n0,p,f,0),G.cash<p])}}
 function drinkView(){return{t:"🥥 Drinks bar",d:"Cold drinks in a cooler full of ice. The coconut man cuts it open for you.",o:BDRINK.map(([n0,p,f,th])=>[n0+" · "+nm(p),"Thirst +"+th+(f?", Energy +"+f:""),eat(n0,p,f,th,"Ahh, cold "+n0.toLowerCase()+" in the sea breeze. 😌"),G.cash<p])}}

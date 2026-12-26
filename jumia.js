@@ -36,9 +36,9 @@ const CARS=[[0,"No car"],[2500000,"Tokunbo saloon"],[6500000,"Tokunbo SUV"],[160
 /* where you live: rent is due every morning (each game day is 2 months), transport depends on the area */
 const LAGOS=[
  {k:"family",n:"Family house",w:"Mushin",rent:0,tr:2000,tier:0,fx:"Free, but no privacy: Mood −2 and Family +2 every morning"},
- {k:"ikorodu",n:"Face-me-I-face-you room",w:"Ikorodu",rent:2500,tr:3500,tier:0,fx:"Cheapest rent, but a long danfo ride every morning"},
- {k:"yaba",n:"Self-contain",w:"Yaba",rent:4500,tr:2000,tier:0,fx:"Close to campus, the Tech Hub and the market"},
- {k:"surulere",n:"Mini flat",w:"Surulere",rent:8000,tr:2000,tier:1,fx:"Your own sitting room and kitchen"},
+ {k:"ikorodu",n:"Face-me-I-face-you room",w:"Ikorodu",rent:1200,tr:3500,tier:0,fx:"Cheapest rent, but a long danfo ride every morning"},
+ {k:"yaba",n:"Self-contain",w:"Yaba",rent:2500,tr:2000,tier:0,fx:"Close to campus, the Tech Hub and the market"},
+ {k:"surulere",n:"Mini flat",w:"Surulere",rent:5000,tr:2000,tier:1,fx:"Your own sitting room and kitchen"},
  {k:"ikeja",n:"2-bedroom flat",w:"Ikeja GRA",rent:16000,tr:2500,tier:1,fx:"Quiet and green. Rep +1 every morning"},
  {k:"lekki",n:"3-bedroom flat",w:"Lekki Phase 1",rent:32000,tr:3000,tier:2,fx:"Big compound, but Lekki traffic"},
  {k:"ikoyi",n:"Serviced apartment",w:"Ikoyi",rent:65000,tr:2500,tier:2,fx:"24-hour light and security. Rep +2 every morning"}];
@@ -58,7 +58,8 @@ function rehome(){if(typeof rebuildHome==="function"&&typeof INT!=="undefined"){
 function AREAS(r){const k=typeof r==="string"?r:(G.away&&G.away.rg)||G.rg;return k==="lagos"?LAGOS:OTHER}
 function area(){const A=AREAS();let a=A.find(x=>x.k===G.area);if(!a){a=A[0];if(G.hs){a=A[Math.min(A.length-1,G.hs===1?3:4)]}G.area=a.k}return a}
 function rentOf(a){const x=a||area();/* a landlord rent rise (life events) applies to the place it was agreed for */return Math.round(x.rent*share()*(G.rentX&&G.rentArea===x.k?G.rentX:1))}
-function moveFee(a){return a.rent*3}
+/* Lagos city pass (Dec 26): rents follow 2026 asking rents; moving in Lagos costs agent, legal and caution fees (20 days' rent) */
+function moveFee(a){return a.rent*((G.away?G.away.rg:G.rg)==="lagos"?20:3)}
 function areaName(a){return a.n+(a.w?", "+a.w:"")}
 const money2=v=>"₦"+Math.round(v).toLocaleString("en-NG");
 let reg=0;
@@ -171,7 +172,7 @@ function homes(){S();const a=area(),l=[];
  if(!G.house&&a.rent&&G.area!=="family"){rms().forEach(r=>l.push(["🚪 Ask "+r.n+" to move out","Your share of the rent goes up to "+money2(Math.round(a.rent/rms().length))+" a day",()=>{dropMate(r.n);save();rehome();return r.n+" packed out."+(rms().length?"":" The room is all yours again.")}]));
   if(rms().length<2)l.push(["🧑🏾‍🤝‍🧑🏾 Get a"+(rms().length?"nother":"")+" roommate ("+(rms().length+1)+" of 2 max)","Your share of the rent drops to "+money2(Math.round(a.rent/(rms().length+2)))+" a day. They get their own mattress and table. Less privacy, more wahala (and gist)",()=>{const r=newMate();save();rehome();return "🤝 "+r.n+" ("+r.prof.toLowerCase()+") moved in with you. Your rent is now "+money2(rentOf())+" a day."}])}
  AREAS().forEach(x=>{if(x.k===a.k){l.push(["📍 "+areaName(x)+" (you live here)",x.rent?"Rent "+money2(x.rent)+" a day":"No rent",null,true]);return}
-  const fee=moveFee(x);l.push(["🚚 Move to "+areaName(x),(x.rent?"Rent "+money2(x.rent)+" a day · move-in fee "+money2(fee):"No rent")+(x.tr?" · transport "+money2(x.tr):"")+". "+x.fx,()=>{if(G.owe>0)return "Pay the rent you owe first.";if(G.cash<fee)return "You need "+money2(fee)+" for the agent and caution fee.";G.cash-=fee;G.area=x.k;G.rentX=0;if(!x.rent){G.rms=[];G.rm=null}G.late=0;if(G.rm&&!x.rent)G.rm=null;if(typeof rebuildHome==="function")rebuildHome();save();cur={fn:homes};return "🚚 You moved to "+areaName(x)+"!"}])});
+  const fee=moveFee(x);l.push(["🚚 Move to "+areaName(x),(x.rent?"Rent "+money2(x.rent)+" a day · "+((G.away?G.away.rg:G.rg)==="lagos"?"agent, legal & caution fee ":"move-in fee ")+money2(fee):"No rent")+(x.tr?" · transport "+money2(x.tr):"")+". "+x.fx,()=>{if(G.owe>0)return "Pay the rent you owe first.";if(G.cash<fee)return "You need "+money2(fee)+" for the agent and caution fee.";G.cash-=fee;G.area=x.k;G.rentX=0;if(!x.rent){G.rms=[];G.rm=null}G.late=0;if(G.rm&&!x.rent)G.rm=null;if(typeof rebuildHome==="function")rebuildHome();save();cur={fn:homes};return "🚚 You moved to "+areaName(x)+"!"}])});
  return{t:"🏠 Where you live",d:(G.house?"You own your house, so there is no rent.":"Rent is due every morning (each day is 2 months).")+(G.rm?" You share with "+G.rm+".":""),o:l.concat([["⬅ Back","",()=>{cur={fn:life};return ""}]])}}
 function goal(){if(G&&G.owe>0)return "🏠 Pay your rent ("+money2(G.owe)+") at your home desk";return null}
 function deskItems(){const l=[...(G.owe>0?[["💵 Pay rent · "+money2(G.owe),"Rent owed",()=>{cur={fn:homes};return ""}]]:[]),["🛒 Order on Damani Online","Food, groceries, furniture and electronics, delivered",()=>{cur={fn:view};return ""}],["🚀 Upgrade my life","Car, house and comfort",()=>{cur={fn:life};return ""}]];

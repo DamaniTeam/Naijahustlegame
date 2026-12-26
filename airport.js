@@ -37,12 +37,16 @@ function roadKm(){try{const P=MKTS.PLACES[G.rg],a=P.p.find(p=>p[1]==="airport");
   return Math.max(4,Math.min(40,Math.round(Math.hypot(a[2]-h[1],a[3]-h[2])*.8)))}catch(e){return 15}}
 function rides(k){const jam=G.rg==="lagos"?1.5:G.rg==="kano"||G.rg==="ibadan"?1:1.2,h=hr(),rush=(h>=7&&h<10)||(h>=16&&h<20)?1.4:1,l=[];
  l.push({id:"trek",i:"🚶🏾",n:"Trek",p:0,m:Math.round(k*12),ok:k<=CFG.trip.trek,why:"Too far to trek ("+k+" km)",o:{f:-Math.round(k*1.5),e:-Math.round(k*1.2),th:-Math.round(k*2)}});
- l.push({id:"keke",i:"🛺",n:"Keke",p:Math.max(500,Math.round(k*150/50)*50),m:Math.round((k*4+10)*rush)});
- l.push({id:"bus",i:"🚌",n:G.rg==="lagos"?"Danfo / BRT":"Bus",p:Math.max(300,Math.round(k*60/50)*50),m:Math.round((k*5+20)*jam*rush)});
- l.push({id:"cab",i:"🚕",n:"Cab",p:Math.max(2500,Math.round(k*450/100)*100),m:Math.round((k*2.5+5)*jam*rush)});
+ /* Lagos city pass (Dec 26): rush hour (7–10am, 4–8pm) makes danfo, keke and cabs dearer, not only slower; the BRT keeps
+    its government fare (₦430–1,710 since March 2026) and its own lane, but you wait at the terminal */
+ const lg=G.rg==="lagos",rp=lg&&rush>1?1.3:1,rr=v=>Math.round(v*rp/50)*50;
+ l.push({id:"keke",i:"🛺",n:"Keke",p:rr(Math.max(500,Math.round(k*150/50)*50)),m:Math.round((k*4+10)*rush),rush:rp>1});
+ l.push({id:"bus",i:"🚌",n:lg?"Danfo":"Bus",p:rr(Math.max(300,Math.round(k*60/50)*50)),m:Math.round((k*5+20)*jam*rush),rush:rp>1});
+ if(lg&&k>=3)l.push({id:"brt",i:"🚍",n:"BRT bus",p:Math.min(1710,Math.max(430,Math.round(k*45/10)*10)),m:Math.round((k*3.5+25)*(rush>1?1.15:1))});
+ l.push({id:"cab",i:"🚕",n:lg?"Ride app car":"Cab",p:Math.max(2500,Math.round(k*450*rp/100)*100),m:Math.round((k*2.5+5)*jam*rush),rush:rp>1});
  if((G.car||0)>0)l.push({id:"car",i:"🚗",n:"Drive your car",p:Math.round(k*120/50)*50,m:Math.round((k*2.5+5)*jam*rush),fuel:1});
  return l}
-function rideRow(r,go,loc){return[r.i+" "+r.n+" · "+(r.p?nm(r.p):"free"),r.ok===false?r.why:"About "+r.m+" min"+(r.fuel?" · fuel":"")+(r.id==="cab"&&G.rg==="lagos"&&!loc?" · "+((typeof MKTS!=="undefined"&&MKTS.cur().jam)||"traffic"):""),()=>{if(r.id==="car")G.dirt=Math.min(100,(G.dirt||0)+12);return go(r)},r.ok===false||(r.p>G.cash)]}
+function rideRow(r,go,loc){return[r.i+" "+r.n+" · "+(r.p?nm(r.p):"free"),r.ok===false?r.why:"About "+r.m+" min"+(r.fuel?" · fuel":"")+(r.rush?" · rush-hour fare":"")+(r.id==="brt"?" · fixed government fare, wait at the terminal":"")+(r.id==="cab"&&G.rg==="lagos"&&!loc?" · "+((typeof MKTS!=="undefined"&&MKTS.cur().jam)||"traffic"):""),()=>{if(r.id==="car")G.dirt=Math.min(100,(G.dirt||0)+12);return go(r)},r.ok===false||(r.p>G.cash)]}
 
 /* ---------- getting to the airport (called from the city map, the Tech Hub, anywhere outside) ---------- */
 let busy=0;
@@ -76,7 +80,7 @@ function areaView(to,how){const L=to==="lagos"?JUMIA_L():JUMIA_O(),n=(G.rms||[])
   o:L.filter(a=>a.k!=="family").map(a=>{const fee=a.rent*3;return["🏠 "+a.n+(a.w?", "+a.w:"")+" · move-in "+nm(fee),nm(a.rent)+" rent a day · "+a.fx,()=>{cur={fn:()=>classView(to,how,"move",a.k)};return ""}]}).concat([["⬅ Back","",()=>{cur={fn:()=>whyView(to,how)};return ""}]])}}
 function JUMIA_L(){return JUMIA.AREAS("lagos")}
 function JUMIA_O(){return JUMIA.AREAS("abuja")}
-function moveFee(to,ak){const a=(to==="lagos"?JUMIA_L():JUMIA_O()).find(x=>x.k===ak);return a?a.rent*3:0}
+function moveFee(to,ak){const a=(to==="lagos"?JUMIA_L():JUMIA_O()).find(x=>x.k===ak);return a?a.rent*(to==="lagos"?20:3):0}
 function classView(to,how,why,ak){const mf=why==="move"?moveFee(to,ak):0,tag=why==="move"?" + move-in "+nm(mf):"";
  if(how==="flight"){const f=fare(to),b=Math.round(f*CFG.biz/500)*500,d=nextDep(to);
   return{t:"🎫 "+RGN(G.rg)+" → "+RGN(to),d:"Departs "+clock(d.at)+(d.tom?" tomorrow":"")+", "+flyMin(to)+" min flight. Check-in closes 45 min before. You have "+nm(funds())+" (cash + bank).",

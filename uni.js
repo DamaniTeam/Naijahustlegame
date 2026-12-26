@@ -85,11 +85,11 @@ const SNACK={
   grill:[["Roasted corn & ube",600,16,0],["Suya (stick)",1500,25,0],["Roasted groundnuts",200,8,0]],
   drink:[["Zobo",300,2,25],["Kunu",300,6,20],["Pure water",50,0,20],["Tiger nut drink",500,6,20]]},
  ph:{n:{chops:"Small chops",grill:"Boli & fish",drink:"Cold drinks"},chops:[["Puff-puff (5)",300,12,0],["Meat pie",800,22,0],["Chin chin (pack)",500,15,0],["Kpekere",400,10,0],["Akara (4)",300,14,0]],
-  grill:[["Boli and fish",1500,35,0],["Boli (roasted plantain)",500,18,0],["Suya (stick)",1500,25,0]],
+  grill:[["Boli and fish",2500,35,0],["Boli (roasted plantain)",500,18,0],["Suya (stick)",1500,25,0]],
   drink:[["Coconut water",500,2,25],["Zobo",300,2,25],["Pure water",50,0,20],["Chapman",1000,4,22]]},
- mix:{chops:[["Puff-puff (5)",300,12,0],["Chin chin (pack)",500,15,0],["Meat pie",800,22,0],["Sausage roll",600,18,0],["Akara (4)",300,14,0]],
-  grill:[["Suya (stick)",1500,25,0],["Plantain chips",400,10,0],["Roasted corn",500,14,0]],
-  drink:[["Zobo",300,2,25],["Kunu",300,6,20],["Pure water",50,0,20],["Chapman",1000,4,22]]}};
+ mix:{chops:[["Puff-puff (5)",600,12,0],["Chin chin (pack)",500,15,0],["Meat pie",800,22,0],["Sausage roll",600,18,0],["Akara (4)",500,14,0]],
+  grill:[["Suya (stick)",1500,25,0],["Shawarma",3000,35,0],["Plantain chips",400,10,0],["Roasted corn",500,14,0]],
+  drink:[["Zobo",300,2,25],["Kunu",300,6,20],["Pure water",50,0,20],["Bottled water",300,0,22],["Chapman",1000,4,22]]}};
 function snacks(kind){const S=SNACK[G.rg]||SNACK.mix,L=S[kind],T0={chops:"🍩 ",grill:"🍢 ",drink:"🥤 "}[kind]+((S.n||{})[kind]||{chops:"Small chops",grill:"Suya & roast",drink:"Cold drinks"}[kind]);
  return{t:T0,d:"Student prices. "+["Fresh and hot!","Buy one, your friends go beg you.","Oya, campus life!"][day()%3],o:L.map(([n0,p,f,th])=>[n0+" · "+nm(p),(f?"Energy +"+f:"")+(f&&th?", ":"")+(th?"Thirst +"+th:""),()=>{if(G.cash<p)return "You need "+nm(p)+".";return go(Object.assign({c:-p,t:.2},f?{f}:{},th?{th}:{}),"You enjoyed your "+n0.toLowerCase()+". 😋")},G.cash<p])}}
 let GR=null,fromGr=0; /* where to put you back after class; fromGr = you came into the classroom from the grounds */
