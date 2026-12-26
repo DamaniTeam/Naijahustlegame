@@ -7,6 +7,7 @@ const TRAVEL=(function(){
 const SPOTS=[["tech","💻","Tech Hub","walk in: desks, studio, japa desk"],["bank","🏦","Bank","Trust Bank · 8am–4pm"],["super","🛒","Supermarket",""],["resto","🍽️","Balkan Grill","restaurant"],
  ["gym","🏋️","Gym",""],["club","🎶","Club","opens 6pm"],["campus","🖥️","CBT Centre","JAMB lessons and exam"],["market","🧺","Market","street market"],["office","💼","Office",""],["hall","🏛️","Town Hall",""],["salon","💇🏾","Salon","keke ride"]];
 const bk=k=>B.find(b=>b.k===k);
+const HRS={bank:[8,16],club:[18,26]};
 function closed(k){const h=hr();if(k==="bank"&&(h<8||h>=16))return "The bank is closed now (8am–4pm).";if(k==="club"&&age()<18)return "The club is 18 and above.";if(k==="club"&&!(h>=18||h<2))return "The club opens at 6pm.";return null}
 function km(k){if(MODE==="airport"&&typeof AIR!=="undefined")return AIR.roadKm();if(typeof PLC!=="undefined"&&PLC.has(MODE))return PLC.backKm();const b=bk(k),s=MODE==="out"?{dx:P.x,dy:P.y}:(bk(MODE)||{dx:P.x,dy:P.y});
  return Math.max(.2,Math.round(Math.hypot(s.dx-b.dx,s.dy-b.dy)*.005*10)/10)}
@@ -17,7 +18,7 @@ function go(k){if(typeof ACTV!=="undefined"&&ACTV){toast("Finish what you're doi
  if(MODE==="island"&&typeof TRANS!=="undefined"){cur={fn:TRANS.stopView};G.pm="";draw();toast("🚌 Take the bus back from the market first.");return}
  const b=bk(k);if(!b)return;const d=km(k),c=closed(k),name=b.n.replace(/^\S+ /,"");
  cur={fn:()=>({t:b.n.split(" ")[0]+(k==="home"?" Go home":" Go to the "+name),d:(c?"⏰ "+c+" ":"")+"About <b>"+d+" km</b> from here. How will you go?",
-  o:rides(k,d).map(r=>{const row=AIR.rideRow(r,rr=>ride(k,rr),1);if(c)row[3]=true;return row}).concat([["⬅ Not now","",()=>{cur=null;draw();return null}]])})};G.pm="";draw()}
+  o:rides(k,d).map(r=>{const row=AIR.rideRow(r,rr=>ride(k,rr),1);if(k==="club"&&age()<18){row[3]=true;return row}return AIR.late(row,r,HRS[k])}).concat([["⬅ Not now","",()=>{cur=null;draw();return null}]])})};G.pm="";draw()}
 function ride(k,r){const b=bk(k),name=b.n.replace(/^\S+ /,"");
  const after=()=>{cur=null;draw();if(MODE!=="out")exitInt();G.cash-=r.p;use(Object.assign({t:r.m/60},r.o||{}));
   P.x=b.dx;P.y=b.dy+(b.dy<200?10:-10);T=null;G.lock=b.k;G.pm="";

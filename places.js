@@ -32,7 +32,7 @@ function shut(k){const o=D[k].open,h=hr();if(o[0]===0&&o[1]===24)return null;ret
 function trip(k){if(typeof ACTV!=="undefined"&&ACTV){toast("Finish what you're doing first.");return}if(MODE===k){toast("📍 You're already here.");return}
  if(MODE==="island"&&typeof TRANS!=="undefined"){cur={fn:TRANS.stopView};G.pm="";draw();toast("🚌 Take the bus back from the market first.");return}
  const d=D[k],dist=km(k),c=shut(k);
- cur={fn:()=>({t:d.i+" Go to "+d.n,d:(c?"⏰ "+c+" ":"")+"About <b>"+dist+" km</b> away. How will you go?",o:AIR.rides(dist).map(r=>{const row=AIR.rideRow(r,rr=>arrive(k,rr),1);if(c)row[3]=true;return row}).concat([["⬅ Not now","",()=>{cur=null;draw();return null}]])})};G.pm="";draw()}
+ cur={fn:()=>({t:d.i+" Go to "+d.n,d:(c?"⏰ "+c+" ":"")+"About <b>"+dist+" km</b> away. How will you go?",o:AIR.rides(dist).map(r=>{const row=AIR.rideRow(r,rr=>arrive(k,rr),1);return AIR.late(row,r,d.open)}).concat([["⬅ Not now","",()=>{cur=null;draw();return null}]])})};G.pm="";draw()}
 function arrive(k,r){const after=()=>{cur=null;draw();if(MODE!=="out")exitInt();G.cash-=r.p;use(Object.assign({t:r.m/60},r.o||{}));enterInt(k);G.pm="";toast(r.i+" "+(r.id==="trek"?"You walked":"You took a "+r.n.toLowerCase())+" to "+D[k].n+(r.p?" ("+nm(r.p)+")":"")+".");hud();save()};
  if(MODE==="home"&&typeof NEEDS!=="undefined"&&NEEDS.door(()=>after()))return null;after();return null}
 function backKm(){const h=home(),P=MKTS.PLACES[G.rg],ra=(rg().a||"").toLowerCase(),ha=(P.areas||[]).find(x=>ra.includes(x[0].toLowerCase().split(" ")[0]))||(P.areas||[])[0]||["",0,0];

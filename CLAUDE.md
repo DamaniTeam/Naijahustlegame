@@ -279,6 +279,11 @@ Open `index.html` in a browser, or run any static file server in this folder.
   Sources: Elegushi gate ₦1,000–2,000 (Nairametrics May 2026), Tarkwa ticket ₦2,000 (Wikipedia); boat fares only
   from 2020 (₦300–750) — ₦2,000 and the surf/cabana prices are to be checked.
   Next (needs approval): 4 go-slow hawkers, last-Saturday sanitation, owambe, akawo.
+- FIXED (Dec 26, owner): rides are judged by ARRIVAL time. AIR.late(row,r,[open,close]) greys out a ride that arrives
+  after closing or before opening ("You'd get there at 8:20pm · closed then"); close may pass midnight (club [18,26]).
+  Used by LMK.trip (OPEN per kind), PLC.trip (D[k].open) and TRAVEL.go (HRS bank [8,16], club [18,26]; club under 18
+  still blocked). Leaving early to arrive at opening time is now allowed. Checked: the long-trek row on the way back
+  was already disabled ("Too far to trek") — not a bug.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.

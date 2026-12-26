@@ -46,6 +46,11 @@ function rides(k){const jam=G.rg==="lagos"?1.5:G.rg==="kano"||G.rg==="ibadan"?1:
  l.push({id:"cab",i:"🚕",n:lg?"Ride app car":"Cab",p:Math.max(2500,Math.round(k*450*rp/100)*100),m:Math.round((k*2.5+5)*jam*rush),rush:rp>1});
  if((G.car||0)>0)l.push({id:"car",i:"🚗",n:"Drive your car",p:Math.round(k*120/50)*50,m:Math.round((k*2.5+5)*jam*rush),fuel:1});
  return l}
+/* Dec 26 (owner): a ride is judged by when you ARRIVE, not when you leave. late(row,r,[open,close]) greys out a
+   ride that gets you there after closing (or before opening). close may pass midnight (club 18–26). */
+function clockM(m){m=((m%1440)+1440)%1440;const h=Math.floor(m/60),mi=Math.round(m%60);return(h%12||12)+":"+String(mi).padStart(2,"0")+(h<12?"am":"pm")}
+function openAt(o,m){const h=(((m%1440)+1440)%1440)/60;if(o[0]===0&&o[1]>=24)return true;return o[1]>24?(h>=o[0]||h<o[1]-24):(h>=o[0]&&h<o[1])}
+function late(row,r,o){if(!o||row[3]&&r.ok===false)return row;const a=G.t+r.m;if(!openAt(o,a)){row[3]=true;row[1]="You'd get there at "+clockM(a)+" · closed then (open "+clockM(o[0]*60)+"–"+clockM(o[1]*60)+")"}return row}
 function rideRow(r,go,loc){return[r.i+" "+r.n+" · "+(r.p?nm(r.p):"free"),r.ok===false?r.why:"About "+r.m+" min"+(r.fuel?" · fuel":"")+(r.rush?" · rush-hour fare":"")+(r.id==="brt"?" · fixed government fare, wait at the terminal":"")+(r.id==="cab"&&G.rg==="lagos"&&!loc?" · "+((typeof MKTS!=="undefined"&&MKTS.cur().jam)||"traffic"):""),()=>{if(r.id==="car")G.dirt=Math.min(100,(G.dirt||0)+12);return go(r)},r.ok===false||(r.p>G.cash)]}
 
 /* ---------- getting to the airport (called from the city map, the Tech Hub, anywhere outside) ---------- */
@@ -219,4 +224,4 @@ function build(){const W=26,D=18,I=room("airport",W,D,0xd8d4cc,0xeef0ec),b=I.b,s
  const wb=new THREE.Mesh(new THREE.PlaneGeometry(4.4,.5),new THREE.MeshBasicMaterial({map:signTex("WELCOME TO "+RGN(G.rg).toUpperCase(),"#008751")}));wb.position.set(0,1.85,8.9);wb.rotation.y=Math.PI;sc.add(wb);
  const t0=I.tick;I.tick=(t,dt)=>{t0&&t0(t,dt);rot.rotation.y+=dt*(1.2);J.visible=true};
  I.city=G.rg;return I}
-return{rides,rideRow,trip,leave,build,boot,tick,name,deskView,japaView,chopView,jetView,km,fare,roadKm,get busy(){return busy},CFG}})();
+return{rides,rideRow,late,openAt,clockM,trip,leave,build,boot,tick,name,deskView,japaView,chopView,jetView,km,fare,roadKm,get busy(){return busy},CFG}})();
