@@ -278,7 +278,17 @@ Open `index.html` in a browser, or run any static file server in this folder.
   beach ticket ₦2,000; calm-bay swim, 🏄🏾 surf lesson ₦5,000 (once a day), lighthouse walk; no horses or beach party.
   Sources: Elegushi gate ₦1,000–2,000 (Nairametrics May 2026), Tarkwa ticket ₦2,000 (Wikipedia); boat fares only
   from 2020 (₦300–750) — ₦2,000 and the surf/cabana prices are to be checked.
-  Next (needs approval): 4 go-slow hawkers, last-Saturday sanitation, owambe, akawo.
+  Stage 4 DONE (Dec 26, lagoslife.js LAGOS, Lagos only; boxes look like the money tips, id #llbox):
+  go-slow hawkers once a day after a rush-hour keke/danfo/ride-app trip (60%; AIR.rideRow wrapped; BRT has its own lane,
+  no hawkers): pure water ₦100, sausage roll ₦500, plantain chips ₦500, groundnuts ₦300, cold malt ₦700; 6% KAI
+  officers → item dropped + warning (law: buyers and sellers, fine up to ₦90,000). Sanitation Saturday: last Saturday of
+  each 4-week game month 6:30–8:30am (resumed Apr 2026, no movement restriction, no fine): join = 1.5h Rep +4 Mood +4
+  Hygiene −10 (G.sanD). Owambe: some Fridays 5–9pm (45%, G.owW week) invite for Saturday 12–5pm; aso-ebi ₦25,000 (Rep
+  bonus), ride ₦1,200; owView menu (eat, dance, transfer gift ₦5,000 legal, spray ₦5,000 marked illegal under CBN Act
+  s.21 with 8% viral-video Rep −6, network/meet(), souvenir + go home). MENU EVENT, no walk-in event hall yet. Ajo (Lagos
+  name; akawo is the Okrika/PH word): Mama Alajo offers once (8–11am, job/trade/business or ₦20k+): ₦500/1k/2k/5k a day,
+  collected 8–11am while in Lagos (missed if short), payout after 31 days minus one day's contribution; 2% she vanishes.
+  G.ajo {a,s,n,miss,last}; Inventory shows "🪙 Ajo". Prices (hawker items, aso-ebi, gifts) to be checked.
 - FIXED (Dec 26, owner): rides are judged by ARRIVAL time. AIR.late(row,r,[open,close]) greys out a ride that arrives
   after closing or before opening ("You'd get there at 8:20pm · closed then"); close may pass midnight (club [18,26]).
   Used by LMK.trip (OPEN per kind), PLC.trip (D[k].open) and TRAVEL.go (HRS bank [8,16], club [18,26]; club under 18
