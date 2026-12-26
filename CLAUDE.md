@@ -87,7 +87,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
   feedback, staff canteen, tea point (G.ofT), notice board (your pay + vacancies), colleagues gist (G.ofG, meet()).
   Tech Hub extras: mentor at the coding desks (Code +2 once a day, G.mtD), events board — Saturday hackathon
   (Code 20+, ₦500k prize, G.hk week), evening meetups, Friday demo day for founders (G.dd), game corner (FIFA,
-  table tennis). The profile "Lv." badge is hidden until Phase 3. Next owner step: first-play guide.
+  table tennis). The profile "Lv." badge is hidden until Phase 3. First-play guide done Dec 26 (guide.js).
 - Public toilets (wc.js, WC): every walk-in public venue gets a 🚻 booth (auto-placed along a wall; Tech Hub has a
   door in the back wall). Free: airport, Tech Hub, hospital, university, your HQ; staff (office/job place), hotel
   guests, students (campus); everyone else must be a customer today (spent cash inside: G.cust[place]=day). Not
@@ -302,6 +302,13 @@ Open `index.html` in a browser, or run any static file server in this folder.
   AIR.rideRow draws a green-and-white "motor park ticket" (.tk/.tki/.tkn/.tkp, CSS #tkcss in airport.js; styled via
   #pn button.a:has(.tk)): emoji badge, ride name + "Arrive about 5:00pm", tilted dashed fare stamp (free = gold),
   side notches, dashed tear line above the time/notes. Note: class .rt was already taken (receipt total).
+- First-play guide DONE (Dec 26, guide.js GUIDE): 12-step skippable tour shown once to a new game after the welcome
+  popup (G.gd=1 when finished/skipped; saves past day 1 are marked done). Game paused (pauseGame, pause screen hidden;
+  clock frozen, tested). Green ring (#gdR, big box-shadow) on the real control + green/white card (#gdC): walking
+  (#joy), action button (hidden at start: ring drawn at hudx's spot right 14/bottom 92 + an "example" pill), needs
+  (#hxB), goals (#hxO), time (#hxD), money (#hxM), My life (#hxP), map/phone/inventory (#hxMap/#hxPh/#hxInv), finish.
+  Removes #hx.dim so the bottom bar shows. Replay: Pause → "📖 How to play" (#gdP); closing it returns to the pause
+  screen. NEXT on the release list: bundle three.js + licence, README, credits screen, language switch.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
