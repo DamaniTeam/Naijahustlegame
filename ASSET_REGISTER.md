@@ -1,6 +1,6 @@
 # Naija Hustle: asset register
 
-Last updated: 13 December 2026 (family parlour benchmark with Kenney furniture)
+Last updated: 26 December 2026 (three.js bundled in lib/; credits screen added)
 
 ## Rules
 
@@ -26,7 +26,8 @@ Last updated: 13 December 2026 (family parlour benchmark with Kenney furniture)
 | Parlour decor: terrazzo floor, rug, curtains and lace, louvre windows with burglar bars, view outside, ceiling fan, standing fan, wall clock, family photos, calendar, Mama's pot, food flask, plates, cushions (Ankara prints), newspaper, fruit bowl, dining chairs | `homekit.js` (built in code) | Original, procedural | Built for Naija Hustle | Project-owned | None needed | Yes |
 | Materials applied to the Kenney models (wood grain, velvet, leather, Ankara, linen, metals, glass) | `kit.js` (textures drawn on canvas) | Original, procedural | Built for Naija Hustle | Project-owned | None needed | Yes |
 | Contact shadows, paved compound, interior backdrop | `kit.js`, `index.html` | Original, procedural | Built for Naija Hustle | Project-owned | None needed | Yes |
-| three.js r128 + GLTFLoader + SkeletonUtils | Loaded by `index.html` | threejs.org | three.js authors | MIT | Keep the MIT notice | Yes |
+| three.js r128 + GLTFLoader + SkeletonUtils | Bundled in `lib/` (from the npm package `three@0.128.0`); cdnjs/jsDelivr only as a fallback if `lib/` is missing | threejs.org | three.js authors | MIT (`lib/three.js-LICENSE.txt`, also `licenses/three.js-LICENSE.txt`) | Keep the MIT notice; shown in the game's 📜 Credits | Yes |
+| Background music (Afrobeats-style songs) and street sounds | `music.js`, `street.js` (played live with WebAudio, no audio files) | Original, procedural | Built for Naija Hustle | Project-owned | None needed | Yes |
 
 ## Third-party asset libraries (Kenney, Quaternius, Poly Pizza, Sketchfab)
 

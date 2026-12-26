@@ -107,8 +107,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
   OPEN before release (owner to decide): players 16–17 can date/engage, drink beer (hotel bar) and go to the club
   (only events check age()); real brand names (Jumia shop, Cedarcrest Hospital, Zenith Towers, Milo, Indomie,
   Shoprite, FIFA, Netflix/Instagram/TikTok/WhatsApp mentions) contradict ASSET_REGISTER's "every brand invented";
-  three.js loads from cdnjs/jsDelivr (bundle locally + add its MIT licence file); README lists only 6 files; no
-  credits screen; unverified languages/landmarks/recipes/uni fees; no real-phone test yet.
+  [Dec 26: three.js bundled, README rewritten, credits screen added]; unverified languages/landmarks/recipes/uni fees; no real-phone test yet.
 - Dec 19 owner decisions: (1) Club is 18+ (enterInt, TRAVEL closed, bouncer/DJ ok() need age()>=18; a club job held
   under 18 ends at the door). Beer is only sold at the club bar, so it is 18+ too. Romance was already 18+/19+
   (Alex story age()>=18, meet() age()<19 returns nothing). (2) Real brands renamed to the owner's brand "Damani"
@@ -308,7 +307,15 @@ Open `index.html` in a browser, or run any static file server in this folder.
   (#joy), action button (hidden at start: ring drawn at hudx's spot right 14/bottom 92 + an "example" pill), needs
   (#hxB), goals (#hxO), time (#hxD), money (#hxM), My life (#hxP), map/phone/inventory (#hxMap/#hxPh/#hxInv), finish.
   Removes #hx.dim so the bottom bar shows. Replay: Pause → "📖 How to play" (#gdP); closing it returns to the pause
-  screen. NEXT on the release list: bundle three.js + licence, README, credits screen, language switch.
+  screen.
+- Release basics DONE (Dec 26, owner approved): three.js r128 BUNDLED in lib/ (three.min.js, GLTFLoader.js,
+  SkeletonUtils.js from npm three@0.128.0, identical to the old CDN version; lib/three.js-LICENSE.txt + licenses/);
+  index.html loads lib/ first and only document.write()s the cdnjs/jsDelivr copy if THREE / THREE.GLTFLoader /
+  THREE.SkeletonUtils is missing (tested with the CDNs blocked: no outside requests). bld.py now writes /tmp/t/real.html
+  and copies lib/ (local.html also uses lib/). release.js REL: Pause screen rows "Talk: Pidgin/English/Mixed" (G.lang)
+  and "Local languages: On/Off" (G.loc) + note, and "📜 Credits" (#relC: Damani Team, made-in-code list, MakeHuman CC0,
+  Kenney CC0, three.js MIT with full licence text). README.md rewritten (all files, how to run, settings, credits,
+  still-to-check). ASSET_REGISTER: three.js row → bundled, music/sounds row added.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.

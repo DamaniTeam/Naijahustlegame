@@ -96,9 +96,10 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <div class="vw"><button data-v="0" class="on" onclick="vm(0)">🛰️ Aerial</button><button data-v="1" onclick="vm(1)">Close view</button><button data-v="2" onclick="vm(2)">Portrait</button><button id="musB" onclick="MUSIC.toggle()">🎵 Music on</button><button id="sndB" onclick="STREET.toggleSound()">🔊 Sound on</button><button class="lf" onclick="openLife()">📋 My life</button></div>
 <div class="hint">Each day in town is 2 months of your life. Drag the screen to turn the camera. Drag the yellow joystick to walk (push further to go faster), or tap the ground, and step onto a yellow circle to go inside. Inside, walk up to things and tap the yellow action button (or press E). Mama Put, Bole and Suya spots are by the road. Cross when the light says WALK. Your game saves on this device.</div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<!-- three.js r128 is bundled in lib/ (MIT, see lib/three.js-LICENSE.txt). The CDN is only a fallback if lib/ is missing. -->
+<script src="lib/three.min.js"></script><script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script src="lib/GLTFLoader.js"></script><script>THREE.GLTFLoader||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"><\/script>')</script>
+<script src="lib/SkeletonUtils.js"></script><script>THREE.SkeletonUtils||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"><\/script>')</script>
 <script src="lang.js"></script>
 <script src="social.js"></script><script src="chat.js"></script><script src="toil.js"></script><script src="foodstuff.js"></script><script src="citylang.js"></script>
 <script src="bank.js"></script>
@@ -118,7 +119,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="shopbag.js"></script><script src="reactions.js"></script><script src="mood.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script><script src="office.js"></script><script src="townhall.js"></script><script src="landmarks.js"></script><script src="wc.js"></script><script src="nudge.js"></script><script src="lagoslife.js"></script><script src="guide.js"></script>
+<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="shopbag.js"></script><script src="reactions.js"></script><script src="mood.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script><script src="office.js"></script><script src="townhall.js"></script><script src="landmarks.js"></script><script src="wc.js"></script><script src="nudge.js"></script><script src="lagoslife.js"></script><script src="guide.js"></script><script src="release.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
