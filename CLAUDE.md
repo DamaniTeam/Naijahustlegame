@@ -294,6 +294,10 @@ Open `index.html` in a browser, or run any static file server in this folder.
   Used by LMK.trip (OPEN per kind), PLC.trip (D[k].open) and TRAVEL.go (HRS bank [8,16], club [18,26]; club under 18
   still blocked). Leaving early to arrive at opening time is now allowed. Checked: the long-trek row on the way back
   was already disabled ("Too far to trek") — not a bug.
+- Dec 26 owner decision: NO multiplayer. Naija Hustle stays a single-player game (async multiplayer and live presence
+  are dropped from the plan). Competitor Lagos Life/Vatar was reviewed: its complaints are money too easy, money
+  exploits via player transfers, lag/outages, empty world at quiet hours, shallow/repetitive, materialism/begging,
+  stranger-chat safety. Our edge: NPC-filled cities, deeper simulation, tight economy — keep money hard-earned.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
