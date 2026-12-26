@@ -12,6 +12,14 @@ const KIND={stadium:"stadium",beach:"beach",park:"park",theatre:"theatre",church
  square:"sight",hall:"sight",govt:"sight",tower:"sight",bridge:"sight",junction:"sight",industry:"sight",rock:"rock",market:"shop",mall:"mall",studio:"studio"};
 const STUDIO="Naija Lights Film Studios";
 let at=null; /* {n,k,x,z} the place you're visiting */
+/* Lagos city pass stage 3 (Dec 26): gate fees and the Tarkwa Bay boat (sources in the Lagos city sheet;
+   Elegushi gate ₦1,000–2,000 in 2024–26 sources; Tarkwa ticket ₦2,000; boat fare from 2020 sources ₦300–750,
+   raised for 2026 — to be checked). Old saves: "Bar Beach" becomes Elegushi Beach. */
+const EXTRA={"Elegushi Beach":{gate:1500,gn:"gate fee"},"Tarkwa Bay":{gate:2000,gn:"beach ticket",boat:2000,bm:20,jetty:[0,4],jn:"the CMS jetty (Marina)"}};
+const OLDB={n:"Elegushi Beach",k:"beach",x:13,z:10.6};
+function fixOld(){try{if(G.lmAt&&G.lmAt.n==="Bar Beach")G.lmAt=Object.assign({},OLDB);if(at&&at.n==="Bar Beach")at=Object.assign({},OLDB)}catch(e){}}
+const ex=p=>p&&EXTRA[p.n]||null;
+function addBoat(r,e){if(!e||!e.boat)return r;return Object.assign({},r,{p:r.p+e.boat,m:r.m+e.bm,n:r.n+" + boat"})}
 /* a film studio pin in every city */
 (function(){try{Object.keys(MKTS.PLACES).forEach(rg=>{const P=MKTS.PLACES[rg];if(P._studio)return;P._studio=1;const A=P.areas&&P.areas.length?P.areas:[["",0,0]],a=A[2%A.length];P.p.push([STUDIO,"studio",a[1]+4,a[2]-2,"Nollywood sound stages, casting and extras · 7am–10pm","lm"])})}catch(e){console.warn("studio pin",e)}})();
 const done=k=>G.lmD&&G.lmD[k]===day(),mark=k=>{G.lmD=G.lmD||{};G.lmD[k]=day()};
@@ -23,11 +31,12 @@ function closed(t){const o=OPEN[t]||[0,24],x=h();return x<o[0]||x>=o[1]?"Open "+
 function trip(p){if(typeof ACTV!=="undefined"&&ACTV){toast("Finish what you're doing first.");return}const t=KIND[p.k];if(!t)return;
  if(MODE==="lmk"&&at&&at.n===p.n){toast("📍 You're already here.");return}
  if(MODE==="island"&&typeof TRANS!=="undefined"){cur={fn:TRANS.stopView};G.pm="";draw();toast("🚌 Take the bus back from the market first.");return}
- const d=km(p.x,p.z),c=closed(t);
- cur={fn:()=>({t:"📍 Visit "+p.n,d:(c?"⏰ "+c+" ":"")+"About <b>"+d+" km</b> away. How will you go?",o:AIR.rides(d).map(r=>{const row=AIR.rideRow(r,rr=>go2(p,rr),1);if(c)row[3]=true;return row}).concat([["⬅ Not now","",()=>{cur=null;draw();return null}]])})};G.pm="";draw()}
-function go2(p,r){const after=()=>{cur=null;draw();if(MODE!=="out")exitInt();G.cash-=r.p;use(Object.assign({t:r.m/60},r.o||{}));at={n:p.n,k:p.k,x:p.x,z:p.z};G.lmAt=at;if(INT.lmk)delete INT.lmk;enterInt("lmk");G.pm="";toast(r.i+" Welcome to "+p.n+"!");hud();save()};
+ const e=ex(p),d=e&&e.jetty?km(e.jetty[0],e.jetty[1]):km(p.x,p.z),c=closed(t);
+ const info=e?(e.boat?" Ride to "+e.jn+" ("+d+" km), then a boat across the harbour ("+nm(e.boat)+" each way, about "+e.bm+" min). ":" ")+(e.gate?"The "+e.gn+" is "+nm(e.gate)+" at the entrance.":""):"";
+ cur={fn:()=>({t:"📍 Visit "+p.n,d:(c?"⏰ "+c+" ":"")+(e&&e.boat?"":"About <b>"+d+" km</b> away.")+info+" How will you go?",o:AIR.rides(d).map(r=>{r=addBoat(r,e);if(e&&e.gate)r=Object.assign({},r,{p:r.p+e.gate});const row=AIR.rideRow(r,rr=>go2(p,rr),1);if(e&&e.gate&&r.ok!==false)row[1]+=" · incl. "+e.gn;if(c)row[3]=true;return row}).concat([["⬅ Not now","",()=>{cur=null;draw();return null}]])})};G.pm="";draw()}
+function go2(p,r){const after=()=>{cur=null;draw();if(MODE!=="out")exitInt();G.cash-=r.p;use(Object.assign({t:r.m/60},r.o||{}));at={n:p.n,k:p.k,x:p.x,z:p.z};G.lmAt=at;if(INT.lmk)delete INT.lmk;enterInt("lmk");G.pm="";{const e=ex(p);toast(r.i+" Welcome to "+p.n+"!"+(e&&e.gate?" You paid the "+e.gn+" ("+nm(e.gate)+")"+(e.boat?" and the boat":"")+".":""))};hud();save()};
  if(MODE==="home"&&typeof NEEDS!=="undefined"&&NEEDS.door(()=>after()))return null;after();return null}
-function leave(){const p=at||G.lmAt||{x:0,z:0,n:"here"},d=km(p.x,p.z);cur={fn:()=>({t:"🚪 Leave "+p.n,d:"Ride back to your street ("+d+" km).",o:AIR.rides(d).map(r=>AIR.rideRow(r,rr=>{cur=null;draw();G.cash-=rr.p;use(Object.assign({t:rr.m/60},rr.o||{}));exitInt();toast(rr.i+" Back on your street.");hud();save();return null},1)).concat([["⬅ Stay","",()=>{cur=null;draw();return null}]])})};G.pm="";draw();return true}
+function leave(){fixOld();const p=at||G.lmAt||{x:0,z:0,n:"here"},e=ex(p),d=e&&e.jetty?km(e.jetty[0],e.jetty[1]):km(p.x,p.z);cur={fn:()=>({t:"🚪 Leave "+p.n,d:e&&e.boat?"Boat back to "+e.jn+" ("+nm(e.boat)+"), then ride to your street ("+d+" km).":"Ride back to your street ("+d+" km).",o:AIR.rides(d).map(r=>AIR.rideRow(addBoat(r,e),rr=>{cur=null;draw();G.cash-=rr.p;use(Object.assign({t:rr.m/60},rr.o||{}));exitInt();toast(rr.i+" Back on your street.");hud();save();return null},1)).concat([["⬅ Stay","",()=>{cur=null;draw();return null}]])})};G.pm="";draw();return true}
 
 /* ================= views ================= */
 const once=(key,label,sub,o,msg)=>[label,done(key)?"Once a day · come back tomorrow":sub,()=>{const r=go(o,typeof msg==="function"?"":msg,typeof msg==="function"?msg:undefined);mark(key);return r},done(key)];
@@ -37,11 +46,14 @@ const V={
  stadium(){const night=h()>=16&&h()<21,big=dow()===5||dow()===6;return{t:"🏟️ "+at.n,d:night?(big?"Big match tonight! The stands are full.":"Local league match this evening."):"Matches start at 4pm. Teams are training now.",o:[
   ["⚽ Watch the match (2h) · "+nm(big?5000:2500),night?"Mood +"+(big?18:12):"From 4pm to 9pm",()=>{const p=big?5000:2500;if(G.cash<p)return "You need "+nm(p)+".";return go({c:-p,t:2,mo:big?18:12,st:-6},"",()=>{const a=Math.floor(Math.random()*4),b=Math.floor(Math.random()*3);return "Final score "+a+"–"+b+". "+(a>b?"The home fans danced all the way out! 🥁":a===b?"A draw. Everybody is arguing about the referee.":"The away team won. Silence in the stands. 😶")})},!night||G.cash<(big?5000:2500)],
   once("st5","🏃🏾 Play 5-a-side on the side pitch (1h)","Fitness +4, Mood +6",{t:1,fit:4,mo:6,e:-12,f:-6},()=>rnd(["You scored a banger. They're calling you Osimhen now.","You defended like a wall. Clean sheet!","You missed a penalty. Nobody will forget."]))].concat(snack())}},
- beach(){const eve=h()>=18;return{t:"🏖️ "+at.n,d:eve?"Music, bonfires and suya smoke. The beach is alive tonight.":"Waves, horses and hawkers selling everything.",o:[
+ beach(){const eve=h()>=18;return{t:"🏖️ "+at.n,d:at.n==="Tarkwa Bay"?"A sheltered bay by the harbour: calmer water, surfers, cabanas and fishermen's boats.":eve?"Music, bonfires and suya smoke. The beach is alive tonight.":"Waves, horses and hawkers selling everything.",o:[
   ["🌊 Relax on the sand (1h)","Stress −10, Mood +6",()=>go({t:1,st:-10,mo:6},"You listened to the waves and forgot your wahala.")],
-  once("bswim","🏊🏾 Swim (careful, the waves are strong) (1h)","Fitness +3, Mood +8",{t:1,fit:3,mo:8,e:-8},"The water was cold and the waves were rough. You came out laughing."),
+  ...(at.n==="Elegushi Beach"?[buy("⛱️ Rent a cabana for the day",5000,"Mood +8, Stress −8 · shade, a table, your own space",{mo:8,st:-8,t:.2},"The cabana boy wiped the table and brought out the menu. Big boy/big girl vibes. ⛱️")]:[]),
+  ...(at.n==="Tarkwa Bay"?[(r=>(G.cash<5000&&!r[3]?[r[0],"You need "+nm(5000),r[2],true]:r))(once("surf","🏄🏾 Surf lesson with a local surfer (1h) · "+nm(5000),"Fitness +4, Mood +12",{c:-5000,t:1,fit:4,mo:12,e:-10},()=>rnd(["You stood up on the board for three whole seconds! The boys clapped.","You fell off ten times, then rode one small wave all the way in. 🏄🏾","Salt water everywhere, but you caught a wave. Tarkwa Bay don show you love."]))),
+   ["🏝️ Walk to the lighthouse end of the beach (1h)","Fitness +2, Mood +6, Stress −6",()=>go({t:1,fit:2,mo:6,st:-6},"Calm water on one side, ships heading into the harbour on the other.")]]:[]),
+  once("bswim",at.n==="Tarkwa Bay"?"🏊🏾 Swim in the calm bay (1h)":"🏊🏾 Swim (careful, the waves are strong) (1h)","Fitness +3, Mood +8",{t:1,fit:3,mo:8,e:-8},at.n==="Tarkwa Bay"?"The bay was calm and warm. You floated and watched the ships go by.":"The water was cold and the waves were rough. You came out laughing."),
   buy("🐎 Horse ride",2000,"Mood +8",{mo:8,t:.4},"The horse man ran beside you, holding the rope. You felt like a chief. 🐎"),
-  ["🎉 Beach party (3h) · "+nm(5000),eve?"Mood +15, Rep +3, meet people":"After 6pm",()=>{if(G.cash<5000)return "You need "+nm(5000)+".";return go({c:-5000,t:3,mo:15,rep:3,e:-12},"",()=>"Afrobeats, bonfire, dancing on the sand. 🔥"+(typeof meet==="function"?meet():""))},!eve||G.cash<5000]].concat(snack())}},
+  ...(at.n==="Tarkwa Bay"?[]:[["🎉 Beach party (3h) · "+nm(5000),eve?"Mood +15, Rep +3, meet people":"After 6pm",()=>{if(G.cash<5000)return "You need "+nm(5000)+".";return go({c:-5000,t:3,mo:15,rep:3,e:-12},"",()=>"Afrobeats, bonfire, dancing on the sand. 🔥"+(typeof meet==="function"?meet():""))},!eve||G.cash<5000]])].concat(snack())}},
  park(){return{t:"🌳 "+at.n,d:"Trees, birds and cool breeze. A good place to breathe.",o:[
   once("pjog","🏃🏾 Jog around the park (1h)","Fitness +3, Stress −5",{t:1,fit:3,st:-5,e:-8,f:-5},"Green trees, fresh air, a good sweat."),
   ["🧺 Have a picnic (2h) · "+nm(4000),"Mood +10, Energy +25",()=>{if(G.cash<4000)return "You need "+nm(4000)+".";return go({c:-4000,t:2,mo:10,f:25,st:-6},"Sandwiches, small chops and zobo under a big tree.")},G.cash<4000],
@@ -93,7 +105,7 @@ const V={
   l.push(["💄 Makeup and wardrobe tour (30 min)","Mood +4",()=>go({t:.5,mo:4},"Wigs, costumes, fake blood and a lot of powder. Fun!")]);
   l.push(buy("🍛 Catering truck: rice and chicken",2500,"Energy +40",{f:40,t:.4},"Set food. Surprisingly good."));
   return{t:"🎬 "+STUDIO,d:"Sound stages, a village set, green screen and a busy casting office."+(su?" Your studio "+su.n+" can shoot here.":"")+(a&&a.roles?" You've played "+a.roles+" roles.":""),o:l}}};
-function view(){const t=KIND[at.k];return V[t]?V[t]():{t:at.n,d:"",o:[]}}
+function view(){fixOld();const t=KIND[at.k];const v=V[t]?V[t]():{t:at.n,d:"",o:[]};if(at.n==="Tarkwa Bay")v.o=v.o.filter(o=>!/Horse/.test(o[0]));return v}
 
 /* ================= scenes ================= */
 function tex(txt,bg,fg,sz,w,hh){const c=document.createElement("canvas");c.width=w||512;c.height=hh||96;const q=c.getContext("2d");q.fillStyle=bg;q.fillRect(0,0,c.width,c.height);q.fillStyle=fg;q.font="bold "+(sz||42)+"px system-ui,sans-serif";q.textAlign="center";q.textBaseline="middle";q.fillText(txt,c.width/2,c.height/2+2);const T=new THREE.CanvasTexture(c);T.encoding=THREE.sRGBEncoding;return T}
@@ -185,7 +197,7 @@ function danceNow(mins){if(typeof startSeq!=="function"||typeof PH==="undefined"
  startSeq({icon:"💃🏾",label:"Dancing",seq:[PH.act(mins,"Dancing to the music 🎶",(f,A)=>{A.ov=DOV}),PH.commit(()=>{use({mo:big?16:10,st:big?-12:-8,fit:big?2:1,e:big?-8:-4,f:-3,th:-4});toast("🔥 You danced on the sand. Mood "+(big?"+16":"+10")+".")})]});return null}
 function horseView(){return{t:"🐎 Horse ride",d:"The horse man holds the rope and runs beside you.",o:[["🐎 Ride along the shore · "+nm(2000),"Mood +8",eat("horse",2000,0,0,"You rode along the waves like a chief. 🐎"),G.cash<2000],["📸 Photo on the horse · "+nm(500),"Fans +5",()=>{if(G.cash<500)return "You need "+nm(500)+".";G.cash-=500;G.fans=(G.fans||0)+5;return "Your photo on the horse is fire. Fans +5. 📸"},G.cash<500]]}}
 function swimView(){return{t:"🌊 The water",d:"The waves are strong here. Lifeguards whistle if you go too far.",o:[["🦶🏾 Walk in the shallow water (30 min)","Mood +5, Stress −5",()=>go({t:.5,mo:5,st:-5},"Cool water around your feet, sand between your toes.")],
- once("bswim","🏊🏾 Swim (careful, the waves are strong) (1h)","Fitness +3, Mood +8",{t:1,fit:3,mo:8,e:-8},"The water was cold and the waves were rough. You came out laughing.")]}}
+ once("bswim","🏊🏾 Swim (careful, the waves are strong) (1h)","Fitness +3, Mood +8",{t:1,fit:3,mo:8,e:-8},at.n==="Tarkwa Bay"?"The bay was calm and warm. You floated and watched the ships go by.":"The water was cold and the waves were rough. You came out laughing.")]}}
 /* ---------- the film set (Dec 25, owner): your actors act when you call "Action!" ---------- */
 const LINES=["Chioma, how could you do this to me?!","So it was you all along!","Mama, please forgive me!","You think money can buy everything?","Ah! Na so you go do me?","Leave my house! Now!","I am the first son of this family!","This marriage is over!","Who sent you?","The village will hear about this!","I trusted you with my life!","Tell me the truth, or I walk out that door!"];
 function castEntries(){const I=INT.lmk;if(!I||!I.cast)return[];return I.npcs.filter(n=>I.cast.includes(n.r))}
@@ -216,7 +228,7 @@ function shoot(kind){const su=G.su;const C={scene:[50000,120],ct:[60000,240],ep:
    else{const pp=kind==="ep"?10:4,uu=kind==="ep"?.05:.02;su.prod=Math.min(100,su.prod+pp);su.users=Math.round(su.users*(1+uu))+(kind==="ep"?50:20);m="🎬 That's a wrap! Product "+su.prod+"/100, "+su.users.toLocaleString("en-NG")+" viewers."}
    su.vd=day();toast(m);if(typeof hud==="function")hud();if(typeof save==="function")save()})],
   onCancel:()=>{stopActing();return[]},onEnd:()=>stopActing()});return null}
-function build(){const p=at||G.lmAt||{n:"Landmark",k:"square"};at=p;const t=KIND[p.k]||"sight",big=t==="stadium"||t==="beach"||t==="park",W=big?22:18,D=big?15:12,I=room("lmk",W,D,{stadium:0x8bc34a,beach:0xf5deb3,park:0x8bc34a,rock:0x9ccc65}[t]||0xd7ccc8,0xece7df),b=I.b,sc=I.sc;I.follow=1;I.tagR=3.2;I.key=p.n;
+function build(){fixOld();const p=at||G.lmAt||{n:"Landmark",k:"square"};at=p;const t=KIND[p.k]||"sight",big=t==="stadium"||t==="beach"||t==="park",W=big?22:18,D=big?15:12,I=room("lmk",W,D,{stadium:0x8bc34a,beach:0xf5deb3,park:0x8bc34a,rock:0x9ccc65}[t]||0xd7ccc8,0xece7df),b=I.b,sc=I.sc;I.follow=1;I.tagR=3.2;I.key=p.n;
  let sp=[0,D/2-2.4];try{sp=SC[t](I,b,sc,W,D)||sp}catch(e){console.warn("landmark scene",e)}
  I.spot(p.n.length>22?p.n.slice(0,21)+"…":p.n,{stadium:"🏟️",beach:"🏖️",park:"🌳",theatre:"🎭",church:"⛪",mosque:"🕌",palace:"👑",heritage:"🏺",sight:"📍",rock:"⛰️",shop:"🛍️",mall:"🏬",studio:"🎬"}[t],sp[0],sp[1],view,1.4);
  if(I.tick2){const t0=I.tick;I.tick=(tt,dt)=>{t0&&t0(tt,dt);I.tick2(tt)}}

@@ -272,7 +272,13 @@ Open `index.html` in a browser, or run any static file server in this folder.
   else 30% bluff), students "Abeg, I be student" (50%: −8% ask, −5% floor), jara 30% on food buys (+1 free),
   first market visit tip "Shine your eye" (G.siy), Lagos greetings How far / Wetin dey / Omo (citylang greet),
   nudge "Sapa don land!" in Lagos. Next stages (need owner approval):
-  3 Bar Beach → Elegushi Beach + gate fee, Tarkwa Bay by boat, 4 go-slow hawkers, last-Saturday sanitation, owambe.
+  Stage 3 DONE (Dec 26, landmarks.js EXTRA + markets.js): Lagos "Bar Beach" pin → "Elegushi Beach" (Lekki/Ikate, 13,10.6;
+  old saves' G.lmAt migrated by fixOld()), gate fee ₦1,500 added to the ride price ("incl. gate fee"), ⛱️ cabana ₦5,000.
+  New "Tarkwa Bay" pin (-3,12.4): ride to the CMS jetty (Marina, map 0,4) + boat ₦2,000 each way (+20 min, rows "+ boat"),
+  beach ticket ₦2,000; calm-bay swim, 🏄🏾 surf lesson ₦5,000 (once a day), lighthouse walk; no horses or beach party.
+  Sources: Elegushi gate ₦1,000–2,000 (Nairametrics May 2026), Tarkwa ticket ₦2,000 (Wikipedia); boat fares only
+  from 2020 (₦300–750) — ₦2,000 and the surf/cabana prices are to be checked.
+  Next (needs approval): 4 go-slow hawkers, last-Saturday sanitation, owambe, akawo.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
