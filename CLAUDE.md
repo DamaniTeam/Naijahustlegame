@@ -313,7 +313,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
   index.html loads lib/ first and only document.write()s the cdnjs/jsDelivr copy if THREE / THREE.GLTFLoader /
   THREE.SkeletonUtils is missing (tested with the CDNs blocked: no outside requests). bld.py now writes /tmp/t/real.html
   and copies lib/ (local.html also uses lib/). release.js REL: Pause screen rows "Talk: Pidgin/English/Mixed" (G.lang)
-  and "Local languages: On/Off" (G.loc) + note, and "📜 Credits" (#relC: Damani Team, made-in-code list, MakeHuman CC0,
+  and "Local languages: On/Off" (G.loc) + note, and "📜 Credits" (#relC: "A Damani game · made by Damani Group" (owner, Dec 27), made-in-code list, MakeHuman CC0,
   Kenney CC0, three.js MIT with full licence text). README.md rewritten (all files, how to run, settings, credits,
   still-to-check). ASSET_REGISTER: three.js row → bundled, music/sounds row added.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;

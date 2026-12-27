@@ -4,7 +4,7 @@ A mobile-first 3D life game set in Nigeria. Make your character, choose where yo
 graduate, working, your own business or politics) and hustle in Lagos, Port Harcourt, Abuja, Kano, Enugu or Ibadan:
 jobs, school, markets with bargaining, startups, family, friends and everyday city life.
 
-Single-player. Everything runs in the browser: no server, no accounts and no payments. Saves stay on the player's
+Made by Damani Group. Single-player. Everything runs in the browser: no server, no accounts and no payments. Saves stay on the player's
 phone (browser local storage).
 
 ## Run it

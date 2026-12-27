@@ -17,7 +17,7 @@ function locBtns(){const el=$("relL");if(!el)return;const g=typeof G!=="undefine
  el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{G.loc=b.dataset.o==="1"?1:0;locBtns();if(typeof save==="function")save()})}
 const CREDITS=
  '<h2>📜 Credits</h2>'+
- '<p class="cr1"><b>Naija Hustle</b><br>A Damani game · made by the Damani Team</p>'+
+ '<p class="cr1"><b>Naija Hustle</b><br>A Damani game · made by Damani Group</p>'+
  '<h4>Made for this game</h4><p>Streets, buildings, markets, homes, vehicles, props, textures, packaging art, sounds and the Afrobeats-style background music are all made in code for Naija Hustle. Businesses, brands and products in the game are made up.</p>'+
  '<h4>Characters</h4><p>3D people generated from the <b>MakeHuman</b> base mesh (CC0), with clothes and hair made for Naija Hustle.</p>'+
  '<h4>Furniture models</h4><p><b>Furniture Kit</b> by <b>Kenney</b> (kenney.nl), CC0 1.0. Thank you, Kenney!</p>'+
