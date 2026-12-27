@@ -316,6 +316,10 @@ Open `index.html` in a browser, or run any static file server in this folder.
   and "Local languages: On/Off" (G.loc) + note, and "📜 Credits" (#relC: "A Damani game · made by Damani Group" (owner, Dec 27), made-in-code list, MakeHuman CC0,
   Kenney CC0, three.js MIT with full licence text). README.md rewritten (all files, how to run, settings, credits,
   still-to-check). ASSET_REGISTER: three.js row → bundled, music/sounds row added.
+- MAIN GAME ARTIFACT UPDATED (Dec 27, owner said yes): slug 2d094855-23b5-48ea-8895-4102db732805 now version
+  1798380707-c6f1 = exactly the preview's 59 files (sha256 checked, same as preview 1798380601-8cda). Was a single
+  3.1 MB index.html from Dec 12. Save key unchanged ("naija-hustle-v2"), so saves on that page continue.
+  From now on the main artifact again needs the owner's approval for each update.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
