@@ -35,7 +35,8 @@ function roadKm(){try{const P=MKTS.PLACES[G.rg],a=P.p.find(p=>p[1]==="airport");
   if(MODE==="island"){const m=P.p.find(p=>p[5]==="market");h=m?[0,m[2],m[3]]:null}
   if(!h){const ra=(rg().a||"").toLowerCase();const ha=(P.areas||[]).find(x=>ra.includes(x[0].toLowerCase().split(" ")[0]))||(P.areas||[])[0];h=[0,ha[1]+2.5,ha[2]+2]}
   return Math.max(4,Math.min(40,Math.round(Math.hypot(a[2]-h[1],a[3]-h[2])*.8)))}catch(e){return 15}}
-function rides(k){const jam=G.rg==="lagos"?1.5:G.rg==="kano"||G.rg==="ibadan"?1:1.2,h=hr(),rush=(h>=7&&h<10)||(h>=16&&h<20)?1.4:1,l=[];
+function rides(k){k=+k;if(!isFinite(k)||k<0)k=1; /* Dec 28: a missing distance must never turn fares/cash into NaN */
+ const jam=G.rg==="lagos"?1.5:G.rg==="kano"||G.rg==="ibadan"?1:1.2,h=hr(),rush=(h>=7&&h<10)||(h>=16&&h<20)?1.4:1,l=[];
  l.push({id:"trek",i:"🚶🏾",n:"Trek",p:0,m:Math.round(k*12),ok:k<=CFG.trip.trek,why:"Too far to trek ("+k+" km)",o:{f:-Math.round(k*1.5),e:-Math.round(k*1.2),th:-Math.round(k*2)}});
  /* Lagos city pass (Dec 26): rush hour (7–10am, 4–8pm) makes danfo, keke and cabs dearer, not only slower; the BRT keeps
     its government fare (₦430–1,710 since March 2026) and its own lane, but you wait at the terminal */

@@ -320,6 +320,12 @@ Open `index.html` in a browser, or run any static file server in this folder.
   1798380707-c6f1 = exactly the preview's 59 files (sha256 checked, same as preview 1798380601-8cda). Was a single
   3.1 MB index.html from Dec 12. Save key unchanged ("naija-hustle-v2"), so saves on that page continue.
   From now on the main artifact again needs the owner's approval for each update.
+- Play-test (Dec 28, headless phone-size run as a UNILAG 100L student in Lagos, real taps): creation, guide, joystick,
+  inventory/phone/My life/map, supermarket (basket → drinks fridge → rice → queue → pay → bag home), campus shuttle +
+  small chops + faculty, Balogun danfo from Mushin bus stop, home, bed menu all work; no JS errors. Hardening: AIR.rides
+  treats a missing distance as 1 km (a bad call had turned cash into NaN). Seen, not fixed yet (owner to decide): money
+  tips box on day 1 for a student with ₦15k (₦6k/day costs) incl. a bank-loan tip at age 17; long action-button labels
+  truncate ("Go into the Tech H…"); NPC speech bubbles near the screen edge get clipped.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
