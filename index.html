@@ -119,7 +119,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="family.js"></script>
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
-<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="shopbag.js"></script><script src="reactions.js"></script><script src="mood.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script><script src="office.js"></script><script src="townhall.js"></script><script src="landmarks.js"></script><script src="wc.js"></script><script src="nudge.js"></script><script src="lagoslife.js"></script><script src="guide.js"></script><script src="release.js"></script>
+<script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="shopbag.js"></script><script src="reactions.js"></script><script src="mood.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script><script src="office.js"></script><script src="townhall.js"></script><script src="landmarks.js"></script><script src="wc.js"></script><script src="nudge.js"></script><script src="lagoslife.js"></script><script src="guide.js"></script><script src="release.js"></script><script src="gym.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
@@ -1283,8 +1283,18 @@ function showAMenu(title,items){showOpts(title,items,null)}
 
 /* ---- sequenced actions: each phase is visible in the world ---- */
 const PH={
- walk:(to,lbl)=>({lbl,start(A){A.step="walk";if(Math.hypot(PI.x-to.x,PI.z-to.z)<.3){A.arr=1;return}TP=findPath(INT[MODE],PI.x,PI.z,to.x,to.z);TI=null;if(!TP)abortSeq(A,"🚧 Can't get there. Something is in the way.")},
-  tick(A){A.step="walk";if(A.arr){A.arr=0;return true}if(TP&&!TP.length)TP=null;if(!TP&&!TI){if(Math.hypot(PI.x-to.x,PI.z-to.z)<.35){PI.mv=0;return true}TP=findPath(INT[MODE],PI.x,PI.z,to.x,to.z);if(!TP)abortSeq(A,"🚧 Can't get there. Something is in the way.")}return false}}),
+ /* Dec 29 (owner: "the character hangs ~3 s, then snaps and does the activity"): a walk that started while the
+    player was seated never moved (seated players can't walk), and a walk whose last metre was blocked by furniture
+    kept re-planning. Now: stand up first, and if the player stops getting closer for ~0.8 s within 1.6 m of the
+    spot, glide the last bit smoothly instead of freezing. */
+ walk:(to,lbl)=>({lbl,start(A){A.step="walk";A.wb=1e9;A.wt=0;A.wg=null;if(PI.sit){PI.sd=0;A.up=1;TP=null;TI=null;return}if(Math.hypot(PI.x-to.x,PI.z-to.z)<.3){A.arr=1;return}TP=findPath(INT[MODE],PI.x,PI.z,to.x,to.z);TI=null;if(!TP)abortSeq(A,"🚧 Can't get there. Something is in the way.")},
+  tick(A,dt){A.step="walk";if(A.arr){A.arr=0;return true}
+   if(A.up){if(PI.sit){PI.sd=0;return false}A.up=0;A.wb=1e9;A.wt=0;if(Math.hypot(PI.x-to.x,PI.z-to.z)<.3)return true;TP=findPath(INT[MODE],PI.x,PI.z,to.x,to.z);TI=null;if(!TP){abortSeq(A,"🚧 Can't get there. Something is in the way.");return false}}
+   const d=Math.hypot(PI.x-to.x,PI.z-to.z);
+   if(A.wg){A.wg.t+=dt;const k=Math.min(1,A.wg.t/.35);PI.x=A.wg.x+(to.x-A.wg.x)*k;PI.z=A.wg.z+(to.z-A.wg.z)*k;PI.mv=0;if(k>=1){A.wg=null;return true}return false}
+   if(d<A.wb-.05){A.wb=d;A.wt=0}else A.wt+=dt||0;
+   if(A.wt>.8&&d<1.6){TP=null;TI=null;A.wg={x:PI.x,z:PI.z,t:0};return false}
+   if(TP&&!TP.length)TP=null;if(!TP&&!TI){if(d<.35){PI.mv=0;return true}TP=findPath(INT[MODE],PI.x,PI.z,to.x,to.z);if(!TP)abortSeq(A,"🚧 Can't get there. Something is in the way.")}return false}}),
  face:(ry,lbl)=>({lbl,tick(A,dt,t){A.step="turn";PI.mv=0;TP=null;TI=null;const r=typeof ry==="function"?ry():ry;pl.tang=r;let df=r-(pl.ang||0);while(df>Math.PI)df-=2*Math.PI;while(df<-Math.PI)df+=2*Math.PI;return Math.abs(df)<.1||t>1.2}}),
  anim:(dur,lbl,fn)=>({lbl,tick(A,dt,t){A.step="anim";PI.mv=0;const k=Math.min(1,t/dur);fn&&fn(k,A,t);return k>=1}}),
  sit:(seat,lbl)=>({lbl,start(A){A.step="sit";sitDown({x:PI.x,z:PI.z,sit:seat});A.seated=1},tick(A){A.step="sit";return PI.sw>=.99}}),

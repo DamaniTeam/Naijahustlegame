@@ -35,7 +35,7 @@ three.js is bundled in `lib/`.
     `needs.js`, `reactions.js`, `mood.js`, `nudge.js`
   - Player and screen: `move.js`, `wardrobe.js`, `crowd.js`, `create.js`, `lifestart.js`, `events.js`, `perf.js`,
     `hudx.js`, `music.js`
-  - Help and settings: `guide.js` (first-play guide), `release.js` (talk and local-language settings, credits)
+  - Help and settings: `guide.js` (first-play guide), `release.js` (talk and local-language settings, credits), `gym.js` (gym workouts)
 - `ASSET_REGISTER.md` — every asset, where it came from and its licence. `licenses/` — the licence files.
 - `CLAUDE.md` — detailed development notes.
 

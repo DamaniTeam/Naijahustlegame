@@ -326,6 +326,20 @@ Open `index.html` in a browser, or run any static file server in this folder.
   treats a missing distance as 1 km (a bad call had turned cash into NaN). Seen, not fixed yet (owner to decide): money
   tips box on day 1 for a student with ₦15k (₦6k/day costs) incl. a bank-loan tip at age 17; long action-button labels
   truncate ("Go into the Tech H…"); NPC speech bubbles near the screen edge get clipped.
+- FIXED (Dec 29, owner: "the character hangs ~3 s then snaps and does the activity"): PH.walk (index.html) started
+  while seated never moved (seated players can't walk) — found by testing "drink water" from the parlour sofa: stuck
+  20 s+. Now PH.walk stands up first (PI.sd=0, waits for !PI.sit), and if the player stops getting closer for 0.8 s
+  within 1.6 m of the spot it glides the last bit (0.35 s) instead of freezing. Normal walks unchanged (tested).
+- Gym workouts you can see (Dec 29, owner; gym.js GYM): BUILD.gym wrapped (patch(): spot fns replaced, new
+  "Dumbbells" spot at the rack 5.6,1.7, I.tick chained). Each machine is a startSeq; the room tick draws the body
+  after animW (state S): Treadmill (free one at -3.6; step up onto the belt y .26, face the console, run pose by pace,
+  belt stripes scroll; Easy jog 30m Fit +3 / Steady run 1h Fit +6 / Sprint intervals 30m Fit +5), Bench press (sit,
+  lie back about the hips — head to the rack, legs bent off the end — lift the rack bar, reps with the bar following
+  the hands, re-rack, sit up; Light 30m Fit +3 / Heavy 1h Fit +6), Punching bag (guard, jab-cross, bag swings on a
+  spring; 3 rounds 30m Fit +2 Mood +10 Stress −10 / 6 rounds 1h Fit +4 Mood +15 Stress −15), Dumbbells (pick up a pair
+  — two rack dumbbells hide, hand-held ones follow the hands — curls; 30m Fit +3). Same pass rule (hasPass) and
+  "too tired" check (chk me:20). The old tap game (equip/tapGame) is no longer used by the gym. Cancel steps off /
+  re-racks / sits up properly. Screenshots checked from above and from the side.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
