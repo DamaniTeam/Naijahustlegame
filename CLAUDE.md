@@ -364,6 +364,16 @@ Open `index.html` in a browser, or run any static file server in this folder.
   as a toast; not when family is at home), and any #pn menu click on an option starting 📞 / "Call …" or a 📞 popup
   answered (not Ignore/Decline/Later/No…). Looks only: the call's own go()/use() charges time and stats, once.
   Refused while an activity runs or asleep; stops if one starts. Tested outdoors, at home, popup ignore = no call.
+- Body moves stage 3 (Dec 29, owner "Yes"): talking + dancing (anims.js; clips talk = Idle_Talking_Loop, sitTalk =
+  Sitting_Talking_Loop, dance = Dance_Loop; animdata.js ~32 KB). Conversations (social.js SOC.CV, Moves = New): ANIM.conv
+  — the player gestures while CV.state==="say", the partner while CV.w.talking (outdoor NP via animW/post, indoor via
+  npcAnim), the listener stands/sits easy (idle/sit clip); weight eases 0↔1. Indoor people: npcAnim (index.html) is now
+  npcAnim0 + ANIM.npc(r,kind): "dance" → Dance_Loop, "talk" → Idle_Talking, "idle" → idle clip (club dancers, beach DJ
+  crowd, room NPCs, wardrobe preview); "serve"/"run" and npcs with their own n.ov unchanged. Player dancing: full-body
+  layer (pl.lay full:1). Beach "Dance to the music" holds it for the activity (ANIM.hold("dance",on), landmarks.js
+  danceNow); any #pn option starting 💃/🕺 or "Dance" (club tap game, owambe, events) plays ANIM.moment("dance",8) and
+  keeps going while a 💃/🕺 panel is open (max 25 s); stops if you walk away. Tested: conversation exchange (player
+  cvw .87 while saying, partner .98 while replying), club 7pm tap game, beach DJ; phone, gym unchanged.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.

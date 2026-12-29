@@ -10,7 +10,7 @@
    old hand-made poses).
    ===================================================================== */
 const ANIM=(()=>{
-const D=window.ANIMDATA;if(!D||typeof THREE==="undefined")return{pre(){},post(){},reset(){},on:()=>false,setOn(){}};
+const D=window.ANIMDATA;if(!D||typeof THREE==="undefined")return{pre(){},post(){},reset(){},npc(){},moment(){return false},hold(){},on:()=>false,setOn(){}};
 const K=D.keys,NB=K.length,C={};
 const SOFTK={clL:1,clR:1,uaL:1,uaR:1,laL:1,laR:1,thL:1,thR:1,shL:1,shR:1,ftL:1,ftR:1};
 function dec(k,soft){const c=D.c[k];if(!c)return null;const raw=atob(c.b),a=new Float32Array(raw.length);
@@ -19,7 +19,7 @@ function dec(k,soft){const c=D.c[k];if(!c)return null;const raw=atob(c.b),a=new 
   /* soften toward the rest pose (identity) for a calmer stance */
   let x=a[i]*s,y=a[i+1]*s,z=a[i+2]*s,w=a[i+3]*s+(1-s);const n=Math.hypot(x,y,z,w)||1;a[i]=x/n;a[i+1]=y/n;a[i+2]=z/n;a[i+3]=w/n}
  return{n:c.n,d:c.d,a}}
-C.walk=dec("walk");C.idle=dec("idle",.5);C.sit=dec("sit");C.jog=dec("jog");C.phone=dec("phone");
+C.walk=dec("walk");C.idle=dec("idle",.5);C.sit=dec("sit");C.jog=dec("jog");C.phone=dec("phone");C.talk=dec("talk");C.sitTalk=dec("sitTalk");C.dance=dec("dance");
 let ON=true;try{ON=localStorage.getItem("nh_moves")!=="0"}catch(e){}
 const T=[0,0,0,0],Q1=new THREE.Quaternion(),Q2=new THREE.Quaternion(),Q3=new THREE.Quaternion(),QP=new THREE.Quaternion();
 function samp(c,u,j,out){const f=(((u%1)+1)%1)*c.n,i0=Math.floor(f)%c.n,i1=(i0+1)%c.n,t=f-Math.floor(f),a=c.a,p=(i0*NB+j)*4,q=(i1*NB+j)*4;
@@ -36,12 +36,34 @@ function post(o,mw,sws,ph,t,ovw){if(!o.R0)return;const W=ON?1-Math.min(1,ovw||0)
   samp(C.idle,ui,j,Q1);if(mw>.01){samp(C.walk,uw,j,Q2);Q1.slerp(Q2,mw)}
   if(sws>.01){samp(C.sit,us,j,Q3);Q1.slerp(Q3,sws)}
   QP.copy(r).multiply(Q1);if(W>=.99)b.quaternion.copy(QP);else b.quaternion.slerp(QP,W)}o.aD=1}
- if(o.lay)layer(o,t)}
-/* upper-body layer (phone call): arms, shoulders, chest, neck, head follow the clip over whatever the legs do */
+ if(ON)conv(o,t,sws);if(o.lay)layer(o,t,mw)}
+/* one clip over the whole body (or the masked part) at weight w */
+function put(o,c,u,w,mask){if(!c||w<.01)return;for(let j=0;j<NB;j++){const m=mask?mask[K[j]]:1;if(!m)continue;const b=o.B[K[j]],r=o.R0[j];if(!b||!r)continue;samp(c,u,j,Q1);QP.copy(r).multiply(Q1);if(w*m>=.99)b.quaternion.copy(QP);else b.quaternion.slerp(QP,w*m)}o.aD=1}
+/* conversations (social.js): whoever is speaking gestures (Idle_Talking / Sitting_Talking), the listener stands
+   or sits easy; replaces the old talk pose while the Moves setting is New */
+function conv(o,t,sws){const CV=typeof SOC!=="undefined"&&SOC.CV;if(!CV||!CV.w)return;
+ const me=typeof pl!=="undefined"&&o===pl&&typeof ACTV!=="undefined"&&ACTV&&ACTV.step==="talk",them=CV.w.model===o||(CV.w.model&&CV.w.model.g===o.g);if(!me&&!them)return;
+ const speaking=me?CV.state==="say":!!CV.w.talking,sit=me?(typeof PI!=="undefined"&&PI.sit&&MODE!=="out"):(sws>.5);
+ const dt=Math.min(.1,Math.max(0,t-(o.cvT||t)));o.cvT=t;o.cvw=(o.cvw||0)+((speaking?1:0)-(o.cvw||0))*Math.min(1,dt*4);
+ const u0=t/C.idle.d+(o.aOff||(o.aOff=Math.random()*7));put(o,sit?C.sit:C.idle,u0,1);put(o,sit?C.sitTalk:C.talk,t/C.talk.d+(o.aOff||0),o.cvw)}
+/* layers on the player: "phone" = upper body only; "dance" = whole body (stops if you walk off) */
 const MASK={sp3:.5,sp1:.8,neck:1,head:.7,clL:1,clR:1,uaL:1,uaR:1,laL:1,laR:1,hL:1,hR:1};
-function layer(o,t){const L=o.lay,dt=Math.min(.1,Math.max(0,t-(L.lt||t)));L.lt=t;L.w+=(L.tw-L.w)*Math.min(1,dt*5);if(L.tw===0&&L.w<.02){o.lay=null;return}
- const c=C[L.c];if(!c)return;const u=(t-(L.t0||(L.t0=t)))/c.d;
- for(let j=0;j<NB;j++){const m=MASK[K[j]];if(!m)continue;const b=o.B[K[j]],r=o.R0[j];if(!b||!r)continue;samp(c,u,j,Q1);QP.copy(r).multiply(Q1);b.quaternion.slerp(QP,L.w*m)}o.aD=1;if(L.c==="phone"&&typeof PHONE!=="undefined")PHONE.place(o)}
+function layer(o,t,mw){const L=o.lay,dt=Math.min(.1,Math.max(0,t-(L.lt||t)));L.lt=t;
+ if(L.keep&&performance.now()<L.max&&L.keep())L.until=Math.max(L.until||0,performance.now()+400);if(L.until&&performance.now()>L.until)L.tw=0;if(L.full&&(mw||0)>.3&&!L.hold)L.tw=0;
+ L.w+=(L.tw-L.w)*Math.min(1,dt*5);if(L.tw===0&&L.w<.02){o.lay=null;return}
+ const c=C[L.c];if(!c)return;const u=(t-(L.t0||(L.t0=t)))/c.d;put(o,c,u,L.w,L.full?null:MASK);if(L.c==="phone"&&typeof PHONE!=="undefined")PHONE.place(o)}
+/* indoor people (npcAnim in index.html): dancers dance, talkers gesture, everyone else stands easy */
+function npc(r,k,t,ph){if(!ON||!r.B)return;if(!r.R0)pre(r);if(!r.R0)return;const off=(ph||0)*1.7;
+ const CV=typeof SOC!=="undefined"&&SOC.CV,isCv=CV&&CV.w&&(CV.w.model===r||(CV.w.model&&CV.w.model.g===r.g));
+ if(isCv){conv(r,t,0);return}
+ if(k==="dance")put(r,C.dance,t/C.dance.d+off,1);else if(k==="talk")put(r,C.talk,t/C.talk.d+off,1);else if(k==="idle"||!k)put(r,C.idle,t/C.idle.d+off,1)}
+/* a short visible move on the player (menu dances): only when nothing else is going on */
+function moment(c,sec,keep){if(typeof pl==="undefined"||!C[c])return false;if((typeof ACTV!=="undefined"&&ACTV)||(typeof G!=="undefined"&&G.sleeping))return false;if(!pl.R0){const on=ON;ON=true;pre(pl);ON=on}
+ pl.lay={c,w:pl.lay&&pl.lay.c===c?pl.lay.w:0,tw:1,full:1,until:performance.now()+sec*1000,keep,max:performance.now()+25000};return true}
+/* a long move held by an activity (beach dancing): on(true) at start, on(false) at the end */
+function hold(c,on){if(typeof pl==="undefined"||!C[c])return;if(on){if(!pl.R0){const o=ON;ON=true;pre(pl);ON=o}if(!pl.lay||pl.lay.c!==c)pl.lay={c,w:0,tw:1,full:1,hold:1}}else if(pl.lay&&pl.lay.c===c)pl.lay.tw=0}
+document.addEventListener("click",e=>{const b=e.target&&e.target.closest&&e.target.closest("#pn button.a");if(!b||b.disabled||b.dataset.i==="x")return;
+ const lab=(b.childNodes[0]&&b.childNodes[0].textContent||b.textContent||"").trim();if(!/^(💃|🕺)|^dance\b/i.test(lab))return;setTimeout(()=>moment("dance",8,()=>{const pn=document.getElementById("pn"),h=pn&&pn.style.display!=="none"&&pn.querySelector("h3");return !!(h&&/💃|🕺/.test(h.textContent))}),120)},true);
 /* Anything that poses a body after animW (lying in bed, gym, film set...) calls humanPose again.
    humanPose only sets the bones it uses, so humanPose calls reset() first: every bone back to the
    rest pose — otherwise a clip's shoulder or neck turn would stay on. */
@@ -54,7 +76,7 @@ function setOn(v){ON=!!v;try{localStorage.setItem("nh_moves",v?"1":"0")}catch(e)
  const host=ref.closest(".gfx");(host.nextElementSibling&&host.nextElementSibling.classList.contains("gfxn")?host.nextElementSibling:host).after(row,n);
  const draw=()=>{const el=document.getElementById("anM");el.innerHTML='<button class="'+(ON?"on":"")+'" data-m="1">New</button><button class="'+(ON?"":"on")+'" data-m="0">Classic</button>';
   el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{setOn(b.dataset.m==="1");draw()})};draw()})();
-return{pre,post,reset,on:()=>ON,setOn,C}})();
+return{pre,post,reset,npc,moment,hold,on:()=>ON,setOn,C}})();
 /* =====================================================================
    PHONE — you can see phone calls (Dec 29, body moves stage 2). The player
    lifts a phone to the ear (Quaternius Idle_TalkingPhone_Loop, upper body

@@ -1004,7 +1004,8 @@ function animW(o,px,pz,ph,mv,sw,sit,by){sw=sw||0;
  {const ov=o===pl?(typeof studyOverlay==="function"?studyOverlay(t):null):(o.ovf?o.ovf(t):null);if(ov)o.lastOv=ov;o.ovw=(o.ovw||0)+((ov?1:0)-(o.ovw||0))*MOVE.angK(5);
   if(o.lastOv&&o.ovw>.001)for(const k in o.lastOv)pp[k]=(pp[k]||0)*(1-o.ovw)+o.lastOv[k]*o.ovw}
  if(typeof ANIM!=="undefined")ANIM.pre(o);humanPose(o,pp);if(typeof ANIM!=="undefined")ANIM.post(o,mw,sws,ph,t,o.ovw)}
-function npcAnim(r,kind,t,ph){const k=kind||"idle",s=Math.sin(t*(k==="dance"?5:k==="run"?9:k==="talk"?2.5:1.4)+ph);
+function npcAnim(r,kind,t,ph){npcAnim0(r,kind,t,ph);if(typeof ANIM!=="undefined")ANIM.npc(r,kind||"idle",t,ph)}
+function npcAnim0(r,kind,t,ph){const k=kind||"idle",s=Math.sin(t*(k==="dance"?5:k==="run"?9:k==="talk"?2.5:1.4)+ph);
  if(k==="dance"){r.g.position.y=Math.abs(s)*.08;humanPose(r,{hL:-.2+s*.15,hR:-.2-s*.15,kL:.35+s*.15,kR:.35-s*.15,aL:-2.3+s*.35,aR:-2.3-s*.35,oL:.3,oR:.3,eL:-.4,eR:-.4,sp:.08,twist:s*.2,hd:s*.08});r.g.rotation.y+=.008}
  else if(k==="run"){humanPose(r,{hL:s*.7,hR:-s*.7,kL:.2+Math.max(0,-s)*1.1,kR:.2+Math.max(0,s)*1.1,aL:-s*.6,aR:s*.6,eL:-1.2,eR:-1.2,sp:.1});r.g.position.y=.27+Math.abs(Math.cos(t*9+ph))*.04}
  else if(k==="talk")humanPose(r,{aR:-.55+s*.2,eR:-1+s*.3,aL:.05,hd:s*.05,hy:s*.1});
