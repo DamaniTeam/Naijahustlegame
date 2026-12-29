@@ -354,6 +354,16 @@ Open `index.html` in a browser, or run any static file server in this folder.
   street crowd npcAnim (talk/dance/run kinds), activity overlays, vehicles. Credits + ASSET_REGISTER + licenses updated.
   Next (owner to decide): more clips (UAL2 Consume for eating/drinking, Idle_TalkingPhone, Sitting_Talking, Dance,
   Push, PickUp, Farm_*), street crowd, sit-down/stand-up transitions.
+- Body moves stage 2 (Dec 29, owner "Yes" to eating, drinking, phone calls): NO eating or drinking clip exists in
+  either free pack (UAL2 "Consume" is a reach-out-and-grab move, checked on the mannequin), so eating/drinking keep
+  the old hand-to-mouth poses (NEEDS.mimic, drinkOv, eatOv). Phone calls are now visible (anims.js PHONE):
+  Idle_TalkingPhone_Loop baked as an UPPER-BODY layer (ANIM layer(): pl.lay={c,w,tw}, MASK sp3 .5/sp1 .8/neck/head .7/
+  clavicles/arms; legs keep idle/walk/sit, works in Classic too), dark phone prop placed each frame between the right
+  wrist and the head, screen to the cheek. PHONE.talk(who,[[me,them]],sec) shows both lines as bubbles (me, then
+  "📞 Who: …", 3.7 s apart). Triggers: Phone app callMenu say() (life.js; closes the phone so you see the call, result
+  as a toast; not when family is at home), and any #pn menu click on an option starting 📞 / "Call …" or a 📞 popup
+  answered (not Ignore/Decline/Later/No…). Looks only: the call's own go()/use() charges time and stats, once.
+  Refused while an activity runs or asleep; stops if one starts. Tested outdoors, at home, popup ignore = no call.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
