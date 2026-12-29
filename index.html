@@ -120,6 +120,8 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="wardrobe.js"></script>
 <script src="map.js"></script>
 <script src="crowd.js"></script><script src="create.js"></script><script src="markets.js"></script><script src="citymap.js"></script><script src="needs.js"></script><script src="shopbag.js"></script><script src="reactions.js"></script><script src="mood.js"></script><script src="lifestart.js"></script><script src="events.js"></script><script src="perf.js"></script><script src="hudx.js"></script><script src="airport.js"></script><script src="techhub.js"></script><script src="travel.js"></script><script src="startup.js"></script><script src="places.js"></script><script src="uni.js"></script><script src="office.js"></script><script src="townhall.js"></script><script src="landmarks.js"></script><script src="wc.js"></script><script src="nudge.js"></script><script src="lagoslife.js"></script><script src="guide.js"></script><script src="release.js"></script><script src="gym.js"></script>
+<script src="animdata.js"></script>
+<script src="anims.js"></script>
 <script src="transport.js"></script>
 <script src="balogun.js"></script>
 <script src="supermarket.js"></script>
@@ -976,7 +978,7 @@ function mkP(o,par){const fem=!!o.fem,bd=o.build!==undefined?o.build:(((o.skin||
  {const cs=KIT.blob(g,0,0,.9,.9,.42);r.cs=cs}humanPose(r,{});(par||S3).add(g);if(typeof CROWD!=="undefined"&&par!==false)CROWD.reg(r);return r}
 /* pose: all angles in radians; bones rest with no rotation, so x = swing forward/back, z = sideways */
 const EA=new THREE.Vector3();
-function humanPose(r,p){const B=r.B,sw=p.sw||0;
+function humanPose(r,p){if(r.aD&&typeof ANIM!=="undefined")ANIM.reset(r);const B=r.B,sw=p.sw||0;
  B.thL.rotation.set(p.hL||0,0,0);B.thR.rotation.set(p.hR||0,0,0);
  B.shL.rotation.set(p.kL||0,0,0);B.shR.rotation.set(p.kR||0,0,0);
  B.ftL.rotation.set(-((p.hL||0)+(p.kL||0))*.9*(sw?1:.6),0,0);B.ftR.rotation.set(-((p.hR||0)+(p.kR||0))*.9*(sw?1:.6),0,0);
@@ -1001,7 +1003,7 @@ function animW(o,px,pz,ph,mv,sw,sit,by){sw=sw||0;
   aL:(-s*.35)*w-.25*sws-lean*.6,aR:(s*.35)*w-.25*sws-lean*.6,oL:.02,oR:.02,eL:-.2-Math.max(0,s)*.35-.7*sws,eR:-.2-Math.max(0,-s)*.35-.7*sws,sp:.05*mw+Math.sin(t*1.6)*.012*(1-mw)+lean,twist:-s*.08*w,hd:-lean*.4,hy:0};
  {const ov=o===pl?(typeof studyOverlay==="function"?studyOverlay(t):null):(o.ovf?o.ovf(t):null);if(ov)o.lastOv=ov;o.ovw=(o.ovw||0)+((ov?1:0)-(o.ovw||0))*MOVE.angK(5);
   if(o.lastOv&&o.ovw>.001)for(const k in o.lastOv)pp[k]=(pp[k]||0)*(1-o.ovw)+o.lastOv[k]*o.ovw}
- humanPose(o,pp)}
+ if(typeof ANIM!=="undefined")ANIM.pre(o);humanPose(o,pp);if(typeof ANIM!=="undefined")ANIM.post(o,mw,sws,ph,t,o.ovw)}
 function npcAnim(r,kind,t,ph){const k=kind||"idle",s=Math.sin(t*(k==="dance"?5:k==="run"?9:k==="talk"?2.5:1.4)+ph);
  if(k==="dance"){r.g.position.y=Math.abs(s)*.08;humanPose(r,{hL:-.2+s*.15,hR:-.2-s*.15,kL:.35+s*.15,kR:.35-s*.15,aL:-2.3+s*.35,aR:-2.3-s*.35,oL:.3,oR:.3,eL:-.4,eR:-.4,sp:.08,twist:s*.2,hd:s*.08});r.g.rotation.y+=.008}
  else if(k==="run"){humanPose(r,{hL:s*.7,hR:-s*.7,kL:.2+Math.max(0,-s)*1.1,kR:.2+Math.max(0,s)*1.1,aL:-s*.6,aR:s*.6,eL:-1.2,eR:-1.2,sp:.1});r.g.position.y=.27+Math.abs(Math.cos(t*9+ph))*.04}

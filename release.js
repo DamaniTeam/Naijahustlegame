@@ -20,7 +20,7 @@ const CREDITS=
  '<p class="cr1"><b>Naija Hustle</b><br>A Damani game · made by Damani Group</p>'+
  '<h4>Made for this game</h4><p>Streets, buildings, markets, homes, vehicles, props, textures, packaging art, sounds and the Afrobeats-style background music are all made in code for Naija Hustle. Businesses, brands and products in the game are made up.</p>'+
  '<h4>Characters</h4><p>3D people generated from the <b>MakeHuman</b> base mesh (CC0), with clothes and hair made for Naija Hustle.</p>'+
- '<h4>Furniture models</h4><p><b>Furniture Kit</b> by <b>Kenney</b> (kenney.nl), CC0 1.0. Thank you, Kenney!</p>'+
+ '<h4>Body moves</h4><p>Walking, standing and sitting moves from the <b>Universal Animation Library</b> by <b>Quaternius</b> (quaternius.com), CC0 1.0, fitted to our characters. Thank you, Quaternius!</p>'+'<h4>Furniture models</h4><p><b>Furniture Kit</b> by <b>Kenney</b> (kenney.nl), CC0 1.0. Thank you, Kenney!</p>'+
  '<h4>3D engine</h4><p><b>three.js</b> r128 with GLTFLoader and SkeletonUtils. MIT licence, © 2010–2021 three.js authors. <button id="relLic" class="lk">Show licence</button></p><pre id="relLicT" style="display:none"></pre>'+
  '<h4>Real places</h4><p>Nigerian cities, areas, landmarks and universities appear as the setting. Prices, fares and local-language lines are approximate and are being checked with people who live there.</p>'+
  '<button id="relX" class="cx">Close</button>';

@@ -341,6 +341,19 @@ Open `index.html` in a browser, or run any static file server in this folder.
   — two rack dumbbells hide, hand-held ones follow the hands — curls; 30m Fit +3). Same pass rule (hasPass) and
   "too tired" check (chk me:20). The old tap game (equip/tapGame) is no longer used by the gym. Cancel steps off /
   re-racks / sits up properly. Screenshots checked from above and from the side.
+- Body moves stage 1 (Dec 29, owner approved free Quaternius packs; both UAL1 and UAL2 Standard zips uploaded, CC0):
+  anims.js ANIM + animdata.js (ANIMDATA). Clips retargeted offline in the headless page (tools/anim/bake.py): limbs by
+  bone direction (clavicle/upper arm/forearm/thigh/shin follow the source bone's world direction), pelvis/spine/neck/
+  head/feet by world-rotation delta; stored per bone as rotation from each rig's rest pose (humanPose(o,{}) → o.R0),
+  int8, 15–30 fps (export.py). MakeHuman spine order: spine05 is lowest (spine_01→sp5, spine_03→sp1). Used: walk =
+  Walk_Formal_Loop (stride 1.33 m per cycle, matches the game's 4.6 rad/m phase), idle = Idle_Loop softened 50% on
+  arms/legs, sit = Sitting_Idle_Loop; jog baked, not used yet. animW: ANIM.pre(o) before humanPose, ANIM.post(o,mw,sws,
+  ph,t,o.ovw) after (blend idle→walk by mw, →sit by sws; activity poses ovw win). humanPose starts with ANIM.reset(r)
+  when r.aD (a clip touched it) so later poses (bed, gym, film) don't keep clip shoulder/neck turns (the main script's
+  humanPose can't be wrapped from outside). Pause → "Moves: New / Classic" (localStorage nh_moves). NOT changed:
+  street crowd npcAnim (talk/dance/run kinds), activity overlays, vehicles. Credits + ASSET_REGISTER + licenses updated.
+  Next (owner to decide): more clips (UAL2 Consume for eating/drinking, Idle_TalkingPhone, Sitting_Talking, Dance,
+  Push, PickUp, Farm_*), street crowd, sit-down/stand-up transitions.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
