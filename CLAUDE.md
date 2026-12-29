@@ -320,6 +320,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
   1798380707-c6f1 = exactly the preview's 59 files (sha256 checked, same as preview 1798380601-8cda). Was a single
   3.1 MB index.html from Dec 12. Save key unchanged ("naija-hustle-v2"), so saves on that page continue.
   From now on the main artifact again needs the owner's approval for each update.
+  Dec 29 (owner said yes): main updated to 1798502782-bf63 = preview 1798502173-d234 + airport.js NaN guard (gym, walk fix).
 - Play-test (Dec 28, headless phone-size run as a UNILAG 100L student in Lagos, real taps): creation, guide, joystick,
   inventory/phone/My life/map, supermarket (basket → drinks fridge → rice → queue → pay → bag home), campus shuttle +
   small chops + faculty, Balogun danfo from Mushin bus stop, home, bed menu all work; no JS errors. Hardening: AIR.rides
