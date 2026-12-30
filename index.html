@@ -1585,7 +1585,7 @@ function intStep(dt,vx,vy){if(typeof TRANS!=="undefined"&&TRANS.busy()&&TRANS.ti
   else exitInt()}}
 let lastRI=0;
 function renderInt(){ydot();const I=INT[MODE],t=performance.now()/1000,dti=Math.min(.05,lastRI?t-lastRI:0);lastRI=t;
- if(PI.sit){PI.sw=Math.max(0,Math.min(1,(PI.sw||0)+(PI.sd?1:-1)*dti/.45));if(!PI.sd&&PI.sw<=0){PI.sit=null;PI.sw=0}}
+ if(PI.sit){PI.sw=Math.max(0,Math.min(1,(PI.sw||0)+(PI.sd?1:-1)*dti/(typeof ANIM!=="undefined"&&ANIM.on()?.8:.45)));if(!PI.sd&&PI.sw<=0){PI.sit=null;PI.sw=0}}
  if(!(typeof TRANS!=="undefined"&&TRANS.pose()))animW(pl,PI.x,PI.z,PI.f,PI.mv,PI.sw||0,PI.sit);if(typeof LIFE!=="undefined")LIFE.post();if(I.tick)I.tick(t,dti);
  if(I.walls){const cp2=cam.position;if(!I.decorL)linkDecor(I);I.walls.forEach(w=>{const dd=(cp2.x-w.px)*w.nx+(cp2.z-w.pz)*w.nz,ext=Math.abs(w.px)>I.w/2-.4||Math.abs(w.pz)>I.d/2-.4,tg=(ext&&dd>0)||wallBlocks(w,cp2)||wallRay(w,cp2)?.12:1;w.o+=(tg-w.o)*.2;w.mats.forEach(m=>{m.opacity=w.o;m.depthWrite=w.o>.9});if(w.decor)w.decor.forEach(o=>o.visible=w.o>.55)});
   const h=hr(),day2=h>=6&&h<18.8,amber=h>=16&&h<18.8;I.sun.intensity=day2?(amber?.95:1.15):0;I.sun.color.copy(lin(amber?0xffb070:0xffd9a8));I.hemi.intensity=day2?.62:.3;

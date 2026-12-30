@@ -374,6 +374,19 @@ Open `index.html` in a browser, or run any static file server in this folder.
   danceNow); any #pn option starting 💃/🕺 or "Dance" (club tap game, owambe, events) plays ANIM.moment("dance",8) and
   keeps going while a 💃/🕺 panel is open (max 25 s); stops if you walk away. Tested: conversation exchange (player
   cvw .87 while saying, partner .98 while replying), club 7pm tap game, beach DJ; phone, gym unchanged.
+- Body moves stage 4 (Dec 30, owner "fix these things first then update the main game"): animdata.js ~42 KB adds
+  sitIn = Sitting_Enter, sitOut = Sitting_Exit, pick = PickUp_Table. (1) Sitting down / standing up: ANIM.post picks
+  Sitting_Enter or Sitting_Exit by the direction sws moves (o.swP/o.swD) and samples it by progress (once(): no wrap);
+  the player's sit move takes .8 s with Moves New (was .45; index.html PI.sw). (2) Arm-only activity poses no longer
+  freeze the legs: if the overlay (studyOverlay / ovf → o.lastOv) has no hL/hR/kL/kR/sw keys, the clip drives the body
+  and only the bones those keys use (ARMK: aL/eL/oL → clavicle/upper arm/forearm/wrist, sp → root+spine, hd/hy → neck/
+  head) are put back from the old pose — basket/trolley carry, eating standing, need gestures, talk pose. (3) Hand-
+  animated walkers use clips: supermarket shoppers (walkPose → ANIM.pose walk/idle), salon staff (map.js), "run" kind
+  NPCs → Jog_Fwd_Loop (gym treadmills, park joggers). Street crowds and market walkers already went through animW.
+  (4) Supermarket: trolley → walking legs with both hands on the handle; picking an item with a trolley plays
+  PickUp_Table on the right arm/chest (ANIM.oneShot, UPM mask); with a basket the old left-arm reach stays (basket is
+  in the right hand). UAL Push_Loop was not used: it is a heavy shove, not a trolley push. Tested sit in/out frames,
+  trolley walk + pick, gym, phone, conversation, club, beach, walk timings — no errors.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.

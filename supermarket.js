@@ -292,7 +292,7 @@ function trolleyMesh(){const g=new THREE.Group(),ch=std(0xd5d8dc,.25,.9),wire=ne
  const hm=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.56,8),std(0xc0392b,.5));hm.rotation.z=Math.PI/2;hm.position.set(0,1.0,-.47);g.add(hm);
  const wh=new THREE.CylinderGeometry(.05,.05,.03,10),wm=std(0x1c1c1c,.7);[[-.22,-.36],[.22,-.36],[-.22,.36],[.22,.36]].forEach(([x,z])=>{const w=new THREE.Mesh(wh,wm);w.rotation.z=Math.PI/2;w.position.set(x,.05,z);g.add(w)});return g}
 /* ---------- shoppers that walk the aisles, queue and pay ---------- */
-function walkPose(r,t,mv){const s=Math.sin(t*7);if(mv)humanPose(r,{hL:s*.45,hR:-s*.45,kL:.15+Math.max(0,-s)*.5,kR:.15+Math.max(0,s)*.5,aL:-s*.3,aR:-.15,eR:-.35,eL:-.3});else humanPose(r,{aR:-.15,eR:-.35})}
+function walkPose(r,t,mv){if(typeof ANIM!=="undefined"&&ANIM.pose(r,mv?"walk":"idle",mv?t*.72:t/4+(r.aOff||0)))return;const s=Math.sin(t*7);if(mv)humanPose(r,{hL:s*.45,hR:-s*.45,kL:.15+Math.max(0,-s)*.5,kR:.15+Math.max(0,s)*.5,aL:-s*.3,aR:-.15,eR:-.35,eL:-.3});else humanPose(r,{aR:-.15,eR:-.35})}
 function shopper(I,look,i){const r=I.npc(look,0,D/2-.5,Math.PI,"idle",0),n=I.npcs[I.npcs.length-1];const b=basketMesh().clone();b.scale.setScalar(.85);I.sc.add(b);
  const S={r,n,b,x:0,z:D/2-.4,ang:Math.PI,path:[],st:"gone",wait:1.5+i*5,lt:0,items:0};n.ov=(n0,t)=>{const dt=Math.min(.1,Math.max(0,t-(S.lt||t)));S.lt=t;stepShopper(I,S,dt,t)};return S}
 const AISLES=[-3.5,-.5,-6.5];
@@ -332,7 +332,7 @@ function updCarry(I,t){if(!SM.mesh)return;if(SM.mesh.parent!==I.sc)I.sc.add(SM.m
  else{if(pl.B&&pl.B.hR){pl.B.hR.getWorldPosition(v)}else v.set(g.position.x+.25,.75,g.position.z);SM.mesh.position.set(v.x,v.y-(SM.carry==="bag"?.02:.25),v.z);SM.mesh.rotation.y=ry}
  if(SM.fill){const c=Math.min(12,bkCount());if(c!==SM.fill.count){const m4=new THREE.Matrix4();for(let i=0;i<c;i++){const tr=SM.carry==="trolley",x=((i%3)-1)*(tr?.14:.11),z=(Math.floor(i/3)%2-.5)*(tr?.25:.12),y=(tr?.62:.03)+Math.floor(i/6)*.09;m4.compose(new THREE.Vector3(x,y+.05,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,i*.7,0)),new THREE.Vector3(.1,.1+(i%3)*.03,.07));SM.fill.setMatrixAt(i,m4);SM.fill.setColorAt(i,lc(FILLC[i%FILLC.length]))}SM.fill.count=c;SM.fill.instanceMatrix.needsUpdate=true;if(SM.fill.instanceColor)SM.fill.instanceColor.needsUpdate=true}}}
 /* the item flies from the shelf into your basket, and your arm reaches for it */
-function grab(I,now){const sp=NEAR&&I.pickPts[NEAR.n];const p=sp||{x:PI.x,y:1,z:PI.z-.6};pl.tang=Math.atan2(p.x-PI.x,p.z-PI.z);SM.reach=now;
+function grab(I,now){const sp=NEAR&&I.pickPts[NEAR.n];const p=sp||{x:PI.x,y:1,z:PI.z-.6};pl.tang=Math.atan2(p.x-PI.x,p.z-PI.z);SM.reach=now;if(SM.carry==="trolley"&&typeof ANIM!=="undefined"&&ANIM.oneShot("pick"))SM.reach=0;
  const m=new THREE.Mesh(packGeo("box"),std(FILLC[Math.floor(Math.random()*FILLC.length)],.5));m.scale.set(.1,.13,.07);I.sc.add(m);SM.fly.push({m,a:new THREE.Vector3(p.x,p.y,p.z),t0:now})}
 function flyTick(I,now){SM.fly=SM.fly.filter(f=>{const q=Math.min(1,(now-f.t0)/650),b=SM.mesh?SM.mesh.position.clone().add(new THREE.Vector3(0,SM.carry==="trolley"?.8:.2,0)):pl.g.position.clone().add(new THREE.Vector3(0,.8,0));
   f.m.position.lerpVectors(f.a,b,q);f.m.position.y+=Math.sin(q*Math.PI)*.35;f.m.rotation.y=q*4;if(q>=1){I.sc.remove(f.m);return false}return true})}

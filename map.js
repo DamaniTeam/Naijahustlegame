@@ -59,7 +59,7 @@ function mkStylist(I,look,n,st){const S=SAL.st[st],home={x:S.x+.85,z:-3.2};const
  const H={o,r,home,x:home.x,z:home.z,tx:home.x,tz:home.z,work:0,ang:-Math.PI/2};
  o.ov=(n0,t)=>{const dt=Math.min(.1,Math.max(0,t-(H.lt||t)));H.lt=t;const dx=H.tx-H.x,dz=H.tz-H.z,d=Math.hypot(dx,dz),mv=d>.04;if(mv){const s2=Math.min(d,1.4*dt);H.x+=dx/d*s2;H.z+=dz/d*s2;H.ang=Math.atan2(dx,dz)}else if(H.face!=null)H.ang=H.face;
   r.g.position.set(H.x,0,H.z);r.g.rotation.y+=((H.ang-r.g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*.15;
-  if(mv){const s=Math.sin(t*7);humanPose(r,{hL:s*.45,hR:-s*.45,kL:.15+Math.max(0,-s)*.5,kR:.15+Math.max(0,s)*.5,aL:-s*.35,aR:s*.35,eL:-.3,eR:-.3})}
+  if(mv&&typeof ANIM!=="undefined"&&ANIM.pose(r,"walk",t*1.05)){}else if(mv){const s=Math.sin(t*7);humanPose(r,{hL:s*.45,hR:-s*.45,kL:.15+Math.max(0,-s)*.5,kR:.15+Math.max(0,s)*.5,aL:-s*.35,aR:s*.35,eL:-.3,eR:-.3})}
   else if(H.work){const s=Math.sin(t*6),c=Math.cos(t*4.3);humanPose(r,{aL:-1.9+s*.25,eL:-1.4+c*.3,aR:-2.1-c*.25,eR:-1.2+s*.35,oL:.25,oR:.25,hd:.45,sp:.32,twist:Math.sin(t*.7)*.15})}
   else npcAnim(r,"idle",t,o.ph)};
  return H}

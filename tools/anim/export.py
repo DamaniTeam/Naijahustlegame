@@ -1,6 +1,6 @@
 import json,base64,math
 d=json.load(open('/home/claude/anim/baked.json'))
-WANT={"walk":("Walk_Formal_Loop",1),"idle":("Idle_Loop",2),"sit":("Sitting_Idle_Loop",2),"jog":("Jog_Fwd_Loop",1),"phone":("Idle_TalkingPhone_Loop",2),"talk":("Idle_Talking_Loop",2),"sitTalk":("Sitting_Talking_Loop",2),"dance":("Dance_Loop",1)}
+WANT={"walk":("Walk_Formal_Loop",1),"idle":("Idle_Loop",2),"sit":("Sitting_Idle_Loop",2),"jog":("Jog_Fwd_Loop",1),"phone":("Idle_TalkingPhone_Loop",2),"talk":("Idle_Talking_Loop",2),"sitTalk":("Sitting_Talking_Loop",2),"dance":("Dance_Loop",1),"sitIn":("Sitting_Enter",1),"sitOut":("Sitting_Exit",1),"pick":("PickUp_Table",1)}
 out={"keys":d["keys"],"c":{}}
 for k,(nm,step) in WANT.items():
   c=d["clips"][nm];fr=c["frames"][::step];prev=None;buf=bytearray()
