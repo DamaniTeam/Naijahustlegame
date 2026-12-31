@@ -11,12 +11,12 @@ const WARD=(()=>{
 /* ---------- pieces ---------- */
 const TOPS=[{k:"shirt",n:"T-shirt",i:"👕"},{k:"long",n:"Long-sleeve shirt",i:"👔"},{k:"hoodie",n:"Hoodie",i:"🧥"},{k:"jacket",n:"Blazer & shirt",i:"🤵"},{k:"tunic",n:"Senator / kaftan top",i:"🥻"},{k:"buba",n:"Buba blouse",i:"👚",g:"f"}];
 const BOTS=[{k:"trousers",n:"Trousers",i:"👖"},{k:"skirt",n:"Skirt",i:"👗",g:"f"},{k:"wrap",n:"Wrapper / maxi skirt",i:"🩱",g:"f"},{k:"tunic",n:"Long kaftan",i:"🥻"},{k:"robe",n:"Agbada robe",i:"🧣",g:"m"}];
-const PATS=[{k:"plain",n:"Plain"},{k:"ankara",n:"Ankara"},{k:"ankara2",n:"Ankara swirl"},{k:"adire",n:"Adire"},{k:"asooke",n:"Aso-oke"},{k:"lace",n:"Lace"},{k:"stripes",n:"Stripes"},{k:"check",n:"Check"},{k:"dots",n:"Polka dots"},{k:"denim",n:"Denim"}];
+const PATS=[{k:"plain",n:"Plain"},{k:"ankara",n:"Ankara"},{k:"ankara2",n:"Ankara swirl"},{k:"adire",n:"Adire"},{k:"asooke",n:"Aso-oke"},{k:"lace",n:"Lace"},{k:"stripes",n:"Stripes"},{k:"check",n:"Check"},{k:"dots",n:"Polka dots"},{k:"denim",n:"Denim"},{k:"george",n:"George"},{k:"kente",n:"Kente"}];
 const SHOES=[[0xf2f2ee,"White trainers"],[0x1d1d1d,"Black"],[0x6b4226,"Brown leather"],[0xc8a27a,"Tan"],[0xb3261e,"Red"],[0x1c2a4a,"Navy"]];
 const HATS=[{k:"none",n:"No hat",i:"✖️"},{k:"cap",n:"Cap",i:"🧢"},{k:"fila",n:"Fila",i:"🎩",g:"m"},{k:"gele",n:"Gele",i:"👑",g:"f"},{k:"beanie",n:"Beanie",i:"🧶"}];
 const GLS=[{k:0,n:"No glasses",i:"✖️"},{k:1,n:"Glasses",i:"👓"},{k:2,n:"Sunglasses",i:"🕶️"}];
 /* premium pieces and fabrics unlock when you own an outfit that uses them (index into OUT). Basics are always yours. */
-const UNL={top_jacket:[4,13],top_tunic:[3,11],top_buba:[10],low_wrap:[10,12],low_tunic:[3],low_robe:[2],pat_ankara:[1,5,10],pat_ankara2:[1,5,10],pat_adire:[1,5,10,12],pat_asooke:[2,10,11],pat_lace:[2,13,11],hat_fila:[2,11,3],hat_gele:[10,5]};
+const UNL={top_jacket:[4,13],top_tunic:[3,11],top_buba:[10],low_wrap:[10,12],low_tunic:[3],low_robe:[2],pat_ankara:[1,5,10],pat_ankara2:[1,5,10],pat_adire:[1,5,10,12],pat_asooke:[2,10,11],pat_george:[2,10,11,12],pat_kente:[2,10,11],pat_lace:[2,13,11],hat_fila:[2,11,3],hat_gele:[10,5]};
 /* ---------- fabrics ---------- */
 const FX={};const hx=c=>"#"+c.toString(16).padStart(6,"0");
 function shade(c,f){const r=(c>>16)&255,g=(c>>8)&255,b=c&255,m=v=>Math.max(0,Math.min(255,Math.round(v*f)));return "rgb("+m(r)+","+m(g)+","+m(b)+")"}
@@ -34,22 +34,39 @@ function draw(k,c,q,S){const bs=hx(c),hi=lum(c)>150?"#1f2937":"#fdf6e3",ac=["#f6
  else if(k==="dots"){q.fillStyle=hi;for(let i=0;i<8;i++)for(let j=0;j<8;j++){q.beginPath();q.arc(i*S/8+(j%2)*S/16+S/32,j*S/8+S/16,S/40,0,7);q.fill()}}
  else if(k==="denim"){q.fillStyle="#3b5b86";q.fillRect(0,0,S,S);for(let i=0;i<S*8;i++){q.fillStyle=Math.random()<.5?"rgba(255,255,255,.12)":"rgba(10,20,40,.2)";q.fillRect(Math.random()*S,Math.random()*S,1+Math.random()*2,1)}}
  else if(k==="ankara"){for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=i*S/4+S/8,y=j*S/4+S/8;q.fillStyle=ac[(i+j)%4];q.beginPath();q.arc(x,y,S/12,0,7);q.fill();q.fillStyle=bs;q.beginPath();q.arc(x,y,S/26,0,7);q.fill();q.strokeStyle=ac[(i+j+2)%4];q.lineWidth=S/40;q.beginPath();q.moveTo(x-S/8,y-S/8);q.lineTo(x,y-S/16);q.lineTo(x+S/8,y-S/8);q.stroke()}}}
-function tex(k,c){const key=k+c;if(FX[key])return FX[key];const v=document.createElement("canvas");v.width=v.height=128;draw(k,c,v.getContext("2d"),128);const t=new THREE.CanvasTexture(v);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;
+function tex(k,c){if(typeof FAB!=="undefined")return FAB.tex(k,c);const key=k+c;if(FX[key])return FX[key];const v=document.createElement("canvas");v.width=v.height=128;draw(k,c,v.getContext("2d"),128);const t=new THREE.CanvasTexture(v);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;
  t.repeat.set(k==="stripes"||k==="asooke"?.6:k==="denim"?1:.18,k==="stripes"||k==="asooke"?.6:k==="denim"?1:.18);FX[key]=t;return t}
-function swatch(k,c){const v=document.createElement("canvas");v.width=v.height=48;draw(k,c,v.getContext("2d"),48);return v.toDataURL()}
+function swatch(k,c){if(typeof FAB!=="undefined")return FAB.swatch(k,c);const v=document.createElement("canvas");v.width=v.height=48;draw(k,c,v.getContext("2d"),48);return v.toDataURL()}
+/* garments: lift tops a little over bottoms (no jagged hem where they meet) and give plain cloth a weave */
+const INF={top:.009,low:.005,hood:.01};
+function fit(m,n){const g=m.geometry,isTop=n==="shirt"||n.startsWith("top_"),isLow=n.startsWith("low_"),amt=isTop?INF.top:isLow?INF.low:n==="hood"?INF.hood:0;
+ if(amt&&!g.userData.nhInfl&&g.attributes.normal){const p=g.attributes.position,no=g.attributes.normal;for(let i=0;i<p.count;i++){p.setXYZ(i,p.getX(i)+no.getX(i)*amt,p.getY(i)+no.getY(i)*amt,p.getZ(i)+no.getZ(i)*amt)}p.needsUpdate=true;g.userData.nhInfl=1}
+ if(typeof FAB!=="undefined"&&(isTop||isLow||n==="trousers"||n==="hood")){const kk=m.material.map?null:(n==="shirt"||n==="top_hoodie"||n==="hood"?"knit":"plain");if(!m.material.map){m.material.map=FAB.tex(kk,0xffffff);m.material.needsUpdate=true}FAB.tri(m.material,(m.material.map&&m.material.map.__k)||kk||"plain")}}
 /* paint one garment mesh */
-function fab(m,k,c){m.material.map=null;if(!k||k==="plain")m.material.color.copy(lin(c));else{m.material.map=tex(k,c);m.material.color.set(0xffffff)}m.material.needsUpdate=true;if(m.material.normalScale)m.material.normalScale.set(.35,.35);m.material.roughness=k==="lace"?.55:.85}
+function fab(m,k,c){m.material.map=null;k=k||"plain";if(k==="plain")m.material.color.copy(lin(c));else m.material.color.set(0xffffff);
+ if(typeof FAB!=="undefined"){m.material.map=k==="plain"?FAB.tex("plain",0xffffff):tex(k,c);FAB.tri(m.material,k)}else if(k!=="plain")m.material.map=tex(k,c);
+ m.material.needsUpdate=true;if(m.material.normalScale)m.material.normalScale.set(.35,.35);m.material.roughness=k==="lace"?.55:.85}
 /* mix-and-match look → which meshes show (for mkP) */
 function spec(o){const tp=o.tp||"shirt",bt=o.bt||"trousers";return{top:tp==="shirt"?undefined:tp,hood:tp==="hoodie",low:bt==="trousers"?undefined:bt,noTr:bt==="skirt"||bt==="wrap",tie:tp==="jacket"&&o.tie!==0}}
 /* hats and glasses on the head bone */
 /* where the eyes are, in head-bone space (from the eyes mesh in the rest pose) */
 function eyesAt(r){if(r._eyes)return r._eyes;let c=null;r.g.updateMatrixWorld(true);r.g.traverse(m=>{if(c||!m.isMesh)return;if(partOf(m)==="eyes"){const g=m.geometry;g.computeBoundingBox();c=g.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(m.matrixWorld)}});
  r._eyes=c?r.B.head.worldToLocal(c.clone()):new THREE.Vector3(0,.07,.09);return r._eyes}
+/* gele: a stiff head-tie — a snug wrap over the head and a fan of pleats standing up at the back */
+function gele(r,map){const e=eyesAt(r),B=r.B,m=new THREE.MeshStandardMaterial({map,roughness:.55,metalness:.05,side:THREE.DoubleSide}),g=new THREE.Group();g.name="gele";
+ if(typeof FAB!=="undefined"&&map&&map.__k)FAB.tri(m,map.__k);
+ const cx=0,cy=e.y+.03,cz=e.z-.095;
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.12,22,14,0,6.283,0,1.7),m);cap.position.set(cx,cy-.01,cz);cap.scale.set(1.1,1.02,1.15);cap.rotation.x=-.3;g.add(cap);
+ /* pleats stand around the back half of the head like a fan, the tallest at the back */
+ const N=11;for(let i=0;i<N;i++){const k=i/(N-1)*2-1,th=k*1.75,H=.15-Math.abs(k)*.055,p=new THREE.Mesh(new THREE.SphereGeometry(H,14,8,0,Math.PI,0,Math.PI/2),m);
+  p.position.set(cx+Math.sin(th)*.085,cy+.07-Math.abs(k)*.035,cz-Math.cos(th)*.085);p.rotation.order="YXZ";p.rotation.set(-.35-Math.abs(k)*.25,th,0);p.scale.set(.85,1.3,.22);g.add(p)}
+ const knot=new THREE.Mesh(new THREE.SphereGeometry(.03,10,8),m);knot.position.set(cx+.1,cy,cz-.06);g.add(knot);
+ g.traverse(x=>{if(x.isMesh)x.castShadow=true});B.head.add(g);return g}
 function extras(r,o,col){const B=r.B,fem=!!o.fem;
  if(o.hat==="cap"||o.hat==="beanie"){const cm=new THREE.MeshLambertMaterial({color:lin(o.hat==="beanie"?0x2b2b2b:col),side:THREE.DoubleSide});const c=new THREE.Mesh(new THREE.SphereGeometry(o.hat==="beanie"?.118:.112,16,10,0,6.3,0,o.hat==="beanie"?1.5:1.35),cm);const ee=eyesAt(r);c.position.set(0,ee.y+.075,ee.z-.1);c.scale.set(1,o.hat==="beanie"?1.05:.95,1.08);B.head.add(c);
   if(o.hat==="cap"){const br=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.01,16,1,false,0,Math.PI),cm);br.rotation.y=-Math.PI/2;br.position.set(0,ee.y+.1,ee.z-.03);br.rotation.x=.12;B.head.add(br)}}
  if(o.hat==="fila"){const fm=new THREE.MeshLambertMaterial({map:tex(o.hatp||"asooke",col)});const e=eyesAt(r),f=new THREE.Mesh(new THREE.CylinderGeometry(.112,.108,.1,18),fm);f.position.set(-.012,e.y+.115,e.z-.1);f.rotation.z=.22;B.head.add(f);const t2=new THREE.Mesh(new THREE.SphereGeometry(.112,18,8,0,6.3,0,1.2),fm);t2.position.set(-.035,e.y+.16,e.z-.1);t2.rotation.z=.5;t2.scale.set(1,.45,1);B.head.add(t2)}
- if(o.hat==="gele"){const gm=new THREE.MeshLambertMaterial({map:tex(o.hatp||"asooke",col)});const ge=new THREE.Mesh(new THREE.SphereGeometry(.118,18,12),gm);const eg=eyesAt(r);ge.position.set(0,eg.y+.1,eg.z-.11);ge.scale.set(1.12,.62,1.08);ge.castShadow=true;B.head.add(ge);const fn=new THREE.Mesh(new THREE.BoxGeometry(.2,.1,.02),gm);fn.position.set(0,eg.y+.165,eg.z-.15);fn.rotation.x=-.5;B.head.add(fn);[-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.BoxGeometry(.1,.08,.018),gm);w.position.set(s*.1,eg.y+.15,eg.z-.13);w.rotation.set(-.35,s*.55,s*.55);B.head.add(w)})}
+ if(o.hat==="gele")gele(r,tex(o.hatp||"asooke",col));
  if(o.gl){const fr=new THREE.MeshStandardMaterial({color:o.gl===2?0x111111:0x3a2a1a,roughness:.4,metalness:.3}),ln=new THREE.MeshStandardMaterial({color:o.gl===2?0x0b0b0b:0xcfe6f2,transparent:true,opacity:o.gl===2?.92:.25,roughness:.05,metalness:.2});
   const g=new THREE.Group(),e=eyesAt(r);g.position.set(0,e.y+.004,e.z+.03);[-1,1].forEach(s=>{const rim=new THREE.Mesh(new THREE.TorusGeometry(.024,.0035,6,18),fr);rim.position.set(s*.033,0,0);g.add(rim);const lz=new THREE.Mesh(new THREE.CircleGeometry(.023,18),ln);lz.position.set(s*.033,0,.001);g.add(lz);const arm=new THREE.Mesh(new THREE.BoxGeometry(.004,.004,.1),fr);arm.position.set(s*.058,.003,-.05);g.add(arm)});
   const br=new THREE.Mesh(new THREE.BoxGeometry(.02,.004,.004),fr);g.add(br);B.head.add(g)}}
@@ -75,7 +92,7 @@ function studio(){if(SC)return;SC=new THREE.Scene();const bg=KIT.cv(16,256,(q,w,
 function rebuild(){if(PR&&PR.g.parent)PR.g.parent.remove(PR.g);PR=mkP(W,SC);PR.g.rotation.y=rot}
 function size(){const c=document.getElementById("wdC");if(!c||!RW)return;const r=c.parentElement.getBoundingClientRect();RW.setPixelRatio(Math.min(2,window.devicePixelRatio||1));RW.setSize(r.width,r.height,false);CAM.aspect=r.width/r.height;CAM.updateProjectionMatrix()}
 function frame(){if(!ON)return;raf=requestAnimationFrame(frame);if(!PR)return;const t=performance.now()/1000;npcAnim(PR,"idle",t,0);PR.g.rotation.y+=((rot)-PR.g.rotation.y)*.2;
- const fz=zoom?{p:[0,1.6,1.45],t:[0,1.56,0]}:{p:[0,1.05,4.7],t:[0,.95,0]};CAM.position.lerp(new THREE.Vector3(...fz.p),.15);CAM.userData.t=(CAM.userData.t||new THREE.Vector3(0,.9,0)).lerp(new THREE.Vector3(...fz.t),.15);CAM.lookAt(CAM.userData.t);RW.render(SC,CAM)}
+ const vf=CAM.fov*Math.PI/360,dFit=Math.max(1.05/Math.tan(vf),.46/(Math.tan(vf)*CAM.aspect))+.25,fz=zoom?{p:[0,1.6,1.45],t:[0,1.56,0]}:{p:[0,.95,dFit],t:[0,.9,0]};CAM.position.lerp(new THREE.Vector3(...fz.p),.15);CAM.userData.t=(CAM.userData.t||new THREE.Vector3(0,.9,0)).lerp(new THREE.Vector3(...fz.t),.15);CAM.lookAt(CAM.userData.t);RW.render(SC,CAM)}
 /* ---------- UI ---------- */
 let ON=false,TAB="tops";
 const css=`#wd{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;max-width:100vw;z-index:60;display:flex;background:#1b1626;font-family:inherit;color:#f4ead6}
@@ -141,4 +158,4 @@ function close(save){ON=false;cancelAnimationFrame(raf);window.removeEventListen
  if(!save){for(const k in W)delete W[k];Object.assign(W,orig)}
  else{/* remember premium pieces you chose while creating, so they stay unlocked */if(MODE==="create"){const s=new Set(W.ownP||[]);if(W.mx){s.add("top_"+W.tp);s.add("low_"+W.bt);s.add("pat_"+W.tpp);s.add("pat_"+W.btp)}if(W.hat)s.add("hat_"+W.hat);if(W.hatp)s.add("pat_"+W.hatp);W.ownP=[...s]}}
  if(onDone)onDone(save)}
-return{open,close,fab,spec,extras,tex,get on(){return ON},TOPS,BOTS,PATS}})();
+return{open,close,fab,fit,gele,spec,extras,tex,get on(){return ON},TOPS,BOTS,PATS}})();

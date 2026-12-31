@@ -389,6 +389,18 @@ Open `index.html` in a browser, or run any static file server in this folder.
   PickUp_Table on the right arm/chest (ANIM.oneShot, UPM mask); with a basket the old left-arm reach stays (basket is
   in the right hand). UAL Push_Loop was not used: it is a heavy shove, not a trolley push. Tested sit in/out frames,
   trolley walk + pick, gym, phone, conversation, club, beach, walk timings — no errors.
+- Wardrobe stage 1 (Jan 1 2027, owner: "the clothes are just so ugly and boring"): new fabrics.js (FAB, loads before
+  wardrobe.js): every cloth painted in code on a 512 px seamless tile (256 on Low phones) with a palette from the chosen
+  colour — ankara (wax-print medallions, petals, crackle), ankara2 (seed-pod swirls), adire (indigo resist squares,
+  mottled dye), asooke (woven strips, gold threads, eyelets), lace (corded flowers), NEW george (madras check + gold
+  thread) and kente (strip blocks; pat_george/pat_kente unlock like aso-oke), stripes/check/dots/denim, plain weave and
+  knit grain. FAB.tri(): cloth is printed tri-planar from the garment's rest-pose position (TILE metres per tile) instead
+  of the garments' UVs, so motifs keep one size and backs/sleeves are no longer smeared. WARD.fit(m,n) (called from mkP
+  for every body): tops lifted 9 mm and wrappers/skirts 5 mm along normals once per geometry (no jagged hem where tops
+  meet bottoms); plain clothes get the weave/knit grain. template ankara()/fabTex() use FAB. WARD.gele(): new head-tie —
+  snug cap + 11 pleats fanning round the back of the head (hat gele and the "gele" hairstyle). Wardrobe preview fits the
+  whole body. Not changed yet (stage 2 ideas): garment shapes (agbada, senator collar/embroidery, blazer lapels, sleeves),
+  new garments (dresses, shorts, jerseys), accessories, wardrobe layout. Fabric designs are original, made in code.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
