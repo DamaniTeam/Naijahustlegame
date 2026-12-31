@@ -106,10 +106,42 @@ function swatch(k,c){/* the swatch shows a zoomed-in corner so motifs read at bu
    garment's own UV map, so motifs keep one size everywhere and are not smeared on backs and sleeves.
    TILE = metres one 512 px tile covers. */
 const TILE={plain:.12,knit:.1,denim:.14,stripes:.22,check:.28,dots:.18,asooke:.34,kente:.36,george:.5,lace:.3,adire:.42,ankara:.42,ankara2:.4};
-function tri(mat,k){const sc=1/(TILE[k]||.35);mat.userData.triS=sc;if(mat.userData.tri){if(mat.userData.triU)mat.userData.triU.value=sc;return mat}mat.userData.tri=1;
- mat.onBeforeCompile=sh=>{const u={value:mat.userData.triS};mat.userData.triU=u;sh.uniforms.triS=u;
+/* garment extras in the same shader (garments.js sets them per body): sleeve / crop / hem cuts, legs shown as skin below
+   a hem, and trims painted by position (collar, embroidered placket, cuffs, lapels, buttons, pocket, strings, jersey). */
+const GH=`varying vec3 vTriP;varying vec3 vTriN;uniform float triS;uniform vec4 gCut;uniform vec3 gSkin;uniform vec4 gTrim;uniform vec4 gJ;uniform vec4 gE;
+float gBit(float m,float b){return mod(floor(m/b),2.0);}
+float gBox(vec2 p,vec2 a,vec2 b){return step(a.x,p.x)*step(p.x,b.x)*step(a.y,p.y)*step(p.y,b.y);}
+float gSeg(float d,float b){float c=d<0.5?63.:d<1.5?6.:d<2.5?91.:d<3.5?79.:d<4.5?102.:d<5.5?109.:d<6.5?125.:d<7.5?7.:d<8.5?127.:111.;return gBit(c,b);}
+float gDigit(vec2 p,float d){float w=.22,m=0.;
+ m+=gSeg(d,1.)*gBox(p,vec2(0.,1.-w),vec2(1.,1.));m+=gSeg(d,2.)*gBox(p,vec2(1.-w,.5),vec2(1.,1.));m+=gSeg(d,4.)*gBox(p,vec2(1.-w,0.),vec2(1.,.5));
+ m+=gSeg(d,8.)*gBox(p,vec2(0.,0.),vec2(1.,w));m+=gSeg(d,16.)*gBox(p,vec2(0.,0.),vec2(w,.5));m+=gSeg(d,32.)*gBox(p,vec2(0.,.5),vec2(w,1.));
+ m+=gSeg(d,64.)*gBox(p,vec2(0.,.5-w*.5),vec2(1.,.5+w*.5));return min(m,1.);}
+`;
+const GF=`vec3 gP=vTriP;float gAx=abs(gP.x);bool gToSkin=false;
+if(gAx>gCut.x)discard;if(gP.y<gCut.y)discard;if(gCut.w>0.5&&gP.y<gCut.z){if(gCut.w<1.5)discard;gToSkin=true;}
+`;
+const GT=`if(gTrim.w>0.5&&!gToSkin){float M=gTrim.w,nY=gJ.x,front=step(0.25,normalize(vTriN).z),back=step(0.25,-normalize(vTriN).z),t=0.,dk=0.;
+ if(gBit(M,1.)>0.5)t=max(t,step(nY-.06,gP.y)*step(gAx,.11));
+ if(gBit(M,2.)>0.5){float pl=front*step(gAx,.02)*step(nY-.34,gP.y)*step(gP.y,nY-.05);t=max(t,pl*step(.35,fract(gP.y*55.)));
+   float dm=front*step(abs(gAx-.045)+abs(fract((gP.y-nY)*14.)-.5)*.06,.012)*step(nY-.24,gP.y)*step(gP.y,nY-.07);t=max(t,dm);}
+ if(gBit(M,4.)>0.5)t=max(t,step(gE.x-.055,gAx));
+ if(gBit(M,8.)>0.5){float k=clamp((nY-.02-gP.y)/.34,0.,1.),xi=.025+.1*(1.-k);dk=max(dk,front*step(gP.y,nY-.02)*step(nY-.36,gP.y)*step(xi,gAx)*step(gAx,xi+.05));
+   t=max(t,front*step(length(vec2(gP.x,gP.y-(nY-.42)))-.011,0.)+front*step(length(vec2(gP.x,gP.y-(nY-.5)))-.011,0.));}
+ if(gBit(M,16.)>0.5){float pk=front*step(gJ.w+.02,gP.y)*step(gP.y,gJ.w+.17)*step(gAx,.13-(gP.y-gJ.w)*.25);dk=max(dk,pk*.6);
+   t=max(t,front*step(abs(gAx-.035),.004)*step(nY-.24,gP.y)*step(gP.y,nY-.07));}
+ if(gBit(M,32.)>0.5){t=max(t,step(abs(gAx-(gJ.z+.09)),.016));
+   vec2 q=vec2(-gP.x,gP.y-(nY-.4))/vec2(.085,.24);float n=gE.y,d1=floor(n/10.),d0=mod(n,10.);
+   float num=back*(gBox(q,vec2(-1.05,0.),vec2(-.05,1.))*gDigit(vec2(q.x+1.05,q.y),d1)+gBox(q,vec2(.05,0.),vec2(1.05,1.))*gDigit(vec2(q.x-.05,q.y),d0));t=max(t,num);}
+ if(gBit(M,64.)>0.5){float e=length(vec2(gP.x/.15,(gP.y-(nY-.04))/.27));float u=front*step(gP.y,nY-.03)*step(abs(e-1.),.07);t=max(t,u*step(.3,fract(atan(gP.y-(nY-.04),gP.x)*9.)));
+   t=max(t,front*step(abs(e-.82),.018)*step(gP.y,nY-.05));}
+ diffuseColor.rgb*=1.-dk*.3;diffuseColor.rgb=mix(diffuseColor.rgb,gTrim.rgb,clamp(t,0.,1.));}
+if(gToSkin)diffuseColor.rgb=gSkin;
+`;
+function gU(mat){if(mat.userData.gU)return mat.userData.gU;const u={gCut:{value:new THREE.Vector4(99,-99,-99,0)},gSkin:{value:new THREE.Color(.3,.18,.1)},gTrim:{value:new THREE.Vector4(0,0,0,0)},gJ:{value:new THREE.Vector4(1.5,.5,.22,.97)},gE:{value:new THREE.Vector4(.5,10,0,0)}};mat.userData.gU=u;return u}
+function tri(mat,k){const sc=1/(TILE[k]||.35);mat.userData.triS=sc;if(mat.userData.tri){if(mat.userData.triU)mat.userData.triU.value=sc;return mat}mat.userData.tri=1;const G=gU(mat);
+ mat.onBeforeCompile=sh=>{const u={value:mat.userData.triS};mat.userData.triU=u;sh.uniforms.triS=u;Object.assign(sh.uniforms,G);
   sh.vertexShader=sh.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vTriP;varying vec3 vTriN;").replace("#include <begin_vertex>","#include <begin_vertex>\nvTriP=position;vTriN=normal;");
-  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vTriP;varying vec3 vTriN;uniform float triS;").replace("#include <map_fragment>",
-   "#ifdef USE_MAP\nvec3 tw=pow(abs(normalize(vTriN)),vec3(4.0));tw/=(tw.x+tw.y+tw.z);vec3 tp=vTriP*triS;vec4 texelColor=texture2D(map,tp.zy)*tw.x+texture2D(map,tp.xz)*tw.y+texture2D(map,tp.xy)*tw.z;texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;\n#endif")};
- mat.customProgramCacheKey=()=>"nhTri";mat.needsUpdate=true;return mat}
-return{tex,swatch,paint,tri,KINDS:Object.keys(D)}})();
+  sh.fragmentShader=sh.fragmentShader.replace("#include <common>","#include <common>\n"+GH).replace("#include <map_fragment>",
+   GF+"#ifdef USE_MAP\nvec3 tw=pow(abs(normalize(vTriN)),vec3(4.0));tw/=(tw.x+tw.y+tw.z);vec3 tp=vTriP*triS;vec4 texelColor=texture2D(map,tp.zy)*tw.x+texture2D(map,tp.xz)*tw.y+texture2D(map,tp.xy)*tw.z;texelColor=mapTexelToLinear(texelColor);diffuseColor*=texelColor;\n#endif\n"+GT)};
+ mat.customProgramCacheKey=()=>"nhTri2";mat.needsUpdate=true;return mat}
+return{tex,swatch,paint,tri,gU,KINDS:Object.keys(D)}})();

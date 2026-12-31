@@ -401,6 +401,23 @@ Open `index.html` in a browser, or run any static file server in this folder.
   snug cap + 11 pleats fanning round the back of the head (hat gele and the "gele" hairstyle). Wardrobe preview fits the
   whole body. Not changed yet (stage 2 ideas): garment shapes (agbada, senator collar/embroidery, blazer lapels, sleeves),
   new garments (dresses, shorts, jerseys), accessories, wardrobe layout. Fabric designs are original, made in code.
+- Wardrobe stage 2 (Jan 1 2027, owner "Yes"): new garments.js (GARM; loads after fabrics.js), called from WARD.extras →
+  GARM.apply(r,o) at the end of mkP. All in code. (1) The fabric shader (FAB.tri, program key nhTri2) gained per-material
+  uniforms gCut/gSkin/gTrim/gJ/gE (FAB.gU): cuts by rest-pose position — sleeveless / short / ¾ sleeves (|x| > a joint
+  distance discards), knee / midi skirts & wrappers (y below discards), shorts & capris (trousers drawn in skin colour
+  below the hem: the body has NO leg mesh, the trousers mesh stands in for the legs; short skirts make the trousers
+  visible as legs, m.userData.asLegs). Cropped tops were tried and dropped: there is no belly skin under the clothes.
+  (2) Trims painted by position (gTrim.w bits): 1 collar band, 2 embroidered placket + diamonds, 4 cuffs, 8 blazer
+  lapels (darker) + 2 buttons, 16 hoodie pocket + strings, 32 jersey sleeve stripes + back number (7-segment digits,
+  o.jn), 64 agbada U-neck embroidery. Defaults: senator/buba gold, hoodie/jersey white, blazer tone; o.trim picks
+  Matching/Gold/White/Black/No trim. (3) New agbada: generated robe (56×20 grid, elliptical, shoulders → wide sides →
+  shins) skinned to spine01/spine05 (arms move inside) with the front below the hips partly on the thighs (sitting/
+  walking push the cloth); replaces the low_robe blob (hidden) for the player, outfits and NPCs. (4) Jewellery (o.bead
+  1 coral / 3 two strands / 2 gold chain as an InstancedMesh on spine01; o.ear gold hoops on the head; o.watch on the
+  left forearm). (5) Hems: the top 14 cm of trousers/wrappers/skirts is pulled in 13 mm (WARD.fit, nhWaist) so waistbands
+  never poke through tops at the back. Wardrobe: new top "Football jersey" (shirt mesh, number picker 7/9/10/11/23),
+  Style row (cuts per top), Trim row, Length row (trousers/skirt/wrap), Jewellery row. New look fields are optional
+  (cut, len, trim, jn, bead, ear, watch); old saves unchanged. Not done: bags, dresses as one piece, real cloth motion.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
