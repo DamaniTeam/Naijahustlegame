@@ -325,6 +325,8 @@ Open `index.html` in a browser, or run any static file server in this folder.
   1798609505-4836 (all 62 files, sha256 checked): body moves stages 1–4.
   Jan 1 2027 (owner said "Yeah"): main updated to 1798764642-7f43 = preview 1798763180-cab6 (all 64 files, sha256
   checked): wardrobe stages 1–2 + reshaped agbada.
+  Jan 1 2027 (owner said "Yes update it"): main updated to 1798802965-2e46 = preview 1798802398-f9bb (all 65 files, sha256
+  checked): empty flats + furnish.js, start money by age, Damani Home store, short walls, rooms, wider doorways.
 - Play-test (Dec 28, headless phone-size run as a UNILAG 100L student in Lagos, real taps): creation, guide, joystick,
   inventory/phone/My life/map, supermarket (basket → drinks fridge → rice → queue → pay → bag home), campus shuttle +
   small chops + faculty, Balogun danfo from Mushin bus stop, home, bed menu all work; no JS errors. Hardening: AIR.rides
