@@ -1079,8 +1079,10 @@ function buildHome(){const lv=Math.min(2,Math.max(G.hl||0,JUMIA.finish())),FL=k=
     if(sgm[2]>.3){const below=sg.find(o=>o!==sgm&&o[0]<=sgm[0]+.01&&o[1]>=sgm[1]-.01&&o[3]<=sgm[2]+.01);const y0=below?below[3]:0,y1=sgm[2],hh=y1-y0;
      [-1,1].forEach(f=>{piece(.07,hh+.07,.03,sgm[0]+.035,y0+hh/2,f*.095);piece(.07,hh+.07,.03,sgm[1]-.035,y0+hh/2,f*.095);piece(L+.07,.07,.03,c,y1+.035,f*.095);if(below)piece(L+.07,.06,.05,c,y0,f*.1)})}});
    I.walls.push({g,mats:[um,dm,bm],nx,nz,px:x,pz:z,o:1,L:len,r:rot});return g}}
- wall(0,-d/2-.08,w+.32,0,0,-1);wall(-w/2-.08,0,d,Math.PI/2,-1,0,[[-d/2,-.4,0,2.7],[.6,d/2,0,2.7],[-.4,.6,2.15,2.7]]);wall(w/2+.08,0,d,Math.PI/2,1,0,FAMILY.on()?[[-d/2,-1.35,0,2.7],[-.35,d/2,0,2.7],[-1.35,-.35,2.15,2.7]]:undefined);
+ wall(0,-d/2-.08,w+.32,0,0,-1);wall(-w/2-.08,0,d,Math.PI/2,-1,0,[[-d/2,-.6,0,2.7],[.75,d/2,0,2.7],[-.6,.75,2.15,2.7]]);wall(w/2+.08,0,d,Math.PI/2,1,0,FAMILY.on()?[[-d/2,-1.5,0,2.7],[-.2,d/2,0,2.7],[-1.5,-.2,2.15,2.7]]:undefined);
  const fw2=wall(0,d/2+.08,w+.32,0,0,1,[[-w/2-.16,-.65,0,2.7],[.65,w/2+.16,0,2.7],[-.65,.65,2.15,2.7]]);
+ /* Jan 2027 short walls: the back wall (and the right wall of a rented flat) stay full height while the camera is inside; all others are cut to waist height */
+ I.walls.forEach(wl=>{if(Math.abs(Math.abs(wl.pz)-(d/2+.08))<.01||(!FAMILY.on()&&Math.abs(wl.px-(w/2+.08))<.01))wl.outer=1;else if(Math.abs(wl.px+(w/2+.08))<.01)wl.outer=0});
  b(1.4,.02,.7,0x7a2b2b,0,.01,d/2-.5);I.labels.push(slab("🚪 Step outside",0,1.2,d/2-.5,sc,1.5));
  /* window with burglar bars, patterned curtains and a patch of sunlight */
  const wx=-1.3;I.glass=b(1.7,1.25,.03,new THREE.MeshBasicMaterial({color:lin(0xfff1d2)}),wx,1.7,-d/2+.02);
@@ -1099,7 +1101,8 @@ function buildHome(){const lv=Math.min(2,Math.max(G.hl||0,JUMIA.finish())),FL=k=
  if(fan.visible)I.sol.push([-2.8,-2.3,-3.8,-3.3]);else{fan.traverse(m=>{if(m.geometry)m.geometry.dispose()});sc.remove(fan);I.fan=null}
  const HKON=FAMILY.on()&&typeof KIT!=="undefined"&&KIT.ok&&typeof HOMEKIT!=="undefined";let HP=null;
  if(!ACTS._d)ACTS._d={s:JSON.parse(JSON.stringify(ACTS.study_home)),c:JSON.parse(JSON.stringify(ACTS.cook_home))};Object.assign(ACTS.study_home,ACTS._d.s);Object.assign(ACTS.cook_home,ACTS._d.c);
- Object.assign(SEAT,{x:-.6,z:-.95,ry:Math.PI,h:undefined,bk:undefined,ap:null});Object.assign(TABLE,{x:-.6,y:.745,z:-1.33});I.bedInfo=null;
+ const RNT=!FAMILY.on()&&!G.house,DX=RNT?.9:-.6,DZ=RNT?-.6:-1.55;/* rented flats have rooms (Jan 2027): the dining table sits in the parlour */
+ Object.assign(SEAT,{x:DX,z:DZ+.6,ry:Math.PI,h:undefined,bk:undefined,ap:null});Object.assign(TABLE,{x:DX,y:.745,z:DZ+.22});I.bedInfo=null;
  if(HKON){try{HP=HOMEKIT.playerArea(I,{wall,FL,lv})}catch(err){console.error(err);HP=null}}
  if(HP){
   I.bedInfo=HP.bed;I.spot("Bed","🛏️",-2.55,-2.55,homeBed);I.spot("Wardrobe","👕",-.05,-2.62,homeWard);
@@ -1161,8 +1164,15 @@ function buildHome(){const lv=Math.min(2,Math.max(G.hl||0,JUMIA.finish())),FL=k=
  if(tv>=0||so0>=0)I.spot(so0<0?"TV":tv<0?(so0?"Sofa":"Chair"):(so0?"Sofa and TV":"Chair and TV"),so0<0?"📺":tv<0?"🛋️":"📺",-1.55,1.9,homeSofa,.9,so0<0?undefined:{x:-2.45,z:1.9,ry:-Math.PI/2});}
  if(lv>0)b(2.6,.015,1.8,new THREE.MeshLambertMaterial({map:printTex("#7a3b2e","#e9c46a","#f2ead8")}),-.4,.008,.4);
  /* a free-standing chair in the middle of the room: walk around it, sit on it */
- chair(-.6,-.95,Math.PI,lv>0?0x9b6b43:0xf4f4f0);b(.6,.04,.6,0x9b6b43,-.6,.72,-1.55,1);[[-.85,-1.8],[-.35,-1.8],[-.85,-1.3],[-.35,-1.3]].forEach(p=>b(.04,.7,.04,0x5a3b22,p[0],.36,p[1]));
- b(.12,.18,.12,0x2e8b57,-.6,.82,-1.55);I.spot("Chair","🪑",-.6,.15,homeChair,.85,{x:-.6,z:-.95,ry:Math.PI});
+ chair(DX,DZ+.6,Math.PI,lv>0?0x9b6b43:0xf4f4f0);b(.6,.04,.6,0x9b6b43,DX,.72,DZ,1);[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]].forEach(p=>b(.04,.7,.04,0x5a3b22,DX+p[0],.36,DZ+p[1]));
+ b(.12,.18,.12,0x2e8b57,DX,.82,DZ);I.spot(RNT?"Dining table":"Chair","🪑",DX,DZ+1.7,homeChair,.85,{x:DX,z:DZ+.6,ry:Math.PI});
+ if(RNT){/* rooms: bedroom (back left, the bathroom door opens off the parlour), kitchen (back right), parlour across the front. Walls are waist high with wide doorways */
+  const pw=(x0,z0,x1,z1)=>{const hz=Math.abs(z1-z0)<.01,len=hz?x1-x0:z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2;wall(cx,cz,len,hz?0:Math.PI/2,hz?0:1,hz?1:0,[[-len/2,len/2,0,1.02]]);const wl=I.walls[I.walls.length-1];wl.inner=1;wl.L=len;wl.r=hz?0:Math.PI/2;I.sol.push(hz?[x0,x1,cz-.09,cz+.09]:[cx-.09,cx+.09,z0,z1])};
+  pw(-5,-.9,-2.6,-.9);pw(-1.2,-.9,-.6,-.9);pw(-.6,-4,-.6,-.9);pw(2.9,-4,2.9,-1.6);pw(3.5,.55,5,.55);
+  const flo=(c1,c2,s,x0,z0,x1,z1)=>{const cv=document.createElement("canvas");cv.width=cv.height=64;const q=cv.getContext("2d");q.fillStyle=c1;q.fillRect(0,0,64,64);q.fillStyle=c2;if(s==="wood"){for(let i=0;i<4;i++){q.fillRect(0,i*16+15,64,1);q.fillRect((i*23)%64,i*16,1,16)}}else{q.fillRect(0,0,32,32);q.fillRect(32,32,32,32)}
+   const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set((x1-x0)/(s==="wood"?1.2:.6),(z1-z0)/(s==="wood"?1.2:.6));const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),new THREE.MeshLambertMaterial({map:t}));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,.004,(z0+z1)/2);m.receiveShadow=true;sc.add(m)};
+  flo("#a9794f","#8a5f3b","wood",-5,-4,-.6,-.9);flo("#e9e4da","#c9c1b3","tile",2.9,-4,5,.55);
+  [["Bedroom",-2.9,-1.45],["Kitchen",3.6,-1.05],["Parlour",-.8,3.3]].forEach(([t,x,z])=>{const cv=document.createElement("canvas");cv.width=256;cv.height=48;const q=cv.getContext("2d");q.fillStyle="rgba(0,112,74,.85)";q.font="bold 30px system-ui,sans-serif";q.textAlign="center";q.fillText(t.toUpperCase(),128,36);const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.28),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.008,z);sc.add(m)})}
  /* side table with phone */
  b(.4,.45,.4,0x7a5232,-4.6,.22,-1.2,1);b(.08,.01,.15,0x111111,-4.6,.46,-1.2);I.spot("Phone","📱",-3.75,-1.0,homeMama,.75);
  if(lv>1){b(.9,.3,.22,0xf4f4f4,-2,2.35,-3.88);cy(.18,.14,.35,0xc4683f,3.1,.18,-3.4,1);const pl2=new THREE.Mesh(new THREE.SphereGeometry(.35,10,8),sm2(0x3f7d4a));pl2.position.set(3.1,.62,-3.4);sc.add(pl2);b(.9,.6,.03,new THREE.MeshLambertMaterial({map:printTex("#1c2a4a","#f6b800","#e07a1f")}),-4.9+.02,1.7,-1.6).rotation.y=Math.PI/2;b(.35,.5,.25,0x333333,-4.75,.25,-.2,1)}
@@ -1598,7 +1608,11 @@ let lastRI=0;
 function renderInt(){ydot();const I=INT[MODE],t=performance.now()/1000,dti=Math.min(.05,lastRI?t-lastRI:0);lastRI=t;
  if(PI.sit){PI.sw=Math.max(0,Math.min(1,(PI.sw||0)+(PI.sd?1:-1)*dti/(typeof ANIM!=="undefined"&&ANIM.on()?.8:.45)));if(!PI.sd&&PI.sw<=0){PI.sit=null;PI.sw=0}}
  if(!(typeof TRANS!=="undefined"&&TRANS.pose()))animW(pl,PI.x,PI.z,PI.f,PI.mv,PI.sw||0,PI.sit);if(typeof LIFE!=="undefined")LIFE.post();if(I.tick)I.tick(t,dti);
- if(I.walls){const cp2=cam.position;if(!I.decorL)linkDecor(I);I.walls.forEach(w=>{const dd=(cp2.x-w.px)*w.nx+(cp2.z-w.pz)*w.nz,ext=Math.abs(w.px)>I.w/2-.4||Math.abs(w.pz)>I.d/2-.4,tg=(ext&&dd>0)||wallBlocks(w,cp2)||wallRay(w,cp2)?.12:1;w.o+=(tg-w.o)*.2;w.mats.forEach(m=>{m.opacity=w.o;m.depthWrite=w.o>.9});if(w.decor)w.decor.forEach(o=>o.visible=w.o>.55)});
+ if(I.walls){const cp2=cam.position,CW=window.CUTW!==false;if(!I.decorL)linkDecor(I);if(!R.localClippingEnabled)R.localClippingEnabled=true;
+  /* Jan 2027: short walls. Outer walls behind the room (camera inside) stay full height; every other wall is cut to waist height (w.cutY, default 1.02 m) by a clipping plane. "Walls: Full" in Pause = the old fading walls */
+  I.walls.forEach(w=>{const dd=(cp2.x-w.px)*w.nx+(cp2.z-w.pz)*w.nz,ext=w.outer!=null?!!w.outer:(Math.abs(w.px)>I.w/2-.4||Math.abs(w.pz)>I.d/2-.4),full=!CW||(!w.inner&&ext&&dd<=0);
+   const cy=full?9:(w.cutY||1.02);w.cy=w.cy==null?cy:w.cy+(cy-w.cy)*.25;if(!w.cp){w.cp=new THREE.Plane(new THREE.Vector3(0,-1,0),9);w.mats.forEach(m=>{m.clippingPlanes=[w.cp];m.clipShadows=true;m.needsUpdate=true})}w.cp.constant=w.cy+.003;
+   const tg=!CW?((ext&&dd>0)||wallBlocks(w,cp2)||wallRay(w,cp2)?.12:1):(full&&w.cy>2&&(wallBlocks(w,cp2)||wallRay(w,cp2))?.12:1);w.o+=(tg-w.o)*.2;w.mats.forEach(m=>{m.opacity=w.o;m.depthWrite=w.o>.9});if(w.decor)w.decor.forEach(o=>o.visible=w.o>.55&&o.position.y<w.cy+.05)});
   const h=hr(),day2=h>=6&&h<18.8,amber=h>=16&&h<18.8;I.sun.intensity=day2?(amber?.95:1.15):0;I.sun.color.copy(lin(amber?0xffb070:0xffd9a8));I.hemi.intensity=day2?.62:.3;
   I.bulb.intensity=day2?.25:(G.blk&&!JUMIA.power()?.0:1.1);I.bulbM.material.color.copy(lin(I.bulb.intensity>.5?0xfff3c4:0x8a8270));I.glass.material.color.copy(lin(day2?(amber?0xffc98a:0xfff1d2):0x1b2a4a));I.shaft.visible=day2;
   if(I.fan&&(!G.blk||JUMIA.power()||JUMIA.lvl("fan")>=2))I.fan.rotation.z+=dti*14;I.fill.position.copy(cam.position);I.fill.target.position.set(PI.x,1,PI.z);I.labels.forEach(l=>{l.visible=!PI.sit&&!G.ph&&vd>3&&Math.hypot(PI.x-l.position.x,PI.z-l.position.z)<3.2});if(I.screen)I.screen.material.color.copy(lin(PI.sit&&PI.sit.x>3?0xbfe0ff:0x2a3a4a))}

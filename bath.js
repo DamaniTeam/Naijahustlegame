@@ -11,14 +11,14 @@ let R=null;
 function build(I){const b=I.b,cy=I.c,sc=I.sc,m=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:lin(c)},o||{}));R={I};
  I.w=Math.max(I.w,17.2);I.bath=1;
  /* keep the rest of the bigger box solid: only the bathroom and its doorway are open */
- I.sol.push([X0-.1,X1+.1,-4.2,Z0-.02],[X0-.1,X1+.1,Z1+.02,4.2],[-5.22,-4.98,-4.1,-.6],[-5.22,-4.98,.4,4.1]);
+ I.sol.push([X0-.1,X1+.1,-4.2,Z0-.02],[X0-.1,X1+.1,Z1+.02,4.2],[-5.22,-4.98,-4.1,-.75],[-5.22,-4.98,.6,4.1]);
  if(!FAMILY.on())I.sol.push([5,8.8,-4.2,4.2]);
  /* floor tiles and walls */
  const tile=document.createElement("canvas");tile.width=tile.height=64;const q=tile.getContext("2d");q.fillStyle="#dfe9ee";q.fillRect(0,0,64,64);q.strokeStyle="#b9c8cf";q.lineWidth=2;q.strokeRect(1,1,31,31);q.strokeRect(33,1,30,31);q.strokeRect(1,33,31,30);q.strokeRect(33,33,30,30);
  const tt=new THREE.CanvasTexture(tile);tt.wrapS=tt.wrapT=THREE.RepeatWrapping;tt.repeat.set(4,4);tt.encoding=THREE.sRGBEncoding;
  b(X1-X0+.2,.2,Z1-Z0+.2,new THREE.MeshLambertMaterial({map:tt}),CX,-.1,0);
  const wm=()=>new THREE.MeshLambertMaterial({color:lin(0xd6e6ea),transparent:true}),wallB=(x,z,len,rot,nx,nz)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;sc.add(g);const um=wm(),dm=new THREE.MeshLambertMaterial({color:lin(0x9fc2cc),transparent:true});
-  const lo=new THREE.Mesh(new THREE.BoxGeometry(len,1.2,.14),dm);lo.position.y=.6;g.add(lo);const hi=new THREE.Mesh(new THREE.BoxGeometry(len,1.5,.14),um);hi.position.y=1.95;g.add(hi);I.walls.push({g,mats:[um,dm],nx,nz,px:x,pz:z,o:1})};
+  const lo=new THREE.Mesh(new THREE.BoxGeometry(len,1.2,.14),dm);lo.position.y=.6;g.add(lo);const hi=new THREE.Mesh(new THREE.BoxGeometry(len,1.5,.14),um);hi.position.y=1.95;g.add(hi);I.walls.push({g,mats:[um,dm],nx,nz,px:x,pz:z,o:1,cutY:1.2})};
  wallB(CX,Z0-.07,X1-X0+.14,0,0,-1);wallB(CX,Z1+.07,X1-X0+.14,0,0,1);wallB(X0-.07,0,Z1-Z0,Math.PI/2,-1,0);
  /* light */
  const lt=new THREE.PointLight(lin(0xfff4e0),.9,6,2);lt.position.set(CX,2.4,0);sc.add(lt);R.light=lt;b(.3,.04,.3,0xffffff,CX,2.68,0);

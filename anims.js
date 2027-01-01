@@ -93,7 +93,12 @@ function setOn(v){ON=!!v;try{localStorage.setItem("nh_moves",v?"1":"0")}catch(e)
  const n=document.createElement("p");n.className="gfxn";n.textContent="New = smoother walking, standing and sitting. Classic = the old poses.";
  const host=ref.closest(".gfx");(host.nextElementSibling&&host.nextElementSibling.classList.contains("gfxn")?host.nextElementSibling:host).after(row,n);
  const draw=()=>{const el=document.getElementById("anM");el.innerHTML='<button class="'+(ON?"on":"")+'" data-m="1">New</button><button class="'+(ON?"":"on")+'" data-m="0">Classic</button>';
-  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{setOn(b.dataset.m==="1");draw()})};draw()})();
+  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{setOn(b.dataset.m==="1");draw()})};draw();
+ /* Jan 2027: indoor walls — Low (cut to waist height, default) or Full (the old fading walls). localStorage nh_walls, read by the indoor wall loop as window.CUTW */
+ const r2=document.createElement("div");r2.className="gfx";r2.innerHTML='Walls indoors: <span id="wlM"></span>';const n2=document.createElement("p");n2.className="gfxn";n2.textContent="Low = waist-high walls so you see every room. Full = tall walls that fade when they block you.";n.after(r2,n2);
+ const dw=()=>{const el=document.getElementById("wlM");el.innerHTML='<button class="'+(window.CUTW!==false?"on":"")+'" data-w="1">Low</button><button class="'+(window.CUTW===false?"on":"")+'" data-w="0">Full</button>';
+  el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{window.CUTW=b.dataset.w==="1";try{localStorage.setItem("nh_walls",window.CUTW?"low":"full")}catch(e){}dw()})};dw()})();
+try{window.CUTW=localStorage.getItem("nh_walls")!=="full"}catch(e){window.CUTW=true}
 return{pre,post,reset,npc,moment,hold,pose,oneShot,on:()=>ON,setOn,C}})();
 /* =====================================================================
    PHONE — you can see phone calls (Dec 29, body moves stage 2). The player

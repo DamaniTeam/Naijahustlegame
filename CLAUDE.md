@@ -444,6 +444,19 @@ Open `index.html` in a browser, or run any static file server in this folder.
   (G.fmD=1, G.furW = who sent it / "me"); an info popup "Your place is empty" (G.furGift=2) shows after the guide. G.furG =
   unspent part, excluded from the ₦100,000 goal for 7 days. Moving out of the family house later: parents send ₦100,000
   only if age() ≤ 25, otherwise just the info popup. Still seen: "Just got paid" feeling on the in-game gift.
+- Short walls + rooms (Jan 1 2027, owner: "I don't want walls in the way … not able to pass through"; owner: no street view
+  from inside, so homes stay separate indoor scenes). index.html indoor wall loop: every I.walls wall gets its own clipping
+  plane (R.localClippingEnabled); outer walls behind the room (w.outer, camera inside) stay full height, all others are cut
+  to waist height (w.cutY, default 1.02 m; bathroom 1.2) and lower smoothly; wall decor above the cut hides. Rented flat
+  outer walls: back + right full, front + left (bathroom side) cut. Pause → "Walls indoors: Low / Full" (anims.js row,
+  localStorage nh_walls, window.CUTW; Full = the old fading walls). Places built with room() already had 1.2 m walls;
+  the supermarket's fwalls are unchanged. Rented flat (not family house / own house) now has rooms: bedroom back-left (wood
+  floor, 1.4 m doorway, first roommate's mattress inside), kitchen back-right (tiled, wide open side), parlour across the
+  front; waist-high partitions with collision (wl.inner); floor labels BEDROOM/KITCHEN/PARLOUR. The dining table moved to
+  the parlour (TABLE/SEAT at x .9, z −.38/0; spot "Dining table"). Wider doorways: bathroom 1.0 → 1.35 m (template +
+  bath.js sol), family house side door 1.0 → 1.3 m and inner doors 1.0 → 1.4 m (family.js, same centres). Path tests:
+  bed, kitchen, cooler, bathroom, dining, front door, family parlour sofa all reached, no sticking. Not done: seamless
+  house-on-the-street view (owner said not needed while inside).
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
