@@ -10,7 +10,7 @@
 const FURN=(()=>{
 const nm=v=>"₦"+Math.round(v).toLocaleString("en-NG");
 const TT=p=>typeof SOC!=="undefined"&&SOC.t?SOC.t(p):p[1];
-const GIFT=100000,VAN=3000,CORE=["bed","fan","fridge","cooker"];
+const GIFT=100000,START=150000,VAN=3000,CORE=["bed","fan","fridge","cooker"];
 /* small things you can carry home yourself: item → highest level that fits in your hands or a keke */
 const CARRY={fan:1,fridge:0,cooker:0,sofa:0,tv:0};
 const it=k=>JUMIA.ITEMS.find(i=>i.k===k);
@@ -36,7 +36,9 @@ function goal(){if(!G||!G.furN||G.house)return null;try{if(JUMIA.area().k==="fam
  return "🛋️ Furnish your place: still no "+miss.map(k=>({fan:"fan",fridge:"cooler or fridge",cooker:"gas cooker"}[k])).join(", ")}
 /* who sends the money (from character creation: both parents / only Mama / only Papa) */
 function sender(){let f={papa:1,mama:1};try{f=FAMILY.fam()}catch(e){}return f.mama&&(!f.papa||Math.random()<.6)?"Mummy":"Papa"}
-function giftView(){const who=sender(),bank=G.bank&&G.bank.acct,left=()=>{cur=null;draw();return null};
+function giftView(){const info=G.furGift===2||(typeof age==="function"&&age()>25),who=G.furW&&G.furW!=="me"?G.furW:sender(),bank=G.bank&&G.bank.acct,left=()=>{cur=null;draw();return null};
+ if(info){G.furGift=0;return{t:"🏠 Your place is empty",raw:1,d:(G.furW&&G.furW!=="me"?"<b>"+who+"</b> sent the money, and you paid the move-in fee. ":G.furW==="me"?"You paid the move-in fee from your savings. ":"")+"Now furnish it: no mattress, no fan, no cooler, no gas cooker yet. You have <b>"+nm(G.cash+((G.bank&&G.bank.bal)||0))+"</b>. A basic set costs about "+nm(BASIC())+". Buy on <b>Damani Online</b> (free delivery tomorrow) or at the <b>Damani Home & Electronics</b> store (same day).",
+  o:[["🛒 Open Damani Online","Mattress, fan, cooler, cooker, TV, chair",()=>{cur={fn:()=>JUMIA.view()};return ""}],["🏬 Go to the Damani Home store","Pick things in person · 9am–7pm",()=>{cur=null;draw();if(typeof PLC!=="undefined")PLC.trip("furn");return null}],["Later","",left]]}}
  if(bank)G.bank.bal+=GIFT;else G.cash+=GIFT;G.fmD=1;G.furG=GIFT;G.furGD=day()+7;G.furGift=0;if(typeof hud==="function")hud();if(typeof save==="function")save();
  const line=who==="Mummy"?TT(["Take this "+nm(GIFT)+" for your new place. Buy mattress first o, no be phone you go use am buy! The change na your own.","Here's "+nm(GIFT)+" for your new place. Buy a mattress first, not a phone! Keep the change."]):TT(["Na "+nm(GIFT)+" be this. Furnish that place well. Spend am with sense, the change na yours.","Here's "+nm(GIFT)+". Furnish the place well and spend it wisely. The change is yours."]);
  return{t:bank?"📲 Credit alert: "+nm(GIFT):"💵 "+who+" gave you "+nm(GIFT),raw:1,d:"<b>"+who+":</b> “"+line+"”<br><br>Your new place is <b>empty</b>: no mattress, no fan, no cooler, no gas cooker. Buy what you need on <b>Damani Online</b> (free delivery tomorrow) or at the <b>Damani Home & Electronics</b> store (same day). A cheap starter set costs about "+nm(it("bed").p0+it("fan").p0+it("fridge").p0+it("cooker").p0)+", so spend with sense.",
@@ -46,8 +48,8 @@ let busyT=0;function tick(){if(typeof G==="undefined"||!G||G.sel||G.end)return;l
  if(G.furA===undefined){G.furA=k;return}
  if(G.furA!==k){const from=G.furA;G.furA=k;if(from==="family"&&k!=="family"&&!G.house){
    if(!G.furN){G.furN=1;G.fur=G.fur||{};/* keep anything you already paid for */if((G.hl||0)>0)JUMIA.EMPTYK.forEach(x=>{if(G.fur[x]==null)G.fur[x]=Math.min(G.hl,JUMIA.ITEMS.find(i=>i.k===x).t.length-1)})}
-   if(!G.fmD)G.furGift=1;if(typeof rebuildHome==="function"&&!(typeof ACTV!=="undefined"&&ACTV))try{rebuildHome()}catch(e){}if(typeof save==="function")save()}}
- if(G.furGift&&!G.fmD){const free=!cur&&!(typeof ACTV!=="undefined"&&ACTV)&&!(typeof SOC!=="undefined"&&SOC.CV)&&G.gd&&!document.querySelector("#gdC");
+   G.furGift=G.fmD?2:1;if(typeof rebuildHome==="function"&&!(typeof ACTV!=="undefined"&&ACTV))try{rebuildHome()}catch(e){}if(typeof save==="function")save()}}
+ if(G.furGift&&(G.furGift===2||!G.fmD)){const free=!cur&&!(typeof ACTV!=="undefined"&&ACTV)&&!(typeof SOC!=="undefined"&&SOC.CV)&&G.gd&&!document.querySelector("#gdC");
   if(!free){busyT=0;return}if(!busyT){busyT=performance.now()+1800;return}if(performance.now()<busyT)return;busyT=0;cur={fn:giftView};draw()}}
 setInterval(()=>{try{tick()}catch(e){console.warn("furn",e)}},800);
 /* ---------- the walk-in store (scene in places.js, kind "furn") ---------- */
@@ -68,4 +70,5 @@ function itemShop(k){const i=it(k),own=has(k),cl0=own?JUMIA.lvl(k):-1,me=()=>ite
  return{t:i.e+" "+i.n,d:i.fx+".<br>You have: <b>"+(own?i.t[cl0]:"nothing yet")+"</b> · Cash "+nm(G.cash),o:o.concat([["← Walk away","",()=>{cur=null;draw();return null}]])}}
 function counter(){const miss=JUMIA.missing();return{t:"🧑🏾‍💼 Sales desk",d:"“Welcome to Damani Home! Beds, fans, coolers, cookers, TVs. Just walk round and look, then tell me what you like.”"+(miss.length&&G.furN?"<br>Your place still needs: <b>"+miss.map(k=>it(k).n.toLowerCase()).join(", ")+"</b>.":""),
  o:JUMIA.EMPTYK.map(k=>{const i=it(k);return[i.e+" "+i.n,has(k)?"You have: "+i.t[JUMIA.lvl(k)]:"❌ You don't have one · from "+nm(i.p0),()=>{cur={fn:()=>itemShop(k)};return ""}]}).concat([["How does delivery work?","",()=>"Small things (a fan, cooler, table-top cooker, plastic chair or small TV) you can carry home on a keke for free. Everything else goes in our van today for "+nm(VAN)+". Damani Online is free but comes tomorrow morning."]])}}
-return{GIFT,VAN,shopNote,orderRow,noCooker,noTV,morning,goal,giftView,tick,itemShop,counter,price}})();
+const BASIC=()=>["bed","fan","fridge","cooker"].reduce((s,k)=>s+(it(k).p0||0),0);
+return{GIFT,START,BASIC,VAN,shopNote,orderRow,noCooker,noTV,morning,goal,giftView,tick,itemShop,counter,price}})();

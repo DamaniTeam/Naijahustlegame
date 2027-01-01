@@ -437,8 +437,13 @@ Open `index.html` in a browser, or run any static file server in this folder.
   Home & Electronics" (places.js furn, 9am–7pm, map pin in every city, toilet for customers): displays of every level with
   prices; small things carried home free (fan ≤18", cooler, table-top cooker, plastic chair, small TV), else same-day van
   ₦3,000 (2 h); Damani Online stays free next morning. Stage 2 ideas (not built): choose where furniture goes, colours.
-  FOUND, not fixed (owner to decide): in LAGOS a new player cannot rent at all at the start (move-in = 20 days' rent, cheapest
-  ₦24,000 > starting ₦20,000). "Just got paid" feeling also fires on the parents' money.
+  START MONEY (Jan 1, owner): the "Where will you live?" screen (index.html homeUI/startFund) now says, by the age typed at
+  creation: 25 and under "📲 Mummy/Papa/Your parents just sent you ₦150,000" (L.par); 26+ "💰 You've saved ₦150,000"
+  (FURN.START). Only if you RENT: cash = ₦20,000 + ₦150,000 − move-in; family-house players keep ₦20,000. Each area shows
+  "₦X left for furniture" (this also fixes Lagos: Ikorodu/Yaba/Surulere are open at the start). No second gift in game
+  (G.fmD=1, G.furW = who sent it / "me"); an info popup "Your place is empty" (G.furGift=2) shows after the guide. G.furG =
+  unspent part, excluded from the ₦100,000 goal for 7 days. Moving out of the family house later: parents send ₦100,000
+  only if age() ≤ 25, otherwise just the info popup. Still seen: "Just got paid" feeling on the in-game gift.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.
