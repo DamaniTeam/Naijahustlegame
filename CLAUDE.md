@@ -412,7 +412,7 @@ Open `index.html` in a browser, or run any static file server in this folder.
   o.jn), 64 agbada U-neck embroidery. Defaults: senator/buba gold, hoodie/jersey white, blazer tone; o.trim picks
   Matching/Gold/White/Black/No trim. (3) New agbada: generated robe (56×20 grid, elliptical, shoulders → wide sides →
   shins) skinned to spine01/spine05 (arms move inside) with the front below the hips partly on the thighs (sitting/
-  walking push the cloth); replaces the low_robe blob (hidden) for the player, outfits and NPCs. (4) Jewellery (o.bead
+  walking push the cloth); replaces the low_robe blob (hidden) for the player, outfits and NPCs. Jan 1 (owner: "looks like a box"): reshaped — 72×26 grid, wide over the arms (W0 = shoulder+.31) easing in to the hem (W1 = shoulder+.17), sides much shorter than the front (hem rises with |x|^3.2), vertical folds that deepen toward the hem (weaker on the side edges) and diagonal drape lines falling from the shoulders. (4) Jewellery (o.bead
   1 coral / 3 two strands / 2 gold chain as an InstancedMesh on spine01; o.ear gold hoops on the head; o.watch on the
   left forearm). (5) Hems: the top 14 cm of trousers/wrappers/skirts is pulled in 13 mm (WARD.fit, nhWaist) so waistbands
   never poke through tops at the back. Wardrobe: new top "Football jersey" (shirt mesh, number picker 7/9/10/11/23),

@@ -48,13 +48,22 @@ function shade(m,J,o,ot,skinC){const n=typeof partOf==="function"?partOf(m):"",m
 function agbadaGeo(r,skin,J){const g0=skin.geometry;if(g0.userData.agb)return g0.userData.agb;
  /* a wide robe that falls from the shoulders; it rides on the chest and hip bones so the arms move freely inside it */
  const bones=skin.skeleton.bones,bi=n=>{const i=bones.findIndex(b=>(typeof partOf==="function"?partOf(b):b.name)===n);return i<0?0:i},s1=bi("spine01"),s5=bi("spine05");const tL=bi("upperleg01L"),tR=bi("upperleg01R");
- const W=J.sh+.29,NA=56,NV=20,top=x=>{const a=Math.abs(x);if(a<.1)return J.neck-.035-(1-a/.1)*.025;if(a<J.sh)return lerp(J.neck-.035,J.shY+.05,(a-.1)/(J.sh-.1));return lerp(J.shY+.05,J.shY-.13,Math.min(1,(a-J.sh)/(W-J.sh)))},
-  hem=x=>J.ankle+.15+.1*Math.pow(Math.abs(x)/W,2);
+ /* shape: wide over the arms, tapering a little to the hem, sides shorter than the front (the classic drape),
+    soft folds that grow toward the hem and diagonal drape lines falling from the shoulders */
+ const W0=J.sh+.31,W1=J.sh+.17,NA=72,NV=26,yC=J.shY-.16,
+  top=a=>{if(a<.1)return J.neck-.035-(1-a/.1)*.025;if(a<J.sh)return lerp(J.neck-.035,J.shY+.045,(a-.1)/(J.sh-.1));const k=Math.min(1,(a-J.sh)/(W0-J.sh));return lerp(J.shY+.045,yC,k*k*(3-2*k))},
+  hem=a=>J.ankle+.17+.42*Math.pow(Math.min(1,a/W0),3.2);
  const pos=[],idx=[],si=[],sw=[],uv=[];
- for(let i=0;i<=NA;i++){const a=i/NA*Math.PI*2,sx=Math.sin(a),cz=Math.cos(a),x=W*sx,t0=top(x),h0=hem(x);
-  for(let j=0;j<=NV;j++){const v=j/NV,y=lerp(t0,h0,v),drop=Math.min(1,(t0-y)/.4),D=cz>0?lerp(.2,.3,drop):lerp(.16,.25,drop);pos.push(x,y,J.nz-.01+D*cz);uv.push(i/NA,v);
+ for(let i=0;i<=NA;i++){const a=i/NA*Math.PI*2,sx=Math.sin(a),cz=Math.cos(a);
+  for(let j=0;j<=NV;j++){const v=j/NV;
+   /* width at this height: full over the arms, then easing in toward the hem */
+   const x0=sx*W0,t0=top(Math.abs(x0)),h0=hem(Math.abs(x0)),y=lerp(t0,h0,v),fall=Math.max(0,Math.min(1,(yC-y)/(yC-J.ankle))),Wy=lerp(W0,W1,fall*fall*.9+fall*.1),x=sx*Wy;
+   const drop=Math.min(1,(t0-y)/.45),D=cz>0?lerp(.2,.27,drop):lerp(.16,.23,drop);
+   /* folds: vertical ripples (deeper low down) + diagonal drape from the shoulders on the arm panels */
+   const amp=(.006+.03*Math.pow(v,1.3))*(.45+.55*Math.abs(cz)),rip=amp*Math.sin(a*13+1.7)+amp*.45*Math.sin(a*29+.4),side=Math.max(0,Math.min(1,(Math.abs(x)-J.sh)/.2))*(1-v),diag=.018*side*Math.sin((Math.abs(x)*1.1+(J.shY-y)*1.6)*26);
+   const nx=sx,nz=cz*(Wy/D),nl=Math.hypot(nx,nz)||1,off=rip+diag;
+   pos.push(x+off*nx/nl,y,J.nz-.01+D*cz+off*nz/nl);uv.push(i/NA,v);
    const w1=Math.max(0,Math.min(1,(y-J.hip)/.45));
-   /* below the hips the front follows the thighs a little, so sitting and walking push the cloth instead of poking through */
    const f=Math.max(0,Math.min(1,(J.hip-y)/.25))*Math.max(0,cz)*.6,xl=Math.max(0,Math.min(1,(x+.08)/.16));
    si.push(s1,s5,tL,tR);sw.push(w1,(1-w1)*(1-f),f*xl,f*(1-xl))}}
  for(let i=0;i<NA;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j,b=(i+1)*(NV+1)+j;idx.push(a,a+1,b,b,a+1,b+1)}
