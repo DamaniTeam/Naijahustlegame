@@ -323,6 +323,8 @@ Open `index.html` in a browser, or run any static file server in this folder.
   Dec 29 (owner said yes): main updated to 1798502782-bf63 = preview 1798502173-d234 + airport.js NaN guard (gym, walk fix).
   Dec 30 (owner said "fix these things first then update the main game"): main updated to 1798609518-034d = preview
   1798609505-4836 (all 62 files, sha256 checked): body moves stages 1–4.
+  Jan 1 2027 (owner said "Yeah"): main updated to 1798764642-7f43 = preview 1798763180-cab6 (all 64 files, sha256
+  checked): wardrobe stages 1–2 + reshaped agbada.
 - Play-test (Dec 28, headless phone-size run as a UNILAG 100L student in Lagos, real taps): creation, guide, joystick,
   inventory/phone/My life/map, supermarket (basket → drinks fridge → rice → queue → pay → bag home), campus shuttle +
   small chops + faculty, Balogun danfo from Mushin bus stop, home, bed menu all work; no JS errors. Hardening: AIR.rides
