@@ -14,7 +14,8 @@ const D={
  hotel:{i:"🏨",n:"Damani Palms Hotel",note:"Rooms, pool, buffet and event hall · open 24 hours",kind:"hotel",open:[0,24],a:2,dx:-3,dz:2},
  showroom:{i:"🚘",n:"AutoKing Motors",note:"Car showroom · 9am–6pm",kind:"showroom",open:[9,18],a:3,dx:3,dz:2},
  carwash:{i:"🧽",n:"Sparkle Car Wash",note:"Wash and detailing · 7am–7pm",kind:"carwash",open:[7,19],a:4,dx:-2,dz:-3},
- cafe:{i:"☕",n:"Damani Cafe",note:"Coffee, cake and wifi · 7am–10pm",kind:"cafe",open:[7,22],a:0,dx:4,dz:-3}};
+ cafe:{i:"☕",n:"Damani Cafe",note:"Coffee, cake and wifi · 7am–10pm",kind:"cafe",open:[7,22],a:0,dx:4,dz:-3},
+ furn:{i:"🛋️",n:"Damani Home & Electronics",note:"Beds, fans, coolers, cookers, TVs · 9am–7pm",kind:"furn",open:[9,19],a:1,dx:-3,dz:3}};
 const KEYS=Object.keys(D);
 /* ---------- map pins (added once per city to MKTS.PLACES) ---------- */
 function pins(){try{if(typeof MKTS==="undefined")return;Object.keys(MKTS.PLACES).forEach(rg=>{const P=MKTS.PLACES[rg];if(P._plc)return;P._plc=1;const A=P.areas&&P.areas.length?P.areas:[["",0,0]];
@@ -214,6 +215,33 @@ function buildCafe(){const I=room("cafe",14,10,0x8d6e63,0xf3e5d0),b=I.b,sc=I.sc;
  I.spot("Table by the window","🪑",-4.6,2.5,table,1.1,{x:-3.9,z:1.6,ry:-Math.PI/2});
  const lamp=new THREE.PointLight(0xffd9a0,.5,10);lamp.position.set(2,2.4,0);sc.add(lamp);plant(I,6.3,4.2);plant(I,-6.3,4.2);return I}
 
-const BUILDERS={hospital:buildHospital,hotel:buildHotel,showroom:buildShowroom,carwash:buildCarwash,cafe:buildCafe};
+/* ================= FURNITURE & ELECTRONICS STORE (Jan 2027): displays of every level, priced; tap a display to buy ================= */
+function buildFurn(){const I=room("furn",18,12,0xd7ccc8,0xf5f1ea),b=I.b,sc=I.sc;I.follow=1;I.tagR=3;
+ for(let x=-8.5;x<=8.5;x+=1)b(.96,.012,11.6,x%2?0xe8e0d2:0xded4c4,x,.007,0);b(18,2.6,.1,0x00704a,0,1.3,-5.95);plane(sc,sign("DAMANI HOME & ELECTRONICS","#00704a","#ffffff",40),6,.6,0,2.1,-5.88);
+ const tag=(t,x,z,ry)=>plane(sc,sign(t,"#ffffff","#00704a",34),1.9,.3,x,.95,z,ry||0);const FI=k=>JUMIA.ITEMS.find(i=>i.k===k),P=(k,l)=>FURN.price(FI(k),l);
+ /* beds: foam on the floor, wooden bed, king-size (same wood and printed sheets as the beds at home) */
+ {const x0=-7,sh=c=>new THREE.MeshLambertMaterial({map:printTex("#f2ead8",c,"#c4683f")});
+  b(1,.2,1.9,0xe9e3d3,x0,.1,-3.6,1);b(1.01,.03,1.91,sh("#1f5aa6"),x0,.21,-3.6);b(.7,.1,.35,0xffffff,x0,.26,-4.3);tag("Mattress "+nm(P("bed",0)),x0,-2.4);
+  b(1.5,.35,2.1,0x6b4423,x0+2.3,.17,-3.6,1);b(1.42,.2,2,0xefe8dc,x0+2.3,.44,-3.6);b(1.43,.05,1.4,sh("#2f6f73"),x0+2.3,.55,-3.3);b(.95,.13,.4,0xffffff,x0+2.3,.6,-4.3);b(1.5,.8,.1,0x5a3b22,x0+2.3,.4,-4.68);tag("Bed "+nm(P("bed",1)),x0+2.3,-2.3);
+  b(1.9,.4,2.2,0x4e342e,x0+4.8,.2,-3.5,1);b(1.8,.22,2.1,0xf4efe6,x0+4.8,.5,-3.5);b(1.82,.05,1.5,sh("#8e2c48"),x0+4.8,.63,-3.2);b(1.9,1.25,.12,0x3e2723,x0+4.8,.62,-4.62);b(1.96,.08,.16,0xc9a227,x0+4.8,1.26,-4.6);b(1.8,.06,.5,0x8e2c48,x0+4.8,.66,-2.6);tag("King "+nm(P("bed",2)),x0+4.8,-2.1);
+  I.spot("Beds & mattresses","🛏️",x0+2.3,-1.3,()=>FURN.itemShop("bed"),1.3)}
+ /* sofas and chairs */
+ {const x0=3;b(.46,.05,.44,0xf4f4f0,x0-1.6,.45,-3.7,1);b(.46,.45,.05,0xf4f4f0,x0-1.6,.7,-3.9);[[-.2,-.18],[.2,-.18],[-.2,.18],[.2,.18]].forEach(([x,z])=>b(.04,.45,.04,0xf4f4f0,x0-1.6+x,.22,-3.7+z));tag("Chair "+nm(P("sofa",0)),x0-1.6,-2.6);
+  [[x0+.6,0x5b4a6e,"Sofa "+nm(P("sofa",1))],[x0+3.6,0x5a3b2a,"L-sofa "+nm(P("sofa",2))]].forEach(([x,c,t],j)=>{b(1.8,.42,.8,c,x,.21,-3.7,1);b(1.8,.5,.2,c,x,.62,-4.05);b(.2,.3,.8,c,x-.9,.5,-3.7);b(.2,.3,.8,c,x+.9,.5,-3.7);if(j){b(.8,.42,1.4,c,x+.5,.21,-2.8,1);[[-.45],[.35]].forEach(([dx])=>b(.36,.3,.12,0xc9a227,x+dx,.62,-3.9))}tag(t,x,j?-1.9:-2.6)});
+  I.spot("Sofas & chairs","🛋️",x0+.6,-1.5,()=>FURN.itemShop("sofa"),1.3)}
+ /* TVs on the right wall */
+ {const x=8.9;[[.5,.32,-1.2],[.62,.55,-.1],[1.0,.85,1.3],[1.2,1.05,2.9]].forEach(([w,h,z],l)=>{b(.05,h+.06,w+.06,0x111111,x,1.5,z);b(.01,h,w,M(0x2a5a8a,{emissive:0x12304a,emissiveIntensity:.6}),x-.03,1.5,z);plane(sc,sign(FI("tv").t[l].replace(" TV","")+" "+nm(P("tv",l)),"#ffffff","#00704a",26),1.2,.22,x-.06,.78,z,-Math.PI/2)});
+  b(.5,.7,5,0x3e2723,x-.2,.35,.9,1);I.spot("TVs","📺",7.2,.9,()=>FURN.itemShop("tv"),1.3)}
+ /* coolers and fridges on the left wall */
+ {const x=-8.6;I.c(.28,.5,0x2a6fb5,x+.2,.25,-.6,1);b(.62,.06,.62,0xffffff,x+.2,.53,-.6);[[.62,.62,.5],[.7,1.3,1.3],[.9,1.8,2.4]].forEach(([w,h,z])=>{b(.6,h,w,0xf2f2f2,x+.2,h/2,z,1);b(.02,h*.5,.04,0x999999,x+.51,h*.62,z+w*.35)});b(.012,1.6,.02,0x8a9096,x+.51,.9,2.4);
+  plane(sc,sign("Coolers & fridges from "+nm(P("fridge",0)),"#ffffff","#00704a",26),2.2,.3,x+.08,2.3,1,Math.PI/2);I.spot("Coolers & fridges","🧊",x+1.9,1,()=>FURN.itemShop("fridge"),1.3)}
+ /* fans and cookers in the middle */
+ {[[-2.2,1],[-1.5,1.08],[-.8,1.12],[-.1,1.2]].forEach(([x,sc0])=>{const g=new THREE.Group();g.position.set(x,0,1.2);g.scale.setScalar(sc0);sc.add(g);const c=(r1,r2,h,col,y)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,14),M(col));m.position.y=y;g.add(m);return m};c(.2,.24,.05,0xeeeeee,.03);c(.025,.025,1.15,0xdddddd,.6);const r=new THREE.Mesh(new THREE.TorusGeometry(.2,.012,6,20),M(0xcccccc));r.position.y=1.25;g.add(r)});
+  I.sol.push([-2.5,.2,.9,1.5]);tag("Fans from "+nm(P("fan",0)),-1.15,1.9);I.spot("Fans","🌀",-1.15,2.7,()=>FURN.itemShop("fan"),1.1);
+  b(2.6,.8,.7,0xbdbdbd,2.4,.4,1.2,1);b(.55,.08,.45,0x222222,1.6,.84,1.2);b(.8,.06,.5,0x111111,2.45,.83,1.2);b(.7,.85,.6,0xdedede,3.6,.42,1.2);b(.6,.05,.5,0x222222,3.6,.87,1.2);tag("Cookers from "+nm(P("cooker",0)),2.4,1.9);I.spot("Gas cookers","🍳",2.4,2.7,()=>FURN.itemShop("cooker"),1.1)}
+ /* sales desk */
+ b(2.6,1,.7,0x00704a,-4.5,.5,3.8,1);b(2.7,.06,.8,0xffffff,-4.5,1.03,3.8);I.npc({fem:1,skin:3,hair:3,out:5,col:2},-4.5,4.5,Math.PI,"talk",0);I.spot("Sales desk","🧑🏾‍💼",-4.5,2.8,FURN.counter,1.2);
+ I.npc({fem:0,skin:2,hair:0,out:0,col:4},5,-1.4,2.6,"idle");I.npc({fem:1,skin:5,hair:4,out:1,col:6},-3.2,-1.2,-.6,"talk");plant(I,8.3,4.8);plant(I,-8.3,-4.8);return I}
+const BUILDERS={hospital:buildHospital,hotel:buildHotel,showroom:buildShowroom,carwash:buildCarwash,cafe:buildCafe,furn:buildFurn};
 function build(k){const I=BUILDERS[k]();I.city=G.rg;return I}
 return{D,KEYS,trip,leave,build,tick,km,backKm,has:k=>!!D[k],views:{hospFront,doctor,pharmacy,lab,ward,hotelFront,pool,bar,hall,sales,wash,washJob,counter,table,carSpot}}})();

@@ -420,6 +420,25 @@ Open `index.html` in a browser, or run any static file server in this folder.
   never poke through tops at the back. Wardrobe: new top "Football jersey" (shirt mesh, number picker 7/9/10/11/23),
   Style row (cuts per top), Trim row, Length row (trousers/skirt/wrap), Jewellery row. New look fields are optional
   (cut, len, trim, jn, bead, ear, watch); old saves unchanged. Not done: bags, dresses as one piece, real cloth motion.
+- Furnishing your own place, stage 1 (Jan 1 2027, owner; furnish.js FURN + jumia.js): renting (alone or with roommates)
+  now starts EMPTY for new games and for anyone moving out of the family house (G.furN): no mattress, fan, cooler/fridge,
+  gas cooker, TV or chair (landlord's table + chair, clothes rail, your laptop stay). JUMIA.has(k) = owned (G.fur[k]!=null)
+  for EMPTYK [bed,fan,fridge,cooker,tv,sofa]; old saves, family house and own house are furnished exactly as before. Mummy or
+  Papa (FAMILY.fam) send ₦100,000 ONCE (G.fmD; popup when free after the guide; bank if you have an account, else cash);
+  the unspent part (G.furG, 7 days) does not count for the "Have ₦100,000" goal (lifestart wealth()). Cheapest versions now
+  cost money when you own none (ITEMS p0): foam mattress ₦45k, 16" fan ₦15k, cooler box ₦15k, 2-burner cooker ₦12k, plastic
+  chair ₦8k, 24" TV ₦45k (starter set bed+fan+cooler+cooker ≈ ₦87k). Tiers re-priced from Dec 2026 Nigerian price pages:
+  fan 18" ₦30k / rechargeable ₦75k / solar ₦118k; fridge table-top ₦90k / single-door ₦230k / double-door ₦400k; TV 32" ₦65k /
+  55" ₦400k / NEW 65" QLED ₦860k; bed + orthopaedic ₦170k; king ₦350k (to be checked); sofa and cooker upgrades unchanged (to be
+  checked). No bed: wrapper on the floor (I.bedInfo floor; Stress +6 Health −2 each morning). No fan: Stress +2. No cooler/
+  fridge: "Food shelf" (I.fr kind shelf) and fresh food/fruit/meat spoil overnight; cooler box loses only raw meat/fish. No
+  cooker: can't cook (FURN.noCooker). No TV: no watching (FURN.noTV). Goal line "Furnish your place" until bed/fan/cooler/
+  cooker. Old "Furnish your room ₦150k / Upgrade the flat" desk buttons hidden for G.furN saves. New walk-in store "Damani
+  Home & Electronics" (places.js furn, 9am–7pm, map pin in every city, toilet for customers): displays of every level with
+  prices; small things carried home free (fan ≤18", cooler, table-top cooker, plastic chair, small TV), else same-day van
+  ₦3,000 (2 h); Damani Online stays free next morning. Stage 2 ideas (not built): choose where furniture goes, colours.
+  FOUND, not fixed (owner to decide): in LAGOS a new player cannot rent at all at the start (move-in = 20 days' rent, cheapest
+  ₦24,000 > starting ₦20,000). "Just got paid" feeling also fires on the parents' money.
 - Transport: stage 4 (ride-hailing) awaits approval. Balogun market: phase 1 (environment) done;
   vendor/bargaining now live in all six main markets (see Market traders above).
 - Civic/political information (stage 8) needs verified sources; not started.

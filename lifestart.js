@@ -8,7 +8,8 @@ const MIN=16,MAX=70;
 const esc2=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const nm=n=>"₦"+Math.round(n).toLocaleString("en-NG");
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const wealth=()=>(G.cash||0)+((G.bank&&G.bank.bal)||0);
+/* money your parents sent to furnish your place (G.furG, unspent, for a week) does not count toward money goals */
+const wealth=()=>(G.cash||0)+((G.bank&&G.bank.bal)||0)-(G.furG||0);
 const S=h=>{selEl.innerHTML=h;selEl.scrollTop=0};
 const btn=(id,title,sub,on,dis)=>'<button class="a pth" id="'+id+'" '+(dis?"disabled":'onclick="'+on+'"')+'><b>'+title+"</b>"+(sub?"<small>"+sub+"</small>":"")+"</button>";
 const back=on=>'<button class="a" onclick="'+on+'">← Back</button>';

@@ -15,7 +15,7 @@ const L=c=>new THREE.MeshLambertMaterial({color:c});
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* ground colour per city: coastal green, savannah, sahel sand, hills */
 const LAND={lagos:0x6fa552,ph:0x66a04e,abuja:0x8fa35e,kano:0xcfae7e,enugu:0x6c9a4f,ibadan:0x8f9a5a};
-const ICON={market:"🛍️",bridge:"🌉",theatre:"🎭",square:"🏟️",park:"🌳",beach:"🏖️",stadium:"⚽",uni:"🎓",airport:"✈️",hospital:"🏥",bank:"🏦",studio:"🎬",hotel:"🏨",showroom:"🚘",carwash:"🧽",cafe:"☕",govt:"🏛️",industry:"🏭",rock:"⛰️",mosque:"🕌",church:"⛪",palace:"👑",dye:"🎨",museum:"🏺",wall:"🧱",mall:"🛒",tower:"🏢",hall:"🏛️",junction:"🛣️"};
+const ICON={market:"🛍️",bridge:"🌉",theatre:"🎭",square:"🏟️",park:"🌳",beach:"🏖️",stadium:"⚽",uni:"🎓",airport:"✈️",hospital:"🏥",bank:"🏦",studio:"🎬",hotel:"🏨",showroom:"🚘",furn:"🛋️",carwash:"🧽",cafe:"☕",govt:"🏛️",industry:"🏭",rock:"⛰️",mosque:"🕌",church:"⛪",palace:"👑",dye:"🎨",museum:"🏺",wall:"🧱",mall:"🛒",tower:"🏢",hall:"🏛️",junction:"🛣️"};
 function css(){const s=document.createElement("style");s.textContent=
  "#cmap{position:fixed;inset:0;z-index:80;background:#9cc6e3;touch-action:none;overscroll-behavior:none;font-family:system-ui,sans-serif}#cmap canvas{position:absolute;inset:0;width:100%;height:100%}"+
  "#cmap .tb{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;z-index:3;pointer-events:none}"+
@@ -74,7 +74,7 @@ function build(){const rgk=G.rg||"lagos";let P=MKTS.places();sc=new THREE.Scene(
   gx.forEach((x,i)=>gz.forEach((z,j)=>{if((i*3+j)%4!==1||n>=16)return;const bx=x+2.6,bz=z+2.6;if(inWater(bx,bz,P)||nearP(bx,bz))return;n++;box(.18,2.4,.18,0x555555,bx,0,bz);const pnl=add(new THREE.BoxGeometry(3.2,1.6,.12),bmM,bx,3,bz);pnl.rotation.y=Math.PI/4}))}
  /* landmarks */
  pins=[];P.p.forEach(p=>{/* each landmark is built around 0,0 in its own group, then placed and scaled down to fit the miniature */
-  const g=new THREE.Group(),sc0=sc;g.position.set(p[2],0,p[3]);if(p[1]!=="bridge")g.scale.setScalar(.9*({hospital:1.6,hotel:1.3,showroom:1.4,carwash:1.5,cafe:1.5,bank:1.3}[p[1]]||1));sc0.add(g);
+  const g=new THREE.Group(),sc0=sc;g.position.set(p[2],0,p[3]);if(p[1]!=="bridge")g.scale.setScalar(.9*({hospital:1.6,hotel:1.3,showroom:1.4,furn:1.4,carwash:1.5,cafe:1.5,bank:1.3}[p[1]]||1));sc0.add(g);
   const add2=(gg,m,x,y,z,ry)=>{const o=new THREE.Mesh(gg,m);o.position.set(x,y,z);if(ry)o.rotation.y=ry;g.add(o);return o},box2=(w,h,d,c,x,y,z,ry)=>add2(new THREE.BoxGeometry(w,h,d),c.isMaterial?c:L(c),x,y+h/2,z,ry);
   model(p[1],0,0,box2,add2,P,p[2],p[3]);pins.push({n:p[0],k:p[1],x:p[2],z:p[3],note:p[4],go:p[5]})});
  (P.areas||[]).forEach(a=>pins.push({area:1,n:a[0],x:a[1],z:a[2]}));
@@ -102,6 +102,7 @@ function model(k,x,z,box,add,P,ax,az){
  case"hospital":box(4,2.2,3,0xf5f5f5,x,0,z);box(4.04,.25,3.04,0x0f766e,x,2.2,z);box(2.6,.12,.8,0xd32f2f,x,2.45,z);box(.8,.12,2.6,0xd32f2f,x,2.45,z);[[0,3.6],[0,3.6]].slice(0,1).forEach(()=>{box(1.6,.5,.15,0xd32f2f,x,3.4,z);box(.5,1.6,.15,0xd32f2f,x,2.95,z)});break;
  case"bank":box(2.6,1.5,2,0xfafafa,x,0,z);for(let i=0;i<4;i++)box(.2,1.5,.2,0xe0e0e0,x-1+i*.66,0,z+1.05);box(2.8,.3,2.2,0x1f6f5c,x,1.5,z);break;
  case"hotel":box(2.4,3.4,2,0xd7c49e,x,0,z);for(let i=0;i<4;i++)box(2.42,.12,2.02,0x5b8dd6,x,.6+i*.7,z);break;
+ case"furn":box(3.2,1.2,2.2,0xf5f1ea,x,0,z);box(3.22,.3,2.22,0x00704a,x,1.2,z);box(1,.5,.5,0x00704a,x+.9,0,z+1.35);break;
  case"showroom":box(3.4,1.1,2.2,0xb3e5fc,x,0,z);box(3.42,.25,2.22,0xe53935,x,1.1,z);box(.8,.35,.5,0xc62828,x-.6,0,z+1.4);break;
  case"carwash":box(3.4,.2,2.6,0x1e88e5,x,1.5,z);[-1.5,1.5].forEach(d=>{box(.2,1.5,.2,0x1565c0,x+d,0,z+1.1);box(.2,1.5,.2,0x1565c0,x+d,0,z-1.1)});box(1.1,.5,.6,0xfdd835,x,0,z);add(new THREE.SphereGeometry(.35,8,6),L(0xffffff),x-.5,.7,z+.4);add(new THREE.SphereGeometry(.3,8,6),L(0xe3f2fd),x+.3,.8,z+.3);break;
  case"cafe":box(2.6,1.3,2,0x6d4c41,x,0,z);box(2.7,.25,2.1,0xffcc80,x,1.3,z);add(new THREE.ConeGeometry(1,.45,10),L(0xffb300),x+2,1.2,z+.8);add(new THREE.CylinderGeometry(.04,.04,1.2,6),L(0x555555),x+2,.6,z+.8);break;

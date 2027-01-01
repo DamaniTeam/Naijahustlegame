@@ -40,7 +40,7 @@ function store(keepSnacks){const s=sb(),T=tr(),b=NEEDS.bag();G.inv=G.inv||{};let
  Object.keys(s).forEach(id=>{if(s[id]>0){G.inv[id]=(G.inv[id]||0)+s[id];n+=s[id]}delete s[id];if(T[id]&&!isSnack(id))delete T[id]});
  if(!keepSnacks)Object.keys(T).forEach(id=>{if(!isSnack(id))return;const x=Math.min(T[id].n,b[id]||0);if(x){b[id]-=x;if(b[id]<=0)delete b[id];G.inv[id]=(G.inv[id]||0)+x;n+=x}delete T[id]});
  return n}
-const fridgeNm=()=>{const fr=INT.home&&INT.home.fr;return fr&&fr.kind==="cooler"?"cooler":"fridge"};
+const fridgeNm=()=>{const fr=INT.home&&INT.home.fr;return fr&&fr.kind==="cooler"?"cooler":fr&&fr.kind==="shelf"?"food shelf":"fridge"};
 /* you see yourself put it away */
 function putAway(keepSnacks){const I=INT.home,fr=I&&I.fr;cur=null;draw();
  if(!fr||typeof startSeq!=="function"){const n=store(keepSnacks);toast("🧊 Put away: "+n+" item"+(n===1?"":"s")+".");return null}
@@ -48,7 +48,7 @@ function putAway(keepSnacks){const I=INT.home,fr=I&&I.fr;cur=null;draw();
  startSeq({icon:"🛍️",label:"Putting the shopping away",seq:[PH.walk(fr.stand,"Carrying the shopping to the "+f),PH.face(fr.face!=null?fr.face:Math.PI/2,"Facing the "+f),
    PH.anim(.8,"Opening the "+f,(q,A)=>{fr.set(q);A.ov=t=>carry}),
    PH.anim(2.2,"Putting the food in the "+f,(q,A)=>{fr.set(1);A.ov=t=>{const s=Math.sin(t*5);return{aR:-.9-.3*s,eR:-.9,oR:-.1,aL:-.7+.3*s,eL:-.9,hd:.25}}}),
-   PH.commit(()=>{const n=store(keepSnacks);toast("🧊 "+n+" item"+(n===1?"":"s")+" put away in the "+f+". Nothing will spoil now.")}),
+   PH.commit(()=>{const n=store(keepSnacks);toast("🧊 "+n+" item"+(n===1?"":"s")+" put away in the "+f+". "+(f==="food shelf"?"No fridge: fresh food and meat will spoil by morning.":f==="cooler"?"Raw meat and fish spoil by morning in a cooler.":"Nothing will spoil now."))}),
    PH.anim(.7,"Closing the "+f,(q,A)=>{fr.set(1-q);A.ov=null})],
   onCancel:()=>{fr.set(0);return[]},onEnd:()=>{fr.set(0)}});return null}
 function view(){const c=carried(),hasSb=c.some(o=>!o.snack),hasSn=c.some(o=>o.snack);

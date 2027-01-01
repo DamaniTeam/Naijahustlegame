@@ -106,6 +106,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;background:#7fb069
 <script src="invest.js"></script>
 <script src="street.js"></script>
 <script src="jumia.js"></script>
+<script src="furnish.js"></script>
 <script src="music.js"></script>
 <script src="careers.js"></script>
 <script src="jamb.js"></script>
@@ -421,7 +422,8 @@ function stallView(k){const S={mama:{t:"🍲 Mama Put",o:[7,21],d:"“Customer, 
 function homeBed(){/* how long to sleep: alarm for the morning, or a short nap */const sl=(o)=>()=>{cur=null;draw();return LIFE.sleepSeq(o)};
  const l=[["⏰ Sleep, alarm at 6am","Sleep fully restored · up early for work or lectures",sl({wake:6})],["⏰ Sleep, alarm at 7am","Sleep fully restored · one more hour",sl({wake:7})],["⏰ Sleep in till 9am","Sleep fully restored · late for an 8am start",sl({wake:9})],["😴 Power nap (30 min)","Sleep +6",sl({mins:30})],["😴 Nap (1h)","Sleep +12",sl({mins:60})],["😴 Nap (2h)","Sleep +25",sl({mins:120})]];
  if(G.wed)l.push(["Try for a baby (2h)","Your family could grow",()=>go({t:2,mo:5},"Not yet. The doctor says, “Relax, God's time is the best.”",()=>{if(Math.random()<.4){G.kids++;G.fam=cl(G.fam+15);ms("baby");return "It's a "+(Math.random()<.5?"boy":"girl")+"! Mama is already planning the naming ceremony. 👶 Pikin expenses: "+money(3000*G.kids)+" every morning."}})]);
- return{t:"🛏️ Your bed",d:G.blk?"NEPA took light. No fan tonight, hot room.":"Soft mattress and the standing fan dey blow.",o:l}}
+ if(!JUMIA.has("bed"))return{t:"🛏️ No bed yet",d:"You don't have a mattress yet, so you sleep on a wrapper on the bare floor. Your back go pain you: Stress +6 and Health −2 every morning until you buy one.",o:l.concat([FURN.orderRow("bed")])};
+ return{t:"🛏️ Your bed",d:G.blk?"NEPA took light. No fan tonight, hot room.":JUMIA.has("fan")?"Soft mattress and the standing fan dey blow.":"Soft mattress, but no fan. The room is hot.",o:l}}
 const MKT=["tomato","tatashe","rodo","onion","ugu","efo","bitter","ewedu","okra","gegg","carrot","cabbage","cucumber","potato","sweetpot","cocoyam","ginger","garlic","plantain","yam",
  "orange","banana","pine","wmelon","pawpaw","mango","agbalumo","avocado","garri","elubo","ofada","beans","gnut","palm","oil","egusi","crayfish","iru","stockfish","smoked","fish","goat","ponmo","egg","rice","cube"];
 function marketFood(){const l=MKT.map(id=>{const p=PROD.find(x=>x.id===id);if(!p)return null;const pr=Math.round(pz(p).p*.85/50)*50;
@@ -430,7 +432,7 @@ function marketFood(){const l=MKT.map(id=>{const p=PROD.find(x=>x.id===id);if(!p
  return{t:"🧺 Foodstuff",d:"Market prices. Everything you buy goes straight to your kitchen at home.<br>🧺 Your stock: "+stockText(),o:l}}
 function homeKitchen(){const inv=G.inv;return{t:"🍳 Kitchen",d:"🧺 Your food stock: "+stockText()+"<br>Buy foodstuff at the Market or the Supermarket. Home cooking fills you more and costs less.",o:RECIPES.slice().sort((a,b)=>missOf(a).length-missOf(b).length).map(r=>{const miss=Object.keys(r.need).filter(k=>(inv[k]||0)<r.need[k]);
  return[r.e+" "+r.n+" ("+fmtT(r.t)+")",miss.length?"Missing: "+miss.map(k=>PN[k]).join(", "):"Ready to cook · Energy +"+r.f+", Mood +"+r.mo,()=>startActivity("cook_home",cookDef(r)),miss.length>0]})}}
-{const _hk=homeKitchen;homeKitchen=function(){const v=_hk(),t=JUMIA.teaItem();if(t)v.o=[t].concat(v.o||[]);return v}}
+{const _hk=homeKitchen;homeKitchen=function(){if(!JUMIA.has("cooker"))return FURN.noCooker();const v=_hk(),t=JUMIA.teaItem();if(t)v.o=[t].concat(v.o||[]);return v}}
 function invHTML(){const inv=G.inv,k=Object.keys(inv).filter(x=>inv[x]>0&&!(typeof TOIL!=="undefined"&&TOIL.IDS.includes(x)&&x!=="perf"));return'<div class="inv">'+(k.length?k.map(x=>"<span>"+(PE[x]||"📦")+" "+(PN[x]||x)+" ×"+inv[x]+"</span>").join(""):"<span>Empty. Shop at the Supermarket.</span>")+"</div>"}
 function homeFridge(){const inv=G.inv,o=[];Object.keys(DRINK).forEach(k=>{if(inv[k]>0)o.push(["Drink "+PN[k],"",()=>{inv[k]--;const d=DRINK[k];use({f:d.f||0,mo:d.mo||0,e:d.e||0,th:d.th||0,t:.1});return d.m}])});
  if(inv.tk>0)o.push(["🥡 Warm and eat a takeaway pack (30min)","Energy +40",()=>{inv.tk--;use({t:.5,f:40,mo:3});return "You warmed the takeaway in a pot. Still sweet!"}]);
@@ -439,9 +441,9 @@ function homeDesk(){const bi=BANK.homeItem();const l=[["🏦 Bank app","Open an 
  if(!G.car)l.push(["Buy a car ("+money(2500000)+")","Tokunbo saloon. Move faster around town",()=>go({c:-2500000,rep:5},"Tokunbo saloon, clean like new. Neighbours dey look you. 🚗 You now move faster.",()=>{G.car=1;ms("car")})]);
  if(!G.house)l.push(["Build your own house ("+money(10000000)+")","Become a landlord",()=>go({c:-10000000,rep:12,fam:20,mo:30,t:4},"Your house don finish! Duplex with BQ. Mama cried for joy at the house-warming. 🏡",()=>{G.house=1;ms("house")})]);
  const UP=[[150000,"Furnish your room ("+money(150000)+")","Bed frame, wardrobe, small fridge, sofa, rug and new curtains"],[600000,"Upgrade the flat ("+money(600000)+")","Polished tiles, bigger bed, tall fridge, wall TV, AC and an inverter so the fan runs during NEPA"]];
- if((G.hl||0)<2){const u=UP[G.hl||0];l.push([u[1],u[2],()=>go({c:-u[0],t:3,mo:15,rep:3},"",()=>{G.hl=(G.hl||0)+1;rebuildHome();return "Done! Step back and look around your room. "+(G.hl>1?"You can feel the AC already. ❄️":"It's starting to feel like home. 🛋️")})])}
+ if((G.hl||0)<2&&!G.furN){const u=UP[G.hl||0];l.push([u[1],u[2],()=>go({c:-u[0],t:3,mo:15,rep:3},"",()=>{G.hl=(G.hl||0)+1;rebuildHome();return "Done! Step back and look around your room. "+(G.hl>1?"You can feel the AC already. ❄️":"It's starting to feel like home. 🛋️")})])}
  return{t:"💻 Work corner",d:"Your laptop, your books and your big dreams. Room level "+((G.hl||0)+1)+" of 3.",o:l}}
-function homeSofa(){const inv=G.inv,l=[["Watch Nollywood (2h)","Mood +"+(12+2*JUMIA.lvl("tv")+JUMIA.lvl("sofa")),()=>go({t:2,mo:12+2*JUMIA.lvl("tv")+JUMIA.lvl("sofa"),f:-4},G.blk?"No light, so you watched on your phone. Still enjoyed.":rnd(["The village people were behind everything. Classic.","The movie ended with “To be continued”. You shouted.","Part 1, Part 2, Part 3… You watched all."]))],["Watch football (2h)","Mood +"+(10+2*JUMIA.lvl("tv")+JUMIA.lvl("sofa")),()=>go({t:2,mo:10+2*JUMIA.lvl("tv")+JUMIA.lvl("sofa"),f:-4},"Super Eagles were playing. You shouted until neighbours knocked.")]];
+function homeSofa(){if(!JUMIA.has("tv"))return FURN.noTV();const inv=G.inv,l=[["Watch Nollywood (2h)","Mood +"+(12+2*JUMIA.lvl("tv")+JUMIA.lvl("sofa")),()=>go({t:2,mo:12+2*JUMIA.lvl("tv")+JUMIA.lvl("sofa"),f:-4},G.blk?"No light, so you watched on your phone. Still enjoyed.":rnd(["The village people were behind everything. Classic.","The movie ended with “To be continued”. You shouted.","Part 1, Part 2, Part 3… You watched all."]))],["Watch football (2h)","Mood +"+(10+2*JUMIA.lvl("tv")+JUMIA.lvl("sofa")),()=>go({t:2,mo:10+2*JUMIA.lvl("tv")+JUMIA.lvl("sofa"),f:-4},"Super Eagles were playing. You shouted until neighbours knocked.")]];
  if(G.pt){if(!G.wed){l.push(["Call "+G.pt+" (1h)","Love "+G.rel+"/100",()=>go({t:1,mo:6},"",()=>{G.rel=Math.min(100,G.rel+5);return "You and "+G.pt+" gisted till your airtime finished. Love: "+G.rel+"/100."})]);
   if(!G.intro)l.push(["Do the introduction ("+money(250000)+")",G.rel>=75?"Meet the in-laws and settle the bride price list":"Needs Love 75",()=>go({c:-250000,t:3,fam:10,rep:3},"The in-laws collected the list: yams, goat, drinks and one big box. They said yes! Now plan the wedding.",()=>{G.intro=1}),G.rel<75]);
   else l.push(["White wedding and owambe ("+money(1000000)+")","Aso-ebi, live band, small chops",()=>go({c:-1000000,t:6,mo:40,rep:8,fam:10},"Owambe don burst! The MC shouted, “Spray them!” You are now married to "+G.pt+". 💍",()=>{G.wed=1;ms("wed")})]);
@@ -691,7 +693,7 @@ function homeUI(){const A=JUMIA.AREAS(),c=fresh().cash,fam=A.find(a=>a.k==="fami
  const R=A.filter(a=>a.k!=="family");
  selEl.innerHTML="<h3>🔑 Rent your own place</h3><p>You start with <b>"+money(c)+"</b>. Moving in costs 3 days' rent (agent, caution and first rent). After that, rent is due every morning.</p><div class='fl'>Who will you live with?</div><div class='rw'>"+[["0","🙋🏾 Alone"],["1","+1 roommate (rent ÷2)"],["2","+2 roommates (rent ÷3)"]].map(o=>'<button class="ch" aria-pressed="'+((window.RMN||0)==+o[0])+'" id="rmn_'+o[0]+'" onclick="window.RMN='+o[0]+';homeUI()">'+o[1]+"</button>").join("")+"</div><p style=\"color:var(--mute);font-size:12px\">Roommates get their own mattress and table, and live in the room with you.</p>"+
  R.map(a=>{const sh=1/(1+(window.RMN||0)),fee=Math.round(JUMIA.moveFee(a)*sh),ok=fee<=c;return'<button class="a" id="area_'+a.k+'" '+(ok?'onclick="pickArea(\''+a.k+'\')"':"disabled")+'><b>'+JUMIA.areaName(a)+'</b> <span style="color:var(--mute);font-size:12px">'+money(Math.round(a.rent*sh))+" a day"+(sh<1?" your share":"")+(a.tr?" · danfo "+money(a.tr):"")+"</span><small>"+a.fx+" · Move-in "+money(fee)+(ok?"":" · You can't afford this yet")+"</small></button>"}).join("")+'<button class="a" id="hm_back" onclick="window.HRENT=0;homeUI()">← Back: family or rent</button>';selEl.scrollTop=0}
-function pickArea(k){G.area=k;const a=JUMIA.area(),n=a.rent&&k!=="family"?(window.RMN||0):0;G.rms=[];G.rm=null;G.look=Object.assign({},L);G.ownP=(L.ownP||[]).slice();G.nm=L.nm;for(let i=0;i<n;i++)JUMIA.newMate();G.cash=fresh().cash-Math.round(JUMIA.moveFee(a)/(1+n));pick()}
+function pickArea(k){G.area=k;const a=JUMIA.area(),n=a.rent&&k!=="family"?(window.RMN||0):0;if(a.rent&&k!=="family"){G.furN=1;G.furGift=1;G.fur={}}G.furA=k;G.rms=[];G.rm=null;G.look=Object.assign({},L);G.ownP=(L.ownP||[]).slice();G.nm=L.nm;for(let i=0;i<n;i++)JUMIA.newMate();G.cash=fresh().cash-Math.round(JUMIA.moveFee(a)/(1+n));pick()}
 let PAUSED=false,musWas=false,GFXI=0;
 function applyGfx(){if(G&&typeof NH_T!=="undefined"){let v=null;try{v=localStorage.getItem("nh_gfx")}catch(e){}G.gfx=v||NH_T}const q=(G&&G.gfx)||"med";try{R.setPixelRatio(Math.min(window.devicePixelRatio||1,q==="low"?1:q==="med"?1.5:2));R.setSize(W,typeof CH!=="undefined"?CH:H,false);R.shadowMap.enabled=q!=="low";R.shadowMap.needsUpdate=true;if(typeof HX!=="undefined"&&HX.on)HX.fit()}catch(e){}}
 function gfxBtns(){const q=(G&&G.gfx)||"med";document.getElementById("gfxB").innerHTML=[["low","Low"],["med","Medium"],["high","High"]].map(a=>'<button class="'+(a[0]===q?"on":"")+'" onclick="setGfx(\''+a[0]+'\')">'+a[1]+'</button>').join("")+(function(){let m=null,au=null;try{m=localStorage.getItem("nh_gfx");au=localStorage.getItem("nh_gfx_auto")}catch(e){}const N={low:"Low",med:"Medium",high:"High"};return '<div style="flex-basis:100%;font-size:11.5px;opacity:.8;margin-top:4px">'+(m?"You chose "+N[m]+".":"Picked for your phone: "+N[au||q]+".")+" Low uses lighter characters and smaller crowds for budget phones; High shows full detail.</div>"})()}
@@ -1087,11 +1089,11 @@ function buildHome(){const lv=Math.min(2,Math.max(G.hl||0,JUMIA.finish())),FL=k=
  /* ceiling bulb */
  b(.02,.4,.02,0x222222,0,2.5,0);I.bulbM=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:lin(0xfff3c4)}));I.bulbM.position.set(0,2.28,0);sc.add(I.bulbM);
  /* standing fan */
- const fan=new THREE.Group();fan.position.set(-2.55,0,-3.55);fan.scale.setScalar([1,.6,1.05,1.2][FL("fan")]);sc.add(fan);cy(.2,.24,.05,0xeeeeee,0,.03,0,0,fan);cy(.025,.025,1.15,0xdddddd,0,.6,0,0,fan);
+ const HAS=k=>JUMIA.has(k);const fan=new THREE.Group();fan.position.set(-2.55,0,-3.55);fan.scale.setScalar([1,1.08,1.12,1.2][FL("fan")]);fan.visible=HAS("fan");sc.add(fan);cy(.2,.24,.05,0xeeeeee,0,.03,0,0,fan);cy(.025,.025,1.15,0xdddddd,0,.6,0,0,fan);
  const head=new THREE.Group();head.position.set(0,1.25,0);head.rotation.y=.5;fan.add(head);cy(.07,.08,.16,0xeeeeee,0,0,-.05,0,head).rotation.x=Math.PI/2;
  const ring=new THREE.Mesh(new THREE.TorusGeometry(.2,.01,6,24),sm2(0xdddddd));ring.position.z=.06;head.add(ring);
  I.fan=new THREE.Group();I.fan.position.z=.05;head.add(I.fan);for(let i=0;i<3;i++){const bl=new THREE.Mesh(new THREE.BoxGeometry(.06,.17,.01),sm2(0x5fb7c9));bl.position.y=.09;const p=new THREE.Group();p.rotation.z=i*2.09;p.add(bl);I.fan.add(p)}
- I.sol.push([-2.8,-2.3,-3.8,-3.3]);
+ if(fan.visible)I.sol.push([-2.8,-2.3,-3.8,-3.3]);else{fan.traverse(m=>{if(m.geometry)m.geometry.dispose()});sc.remove(fan);I.fan=null}
  const HKON=FAMILY.on()&&typeof KIT!=="undefined"&&KIT.ok&&typeof HOMEKIT!=="undefined";let HP=null;
  if(!ACTS._d)ACTS._d={s:JSON.parse(JSON.stringify(ACTS.study_home)),c:JSON.parse(JSON.stringify(ACTS.cook_home))};Object.assign(ACTS.study_home,ACTS._d.s);Object.assign(ACTS.cook_home,ACTS._d.c);
  Object.assign(SEAT,{x:-.6,z:-.95,ry:Math.PI,h:undefined,bk:undefined,ap:null});Object.assign(TABLE,{x:-.6,y:.745,z:-1.33});I.bedInfo=null;
@@ -1108,33 +1110,36 @@ function buildHome(){const lv=Math.min(2,Math.max(G.hl||0,JUMIA.finish())),FL=k=
  }else{
  /* bed: foam on the floor, then a frame, then a proper bed */
  const sheet=new THREE.MeshLambertMaterial({map:printTex("#d9cfc0","#2f6f73","#c4683f")});
- if(FL("bed")===0){if(typeof HOMEKIT!=="undefined"&&HOMEKIT.mattress){HOMEKIT.mattress(sc,-3.85,-2.75,{});I.sol.push([-4.5,-3.2,-3.75,-1.75])}else{b(1.35,.2,2,0xe9e3d3,-3.85,.1,-2.75,1);b(1.36,.04,2.01,sheet,-3.85,.2,-2.75);b(.9,.12,.4,0xffffff,-3.85,.27,-3.5)}}
+ if(!HAS("bed")){/* empty flat: a folded wrapper and a pillow on the bare floor */const wr=new THREE.MeshLambertMaterial({map:printTex("#1f5aa6","#f2c14e","#e74c3c")});b(1.0,.025,1.9,wr,-3.85,.013,-2.75);b(.55,.08,.3,0xf4efe6,-3.85,.065,-3.5);I.bedInfo={x:-3.85,z:-2.75,y:.07,foot:-1.9,ex:-3.2,floor:1}}
+ else if(FL("bed")===0){if(typeof HOMEKIT!=="undefined"&&HOMEKIT.mattress){HOMEKIT.mattress(sc,-3.85,-2.75,{});I.sol.push([-4.5,-3.2,-3.75,-1.75])}else{b(1.35,.2,2,0xe9e3d3,-3.85,.1,-2.75,1);b(1.36,.04,2.01,sheet,-3.85,.2,-2.75);b(.9,.12,.4,0xffffff,-3.85,.27,-3.5)}}
  else{b(1.5,.35,2.1,0x6b4423,-3.85,.17,-2.7,1);b(1.42,.2,2,0xefe8dc,-3.85,.44,-2.7);b(1.43,.05,1.4,sheet,-3.85,.55,-2.4);b(.95,.13,.4,0xffffff,-3.85,.6,-3.45);b(1.5,FL("bed")>1?1.2:.8,.1,0x5a3b22,-3.85,FL("bed")>1?.6:.4,-3.8);if(FL("bed")>1){b(1.56,.08,.14,0xc9a227,-3.85,1.22,-3.78);b(1.42,.06,.5,0x8e2c48,-3.85,.6,-1.85)}}
  if(FL("ac")){b(1.0,.3,.22,0xf4f4f4,-3.85,2.45,-3.86);b(.9,.03,.05,0x9aa3a8,-3.85,2.33,-3.74);b(.06,.04,.02,0x34c759,-3.42,2.5,-3.74)}
- I.spot("Bed","🛏️",-2.55,-2.6,homeBed);
+ I.spot(HAS("bed")?"Bed":"Floor (no bed yet)","🛏️",-2.55,-2.6,homeBed);
  /* clothes rail, later a wardrobe */
  if(lv===0){b(.04,1.6,.04,0x888888,1.2,.8,-3.65);b(.04,1.6,.04,0x888888,2.5,.8,-3.65);b(1.34,.03,.03,0x888888,1.85,1.58,-3.65);[0x0b6b3a,0xc4683f,0xf2ead8,0x1c2a4a,0x8e2c48].forEach((c,i)=>b(.32,.6,.05,c,1.4+i*.22,1.25,-3.65+(i%2)*.04));I.sol.push([1.1,2.6,-3.85,-3.45])}
  else{b(1.5,2.1,.55,0x7a5232,1.85,1.05,-3.6,1);b(.02,1.8,.02,0x3a2a1a,1.85,1.05,-3.31);b(.08,.08,.03,0xd4a73c,1.75,1.1,-3.31);b(.08,.08,.03,0xd4a73c,1.95,1.1,-3.31)}
  I.spot("Wardrobe","👕",1.85,-2.65,homeWard);
  /* kitchenette: cabinet, gas cooker and cylinder, shelf with pots */
  b(.62,.88,2.5,0xe6dccb,4.62,.44,-2.6,1);b(.66,.04,2.54,0x8a7f72,4.62,.9,-2.6);for(let i=0;i<4;i++)b(.02,.7,.55,0xcbbfac,4.3,.42,-3.55+i*.62);
- const stoveM=b(.5,.1,.62,0x2a2a2a,4.62,.97,-3.2);[-.14,.14].forEach(o=>{const r2=new THREE.Mesh(new THREE.TorusGeometry(.08,.012,6,16),sm2(0x111111));r2.rotation.x=Math.PI/2;r2.position.set(4.62,1.03,-3.2+o);sc.add(r2)});
- {const ck=FL("cooker");if(ck>=1){stoveM.material=sm2(ck>1?0x9aa3a8:0x1a1a1a);[-.14,.14].forEach(o=>{const r3=new THREE.Mesh(new THREE.TorusGeometry(.06,.012,6,16),sm2(0x111111));r3.rotation.x=Math.PI/2;r3.position.set(4.5,1.03,-3.2+o);sc.add(r3)})}
+ const stoveM=b(.5,.1,.62,0x2a2a2a,4.62,.97,-3.2);stoveM.visible=HAS("cooker");if(stoveM.visible)[-.14,.14].forEach(o=>{const r2=new THREE.Mesh(new THREE.TorusGeometry(.08,.012,6,16),sm2(0x111111));r2.rotation.x=Math.PI/2;r2.position.set(4.62,1.03,-3.2+o);sc.add(r2)});
+ {const ck=HAS("cooker")?FL("cooker"):-1;if(ck>=1){stoveM.material=sm2(ck>1?0x9aa3a8:0x1a1a1a);[-.14,.14].forEach(o=>{const r3=new THREE.Mesh(new THREE.TorusGeometry(.06,.012,6,16),sm2(0x111111));r3.rotation.x=Math.PI/2;r3.position.set(4.5,1.03,-3.2+o);sc.add(r3)})}
   if(ck>=2){b(.04,.55,.56,0x1b1b1b,4.3,.5,-3.2);b(.02,.3,.4,0x3a2a1a,4.28,.5,-3.2);b(.03,.03,.45,0xcccccc,4.27,.8,-3.2);for(let i=0;i<4;i++)cy(.02,.02,.03,0x333333,4.28,.86,-3.4+i*.13)}}
  const pot0=cy(.13,.13,.2,0x9a9a9a,4.62,1.12,-3.06);cy(.11,.11,.14,0xb5651d,4.62,1.1,-2.3);I.pot0=pot0;cy(.1,.1,.03,0xcccccc,4.62,.93,-1.85);
  cy(.17,.17,.5,0x1f7a4d,4.62,.25,-.95,1);cy(.06,.08,.07,0x888888,4.62,.54,-.95);
  b(.25,.03,1.2,0x8b6a4a,4.85,1.65,-2.7);cy(.1,.1,.15,0xd04a2a,4.85,1.74,-3.1);cy(.09,.09,.12,0xe0c060,4.85,1.73,-2.6);cy(.07,.07,.2,0x2a9d8f,4.85,1.77,-2.2);
  I.spot("Kitchen","🍳",3.75,-2.6,homeKitchen);
- if(FL("fridge")===0){const body=cy(.3,.28,.55,0x2a6fb5,4.6,.28,-.15,1),lidG=new THREE.Group();lidG.position.set(4.9,.58,-.15);sc.add(lidG);const lidM=b(.62,.06,.62,0xffffff,-.3,0,0,0,lidG);
+ if(!HAS("fridge")){/* no cooler or fridge yet: food sits on the kitchen shelf (it spoils by morning) */const shelf=b(.5,.9,.62,0x8b6a4a,4.65,.45,-.15,1);b(.52,.03,.64,0x6b4a2a,4.65,.55,-.15);[[0xf6b800,4.6,.62,-.3],[0xd8321f,4.7,.62,0],[0x2a9d8f,4.6,.95,-.05]].forEach(([c,x,y,z])=>b(.09,.12,.09,c,x,y,z));
+  I.fr={kind:"shelf",stand:{x:3.92,z:-.15},set(){},meshes:[shelf]};I.spot("Food shelf","🧺",3.75,-.15,homeFridge)}
+ else if(FL("fridge")===0){const body=cy(.3,.28,.55,0x2a6fb5,4.6,.28,-.15,1),lidG=new THREE.Group();lidG.position.set(4.9,.58,-.15);sc.add(lidG);const lidM=b(.62,.06,.62,0xffffff,-.3,0,0,0,lidG);
   const ins=new THREE.Group();sc.add(ins);cy(.27,.27,.01,0xbfe6f5,4.6,.52,-.15,0,ins);[[0x3a1a0a,4.5,-.27],[0xf6b800,4.66,-.04],[0xf7f7f2,4.72,-.28],[0xd8321f,4.48,-.02]].forEach(([c,x,z])=>b(.08,.1,.08,c,x,.55,z,0,ins));ins.visible=false;
   I.fr={kind:"cooler",stand:{x:3.92,z:-.15},set(k){lidG.rotation.z=-1.45*k;ins.visible=k>.03},meshes:[body,lidM]};I.spot("Cooler box","🧊",3.75,-.15,homeFridge)}
  else{const H=FL("fridge")>1?1.8:1.2,body=b(.62,H,.62,0xf2f2f2,4.62,H/2,-.15,1),dG=new THREE.Group();dG.position.set(4.29,0,-.46);sc.add(dG);const door=b(.04,H-.02,.62,0xf7f7f7,0,H/2,.31,0,dG);b(.03,.5,.04,0x999999,-.035,H*.62,.55,0,dG);
   const ins=new THREE.Group();sc.add(ins);b(.005,H-.08,.56,new THREE.MeshBasicMaterial({color:lin(0xeaf4ff)}),4.305,H/2,-.15,0,ins);[.3,.62,.95].filter(y=>y<H-.1).forEach(y=>b(.03,.012,.56,0xc8d4dc,4.29,y,-.15,0,ins));
   [[0x3a1a0a,.31,-.35],[0xf6b800,.31,-.2],[0xd8321f,.63,-.05],[0xf7f7f2,.63,-.3],[0x2a9d8f,.96,-.15]].filter(q=>q[1]<H-.15).forEach(([c,y,z])=>b(.06,.12,.07,c,4.27,y+.06,z,0,ins));ins.visible=false;
   I.fr={kind:"fridge",stand:{x:3.72,z:-.15},set(k){dG.rotation.y=-1.9*k;ins.visible=k>.03},meshes:[body,door]};I.spot("Fridge","🧊",3.75,-.15,homeFridge)}
- if(FL("fridge")>=3){b(.012,1.7,.02,0x8a9096,4.302,.95,-.15);b(.03,.45,.04,0x999999,4.27,1.15,-.08);b(.012,.02,.58,0x8a9096,4.302,.55,-.15)}
+ if(HAS("fridge")&&FL("fridge")>=3){b(.012,1.7,.02,0x8a9096,4.302,.95,-.15);b(.03,.45,.04,0x999999,4.27,1.15,-.08);b(.012,.02,.58,0x8a9096,4.302,.55,-.15)}
  {const kt=FL("kettle");if(kt===1){cy(.07,.09,.13,0xb0b4b8,4.62,1.09,-3.36);b(.12,.025,.025,0xb0b4b8,4.55,1.12,-3.36);cy(.012,.012,.08,0x222222,4.62,1.19,-3.36)}else if(kt>=2){cy(.08,.08,.03,0x333333,4.62,.935,-1.95);cy(.07,.08,.2,0xf2f2f2,4.62,1.05,-1.95);b(.03,.12,.04,0x333333,4.62,1.07,-1.86)}}
- I.spots[I.spots.length-1].opt={title:"🧊 "+(FL("fridge")?"Fridge":"Cooler box"),items:fridgeItems,tg:{x:4.6,z:-.15,r:.5,meshes:I.fr.meshes}};
+ const FRN=!HAS("fridge")?"🧺 Food shelf":"🧊 "+(FL("fridge")?"Fridge":"Cooler box");I.spots[I.spots.length-1].opt={title:FRN,items:fridgeItems,tg:{x:4.6,z:-.15,r:.5,meshes:I.fr.meshes}};
  /* work corner */
  const deskTop=b(.62,.06,1.25,0x9b6b43,4.62,.76,2.2,1);[[4.38,1.65],[4.86,1.65],[4.38,2.75],[4.86,2.75]].forEach(p=>b(.05,.74,.05,0x5a3b22,p[0],.37,p[1]));
  b(.32,.02,.42,0x2b2b2b,4.66,.8,2.48);const lid=b(.3,.02,.42,0x2b2b2b,4.52,.92,2.48);lid.rotation.z=-1.25;I.screen=b(.005,.2,.36,new THREE.MeshBasicMaterial({color:lin(0x9fc7e8)}),4.505,.92,2.48);I.screen.rotation.z=-1.25;
@@ -1142,15 +1147,15 @@ function buildHome(){const lv=Math.min(2,Math.max(G.hl||0,JUMIA.finish())),FL=k=
  const chair=(x,z,ry,c)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);b(.46,.05,.44,c,0,.45,0,0,g);b(.46,.45,.05,c,0,.7,-.2,0,g);[[-.2,-.18],[.2,-.18],[-.2,.18],[.2,.18]].forEach(p=>b(.04,.45,.04,c,p[0],.22,p[1],0,g));I.sol.push([x-.25,x+.25,z-.25,z+.25])};
  chair(3.95,1.95,Math.PI/2,lv>0?0x2b2b2b:0xf4f4f0);
  I.spot("Work corner","💻",3.1,1.95,homeDesk,.9,{x:3.95,z:1.95,ry:Math.PI/2});
- I.picks=[{mesh:deskTop,title:"💻 Work corner",items:()=>{const a=[["📖 Study here (2h)",()=>startActivity("study_home")],["💼 Apply for jobs online",()=>{closeOpts();cur={fn:CAREERS.online};draw();return null}],["🛒 Order on Damani Online",()=>{closeOpts();cur={fn:JUMIA.view};draw();return null}],["🚀 Upgrade my life",()=>{closeOpts();cur={fn:JUMIA.life};draw();return null}],["🏦 Bank app",()=>{closeOpts();cur={fn:BANK.online};draw();return null}],["📈 Invest my money",()=>{closeOpts();INVEST.open(null);return null}]],bi=BANK.homeItem();if(bi)a.push([bi[0],()=>BANK.homeRepay()]);return a}},{mesh:stoveM,title:"🍳 Gas cooker",items:cookItems},{mesh:pot0,title:"🍳 Gas cooker",items:cookItems},{meshes:I.fr.meshes,title:"🧊 "+(FL("fridge")?"Fridge":"Cooler box"),items:fridgeItems,tg:{x:4.6,z:-.15,r:.5,meshes:I.fr.meshes}}];
+ I.picks=[{mesh:deskTop,title:"💻 Work corner",items:()=>{const a=[["📖 Study here (2h)",()=>startActivity("study_home")],["💼 Apply for jobs online",()=>{closeOpts();cur={fn:CAREERS.online};draw();return null}],["🛒 Order on Damani Online",()=>{closeOpts();cur={fn:JUMIA.view};draw();return null}],["🚀 Upgrade my life",()=>{closeOpts();cur={fn:JUMIA.life};draw();return null}],["🏦 Bank app",()=>{closeOpts();cur={fn:BANK.online};draw();return null}],["📈 Invest my money",()=>{closeOpts();INVEST.open(null);return null}]],bi=BANK.homeItem();if(bi)a.push([bi[0],()=>BANK.homeRepay()]);return a}},...(HAS("cooker")?[{mesh:stoveM,title:"🍳 Gas cooker",items:cookItems},{mesh:pot0,title:"🍳 Gas cooker",items:cookItems}]:[]),{meshes:I.fr.meshes,title:FRN,items:fridgeItems,tg:{x:4.6,z:-.15,r:.5,meshes:I.fr.meshes}}];
  /* living corner: TV (box, 32-inch, 55-inch) and seat (plastic chair, sofa, L-sofa), each upgraded on its own */
- {const tv=FL("tv"),so0=FL("sofa");
- if(tv===0){b(.55,.4,.4,0x5a3b22,-4.65,.2,1.9,1);b(.06,.36,.48,0x2b2b2b,-4.6,.6,1.9);I.tv=b(.01,.3,.4,0x2a5a8a,-4.565,.6,1.9)}
- else{b(.45,.5,1.6,0x3a2a1a,-4.7,.25,1.9,1);b(.04,tv>1?.75:.6,tv>1?1.3:1.0,0x111111,-4.72,tv>1?1.3:.85,1.9);I.tv=b(.01,tv>1?.68:.53,tv>1?1.22:.92,0x2a5a8a,-4.69,tv>1?1.3:.85,1.9);if(tv>1){b(.12,.1,.9,0x1b1b1b,-4.6,.55,1.9)}}
- if(so0===0)chair(-2.45,1.9,-Math.PI/2,0xf4f4f0);
+ {const tv=HAS("tv")?FL("tv"):-1,so0=HAS("sofa")?FL("sofa"):-1,T3=tv>2?1.18:1;
+ if(tv<0){}else if(tv===0){b(.55,.4,.4,0x5a3b22,-4.65,.2,1.9,1);b(.06,.36,.48,0x2b2b2b,-4.6,.6,1.9);I.tv=b(.01,.3,.4,0x2a5a8a,-4.565,.6,1.9)}
+ else{b(.45,.5,1.6,0x3a2a1a,-4.7,.25,1.9,1);b(.04,(tv>1?.75:.6)*T3,(tv>1?1.3:1.0)*T3,0x111111,-4.72,tv>1?1.3:.85,1.9);I.tv=b(.01,(tv>1?.68:.53)*T3,(tv>1?1.22:.92)*T3,0x2a5a8a,-4.69,tv>1?1.3:.85,1.9);if(tv>1){b(.12,.1,.9,0x1b1b1b,-4.6,.55,1.9)}}
+ if(so0<0){}else if(so0===0)chair(-2.45,1.9,-Math.PI/2,0xf4f4f0);
  else{const so=new THREE.Group();so.position.set(-2.4,0,1.9);so.rotation.y=-Math.PI/2;sc.add(so);const sf=so0>1?0x5a3b2a:0x5b4a6e;b(1.6,.42,.75,sf,0,.22,0,0,so);b(1.6,.5,.2,sf,0,.62,-.3,0,so);b(.2,.32,.75,sf,-.78,.5,0,0,so);b(.2,.32,.75,sf,.78,.5,0,0,so);I.sol.push([-2.8,-2.0,1.1,2.7]);
-  if(so0>1){b(.75,.42,1.5,sf,-1.15,.22,.38,0,so);b(.2,.5,1.5,sf,-1.45,.62,.38,0,so);[[-.45,-.15],[.35,-.15]].forEach(([x,z])=>b(.36,.3,.12,0xc9a227,x,.62,z-.05,0,so));I.sol.push([-2.8,-1.2,.85,2.7])}}}
- I.spot(FL("sofa")?"Sofa and TV":"Chair and TV","📺",-1.55,1.9,homeSofa,.9,{x:-2.45,z:1.9,ry:-Math.PI/2});
+  if(so0>1){b(.75,.42,1.5,sf,-1.15,.22,.38,0,so);b(.2,.5,1.5,sf,-1.45,.62,.38,0,so);[[-.45,-.15],[.35,-.15]].forEach(([x,z])=>b(.36,.3,.12,0xc9a227,x,.62,z-.05,0,so));I.sol.push([-2.8,-1.2,.85,2.7])}}
+ if(tv>=0||so0>=0)I.spot(so0<0?"TV":tv<0?(so0?"Sofa":"Chair"):(so0?"Sofa and TV":"Chair and TV"),so0<0?"📺":tv<0?"🛋️":"📺",-1.55,1.9,homeSofa,.9,so0<0?undefined:{x:-2.45,z:1.9,ry:-Math.PI/2});}
  if(lv>0)b(2.6,.015,1.8,new THREE.MeshLambertMaterial({map:printTex("#7a3b2e","#e9c46a","#f2ead8")}),-.4,.008,.4);
  /* a free-standing chair in the middle of the room: walk around it, sit on it */
  chair(-.6,-.95,Math.PI,lv>0?0x9b6b43:0xf4f4f0);b(.6,.04,.6,0x9b6b43,-.6,.72,-1.55,1);[[-.85,-1.8],[-.35,-1.8],[-.85,-1.3],[-.35,-1.3]].forEach(p=>b(.04,.7,.04,0x5a3b22,p[0],.36,p[1]));
@@ -1193,7 +1198,7 @@ const ACTS={
 function cookDef(r){const H=typeof HOUSE!=="undefined";return{recipe:r,name:r.n,hours:r.t,gain:{f:H?0:r.f,mo:H?0:r.mo,fam:r.fam||0,e:-4},label:"Cooking "+r.n,
  done:H?"You cooked "+r.n+". "+rnd(["The aroma reached the whole compound.","Neighbours dey knock door to taste.","E sweet pass Mama Put own!"])+" Now take your plate to the table.":"You cooked "+r.n+" and ate well. Energy +"+r.f+".",
  partial:f=>H?"⏹ You turned off the gas early. Take what you cooked to the table.":"⏹ You turned off the gas early and ate it half-done. Energy +"+Math.round(r.f*f)+"."}}
-function cookItems(){const ok=RECIPES.filter(canCook),near=RECIPES.filter(r=>!canCook(r)&&missOf(r).length<Object.keys(r.need).length).sort((a,b)=>missOf(a).length-missOf(b).length);
+function cookItems(){if(!JUMIA.has("cooker"))return [["🛒 You have no gas cooker yet. Order one",()=>{closeOpts();cur={fn:()=>FURN.noCooker()};draw();return null}]];const ok=RECIPES.filter(canCook),near=RECIPES.filter(r=>!canCook(r)&&missOf(r).length<Object.keys(r.need).length).sort((a,b)=>missOf(a).length-missOf(b).length);
  const l=ok.slice(0,5).map(r=>[r.e+" "+r.n+" ("+fmtT(r.t)+")",()=>startActivity("cook_home",cookDef(r))]);
  near.slice(0,ok.length?1:3).forEach(r=>l.push([r.e+" "+r.n+" · missing "+missOf(r).map(k=>PN[k]).join(", "),null,true]));
  l.push(["🧺 Stock: "+stockText(),null,true]);if(!ok.length&&!near.length)l.unshift(["🛒 No foodstuff yet. Buy some at the Market or Supermarket",null,true]);return l}
@@ -1505,7 +1510,7 @@ home(){return buildHome()},
 salon(){return MAP.buildSalon()},
 airport(){return AIR.build()},
 tech(){return TECH.build()},
-hospital(){return PLC.build("hospital")},hotel(){return PLC.build("hotel")},showroom(){return PLC.build("showroom")},carwash(){return PLC.build("carwash")},cafe(){return PLC.build("cafe")},univ(){return UNI.build()},office(){return OFFICE.build()},hall(){return HALL.build()},lmk(){return LMK.build()},hq(){return SU.HQ.build()},
+hospital(){return PLC.build("hospital")},hotel(){return PLC.build("hotel")},showroom(){return PLC.build("showroom")},carwash(){return PLC.build("carwash")},cafe(){return PLC.build("cafe")},furn(){return PLC.build("furn")},univ(){return UNI.build()},office(){return OFFICE.build()},hall(){return HALL.build()},lmk(){return LMK.build()},hq(){return SU.HQ.build()},
 campus(){const I=room("campus",14,10,0x9c9c94,0xe8e2d0),b=I.b;
  b(5.2,1.6,.08,0x5a3b22,0,1.6,-4.9);b(5,1.4,.06,0xffffff,0,1.6,-4.86);b(.1,1.6,.1,0x5a3b22,-2.5,.8,-4.86);b(.1,1.6,.1,0x5a3b22,2.5,.8,-4.86);
  b(2,.8,.8,0x7a5232,0,.4,-3.6,1);I.npc({fem:0,skin:1,hair:0,out:4,col:2},1.9,-4.2,0,"talk");I.spot("Lecturer","👨🏾‍🏫",2.9,-3.2,campLect);
